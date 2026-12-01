@@ -136,7 +136,7 @@ function TrackStatus(){
   const [err,setErr]=useState('');
   const [result,setResult]=useState<{consultation:any;meeting:any}|null>(null);
 
-  function fmt(d:string|null){if(!d)return '—';try{return new Date(d).toLocaleString('id-ID',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch{return d}}
+  function fmt(d:string|null){if(!d)return '—';try{return new Date(d).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})+' WIB'}catch{return d}}
   const meetingURL = !['selesai','dibatalkan'].includes(result?.consultation?.status || '') ? (googleMeetUrl(result?.meeting?.meeting_url) || legacyJitsiUrl(result?.meeting?.meeting_url)) : null;
 
   const schedule=result?.meeting?.scheduled_at?new Date(result.meeting.scheduled_at):null;
@@ -144,7 +144,7 @@ function TrackStatus(){
   const statusUrl=window.location.origin+'/cek-status?'+new URLSearchParams({ref:result?.consultation?.reference||ref,email});
   const ticketText=result?'Tiket video call Kemenhaj Riau\nNomor: '+(result.consultation.reference||ref)+'\n'+(calendarReady?'Jadwal (WIB): '+schedule!.toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+'\n':'Jadwal: belum ditetapkan\n')+'Lihat status: '+statusUrl:'';
   function saveCalendar(){
-    if(!calendarReady||!schedule)return;
+    if(!calendarReady||!schedule||!result)return;
     const start=schedule.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
     const end=new Date(schedule.getTime()+30*60000).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
     const content=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Kemenhaj Riau//Video Consultation//ID','BEGIN:VEVENT','UID:'+encodeURIComponent(result.consultation.reference||ref)+'@sapahajiriau.com','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,''),'DTSTART:'+start,'DTEND:'+end,'SUMMARY:Konsultasi Video Call Kemenhaj Riau','DESCRIPTION:Periksa status tiket sebelum mengikuti pertemuan.','URL:'+statusUrl,'END:VEVENT','END:VCALENDAR'].join('\r\n');
