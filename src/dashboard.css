@@ -441,3 +441,9 @@
 .pilgrim-visual-art span{font-size:13px;color:#e3d4c6}
 .role-information-panel p{font-size:14px;line-height:1.7;color:#76685e}
 .role-information-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+/* Dashboard content should use the available canvas, especially pilgrim data. */
+.dash-content .role-dashboard{max-width:none;width:100%;box-sizing:border-box}
+.dash-content .role-dashboard .role-stat-grid,.dash-content .role-dashboard .role-dashboard-grid{width:100%}
+.public-directory .public-back-link{display:inline-flex;align-items:center;min-height:40px;margin-bottom:12px;font-weight:700;color:#7e5a31}
+.public-directory .public-back-link:hover{text-decoration:underline}
