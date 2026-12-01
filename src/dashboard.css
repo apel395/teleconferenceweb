@@ -390,3 +390,46 @@
  .change-review-controls{padding:15px}
  .change-review-controls .btn{width:100%;justify-self:stretch}
 }
+
+
+/* Public portal: consistent page rhythm and information hierarchy */
+.public-profile,.public-about,.public-help-content{max-width:1180px;margin:0 auto;width:100%;box-sizing:border-box}
+.public-profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch}
+.public-profile-grid>.dash-panel{min-width:0}
+.public-profile-description{display:flex;flex-direction:column;align-items:start;gap:12px}
+.public-profile-description h3{font-size:22px;line-height:1.35;margin:0}
+.public-profile-description p{font-size:15px;line-height:1.75;color:#665b52;margin:0}
+.public-profile-logo{width:62px;height:62px;object-fit:contain}
+.public-profile-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:14px}
+.pilgrim-visual-art{min-height:260px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;background:linear-gradient(145deg,#f7ecd5,#dfc88e);color:#45301d;padding:28px}
+.pilgrim-visual-art strong{display:block;font-size:23px;max-width:340px;line-height:1.4}
+.pilgrim-visual-art span{display:block;font-size:14px;margin-top:8px}
+.public-about-intro{display:grid;grid-template-columns:150px 1fr;gap:32px;align-items:center;padding:30px;background:#fff;border:1px solid var(--line);border-radius:16px}
+.public-about-intro img{width:100%;max-height:160px;object-fit:contain}
+.public-about-intro h2{font-size:26px;line-height:1.35;margin:8px 0 14px}
+.public-about-intro p{font-size:15px;line-height:1.7;color:#6d5e50}
+.public-about-grid,.public-help-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:20px}
+.public-about-grid article,.public-help-grid article{min-width:0;display:flex;flex-direction:column;align-items:start;gap:10px}
+.public-about-grid article h3,.public-help-grid article h2{font-size:18px;margin:4px 0}
+.public-about-grid article p,.public-help-grid article p{font-size:14px;line-height:1.65;color:#75675d;flex:1}
+.public-about-grid article a{display:flex;gap:6px;align-items:center;margin-top:auto}
+.public-help-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 24px}
+.public-help-content{padding-top:0}
+.public-directory{max-width:1120px;width:100%}
+.public-directory>h1{font-size:30px}
+.public-directory-count{font-size:14px;color:#76665b}
+.public-directory-card{margin:16px 0;padding:24px}
+.public-directory-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.public-directory-card-head h2{font-size:22px;margin:4px 0 10px}
+.public-directory-verified{font-size:12px;font-weight:700;background:#eaf4ed;color:#265e3c;border-radius:99px;padding:7px 12px}
+.public-directory-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;margin:12px 0 18px}
+.public-directory-fields dt{font-size:12px;color:#75675d}
+.public-directory-fields dd{font-size:15px;font-weight:600;color:#35251b;margin:5px 0;overflow-wrap:anywhere}
+.ticket-share-actions{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 10px}
+.ticket-share-actions .btn{min-height:42px}
+.ticket-share-note{font-size:13px;line-height:1.6;color:#75675d}
+.pilgrim-data-page{width:100%;max-width:none;min-width:0}
+.pilgrim-data-page :is(.table-wrap-live,.dash-panel){max-width:100%;min-width:0}
+.pilgrim-data-page .table-wrap-live{overflow-x:auto}
+@media(max-width:800px){.public-profile-grid,.public-about-grid,.public-help-grid{grid-template-columns:1fr}.public-about-intro{grid-template-columns:1fr}.public-about-intro img{max-width:100px}.public-directory-fields{grid-template-columns:1fr}}
+@media(max-width:600px){.public-directory-card-head{flex-direction:column}.public-directory-card{padding:18px}.public-profile-actions .btn,.ticket-share-actions .btn{width:100%;justify-content:center}.public-about-intro{padding:18px}}
