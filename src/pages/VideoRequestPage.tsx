@@ -21,9 +21,13 @@ export default function VideoRequestPage() {
     } catch(e) {setError(e instanceof Error?e.message:'Permintaan belum terkirim. Silakan coba lagi.')}
     finally {setBusy(false)}
   }
+  const lookupUrl=reference?window.location.origin+'/cek-status?'+new URLSearchParams({ref:reference,email:form.guest_email.trim().toLowerCase()}):'';
+  const ticketText=reference?'Tiket konsultasi video call Kemenhaj Riau\nNomor: '+reference+'\nStatus: menunggu penjadwalan petugas\nCek status: '+lookupUrl:'';
+  const mailUrl=reference?'mailto:'+encodeURIComponent(form.guest_email.trim())+'?subject='+encodeURIComponent('Tiket Video Call Kemenhaj Riau '+reference)+'&body='+encodeURIComponent(ticketText):'';
+  const waUrl=reference?'https://wa.me/?text='+encodeURIComponent(ticketText):'';
   return <main className="login-section video-request managed-forms"><div className="login-card">
     <Link to="/">← Beranda</Link>
-    {reference ? <div role="status"><CheckCircle2 size={42} color="#50735a"/><h1>Permintaan terkirim</h1><p>Simpan nomor ini. Petugas akan menentukan jadwal video call Anda.</p><div className="request-reference">{reference}</div><p>Gunakan email <strong>{form.guest_email}</strong> untuk melihat jadwal. Setelah dijadwalkan, tekan <strong>Masuk Video Call</strong>.</p><Link className="btn primary full" to={`/cek-status?ref=${encodeURIComponent(reference)}&email=${encodeURIComponent(form.guest_email.trim().toLowerCase())}`}>Lihat jadwal saya</Link></div> : <>
+    {reference ? <div role="status"><CheckCircle2 size={42} color="#50735a"/><h1>Permintaan terkirim</h1><p>Simpan nomor ini. Petugas akan menentukan jadwal video call Anda.</p><div className="request-reference">{reference}</div><p>Gunakan email <strong>{form.guest_email}</strong> untuk melihat jadwal. Setelah dijadwalkan, tekan <strong>Masuk Video Call</strong>.</p><Link className="btn primary full" to={`/cek-status?ref=${encodeURIComponent(reference)}&email=${encodeURIComponent(form.guest_email.trim().toLowerCase())}`}>Lihat jadwal saya</Link><div className="ticket-share-actions"><a className="btn light" href={waUrl} target="_blank" rel="noopener noreferrer">Simpan tiket ke WhatsApp</a><a className="btn light" href={mailUrl}>Simpan tiket melalui email</a></div><small>WhatsApp/email terbuka untuk Anda kirim sendiri; sistem belum mengirim pesan otomatis. Jadwal dan tautan pertemuan tersedia setelah petugas menentukan waktu.</small></div> : <>
       <h1><Video size={28}/> Minta Video Call</h1><p>Ingin berbicara dengan petugas tentang haji atau umrah? Isi formulir ini. Tidak perlu membuat akun.</p>
       <form className="managed-form" onSubmit={submit}><fieldset disabled={busy}>
         <label>Nama lengkap<input required maxLength={150} autoComplete="name" value={form.guest_name} onChange={e=>field('guest_name',e.target.value)}/></label>
