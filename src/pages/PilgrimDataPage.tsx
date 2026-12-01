@@ -67,7 +67,7 @@ export default function PilgrimDataPage(){
  const setTab=(value:string)=>setParams(prev=>{const next=new URLSearchParams(prev);next.set('tab',value);return next});
  const [organizations,setOrganizations]=useState<OrganizationOption[]>([]);
  useEffect(()=>{let alive=true;api<{companies:OrganizationOption[]}>('/data/options').then(d=>{if(alive)setOrganizations(d.companies)}).catch(()=>{});return()=>{alive=false}},[]);
- return <div className="managed-form">
+ return <div className="managed-form pilgrim-data-page">
   <h1>Data Jemaah</h1>
   <p>Data sesuai tahun dan hak akses lembaga atau kloter penugasan Anda.</p>
   <div className="pilgrim-year-filter"><label>Tahun
