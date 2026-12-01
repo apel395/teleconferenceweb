@@ -730,7 +730,7 @@ function ConsultationDetail({ base }: { base: string }) {
 
   return (
     <>
-      <Link to={`${base}/konsultasi`} className="btn ghost sm" style={{ marginBottom: 14 }}>← Kembali</Link>
+      <Link to={`${base}/layanan-konsultasi?jenis=konsultasi`} className="btn ghost sm" style={{ marginBottom: 14 }}>← Kembali</Link>
       {schedMsg && (
         <div style={{ background: schedMsg.includes('berhasil') ? 'var(--green-soft)' : 'var(--red-soft)', color: schedMsg.includes('berhasil') ? 'var(--green)' : 'var(--red)', borderRadius: 9, padding: '10px 14px', fontSize: 11, fontWeight: 700, marginBottom: 14 }}>
           {schedMsg}
@@ -872,7 +872,7 @@ function MeetingView({ base }: { base: string }) {
           <small>{info}</small>
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <Link className="btn ghost2 sm" to={`${base}/konsultasi`}>← Kembali</Link>
+          <Link className="btn ghost2 sm" to={`${base}/layanan-konsultasi?jenis=video`}>← Kembali</Link>
         </div>
       </div>
       {room && !meet && (base === '/admin' || base === '/konsultan') && (
