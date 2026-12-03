@@ -16,7 +16,8 @@ import { useAuth } from '../hooks/useAuth';
 import { SupervisionForm, SupervisionList } from './SupervisionPages';
 import { OperationsDashboard, ReturnReportEditor } from './OperationsPages';
 import PilgrimDataPage from './PilgrimDataPage';
-import HajjStaffPage,{ConditionsPage} from './HajjStaffPage';
+import HajjStaffPage from './HajjStaffPage';
+import HajjLiveOperations from './HajjLiveOperations';
 import { UmrahTravelList, UmrahTravelForm } from './UmrahTravelPages';
 import { ComplaintList, ComplaintDetail } from './ComplaintPages';
 import {KanwilOverview,ProfilePage,LicensingPage,ManasikPage,KnowledgeAdmin,ChatAdmin,roleNames,dashboardFor} from './PortalPages';
@@ -151,7 +152,7 @@ export function DashboardShell({ base, children }: { base: string; children: Rea
   const nav: { to: string; label: string; icon: React.ReactNode }[] = [];
   const add=(path:string,label:string,icon:React.ReactNode)=>nav.push({to:path?`${base}/${path}`:base,label,icon});
   add('','Ringkasan',<LayoutDashboard size={17}/>);
-  if(can('journeys')){add('tiket-perjalanan','Laporan Perjalanan Jemaah',<FileText size={17}/>);add('riwayat-perjalanan','Riwayat Perjalanan',<Clock3 size={17}/>);}
+  if(can('journeys')){add('tiket-perjalanan','Perjalanan Jemaah',<FileText size={17}/>);add('riwayat-perjalanan','Riwayat Perjalanan',<Clock3 size={17}/>);}
   if(can('regular'))add('laporan-kloter','Pemulangan Haji Reguler',<FileText size={17}/>);
   if(can('manasik'))add('manasik','Pelaporan Manasik',<FileText size={17}/>);
   if(can('licenses')&&['admin','operator'].includes(role))add('pengajuan-akun-travel','Pengajuan Akun Travel',<ClipboardList size={17}/>);
@@ -651,7 +652,7 @@ function Submissions({ base,category='all' }: { base: string;category?:'all'|'re
 
 function ReportingHub({base}:{base:string}) {
  const {user}=useAuth();const [params,setParams]=useSearchParams();const admin=user?.role==='admin',staff=admin||user?.role==='staff';
- const tabs=[['umrah','Laporan Perjalanan Jemaah'],...(staff?[['kloter','Kepulangan Kloter']]:[]),...(admin?[['manasik','Manasik'],['lainnya','Laporan lainnya']]:[])];
+ const tabs=[['umrah','Tiket Perjalanan Umrah'],...(staff?[['kloter','Kepulangan Kloter']]:[]),...(admin?[['manasik','Manasik'],['lainnya','Laporan lainnya']]:[])];
  const selected=tabs.some(([id])=>id===params.get('jenis'))?params.get('jenis')!:'umrah';
  return <><h1>Pelaporan</h1><div className="form-grid" style={{marginBottom:20}}>{tabs.map(([id,label])=><button type="button" key={id} className={`btn ${selected===id?'primary':'light'}`} aria-pressed={selected===id} onClick={()=>setParams({jenis:id})}>{label}</button>)}</div>{selected==='umrah'?<UmrahTravelList base={base}/>:selected==='kloter'?<OperationsDashboard base={base} kind="returns"/>:<Submissions key={selected} base={base} category={selected==='manasik'?'manasik':'reports'}/>}</>;
 }
@@ -953,7 +954,7 @@ export function LiveDashboard({base}:{base:string}){
   <Route path="pengajuan" element={<Navigate to={`${base}/perizinan`} replace/>}/><Route path="pelaporan" element={<Navigate to={`${base}/tiket-perjalanan`} replace/>}/>
   <Route path="pengajuan-akun-travel" element={gate('licenses',['admin','operator'].includes(role)?<TravelRequestAdmin base={base}/>:<Navigate to={base} replace/>)}/><Route path="perizinan" element={gate('licenses',<LicensingPage/>)}/><Route path="izin-ppiu" element={<Navigate to={`${base}/perizinan`} replace/>}/>
   <Route path="manasik" element={gate('manasik',<ManasikPage/>)}/><Route path="jemaah" element={gate('manifests',<PilgrimDataPage/>)}/>
-  <Route path="penugasan" element={gate('hajj_staff',role==='operator'?<RoleHome/>:<HajjStaffPage/>)}/><Route path="kondisi-jemaah" element={gate('hajj_staff',<ConditionsPage/>)}/>
+  <Route path="penugasan" element={gate('hajj_staff',role==='operator'?<RoleHome/>:<HajjStaffPage/>)}/><Route path="kondisi-jemaah" element={gate('hajj_staff',<HajjLiveOperations/>)}/>
   <Route path="data-travel" element={role==='admin'?gate('accounts',<TravelDirectoryAdmin/>):<RoleHome/>}/>
   <Route path="akun" element={role==='admin'?gate('accounts',<AccountsPage/>):<RoleHome/>}/>
   <Route path="pengaturan" element={role==='admin'?gate('settings',<AccessSettings/>):<RoleHome/>}/>
