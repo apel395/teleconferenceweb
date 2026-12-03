@@ -1,0 +1,47 @@
+.departure-schedules.dash-panel { padding: 20px; }
+.departure-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.departure-header h2 { margin: 0; }
+.departure-header p { max-width: 66ch; margin: 5px 0 0; }
+.departure-header .btn { flex-shrink: 0; }
+.departure-filters { display: grid; grid-template-columns: minmax(150px, 1.3fr) 1fr 1fr minmax(85px, .65fr); gap: 10px; margin: 16px 0 12px; }
+.departure-schedules .departure-filters :is(input, select),
+.departure-schedules .departure-dialog :is(input, select):not([type=checkbox]) { min-height: 36px; margin: 3px 0 0; padding: 6px 9px; font-size: .875rem; }
+.departure-filters label { min-width: 0; }
+.departure-feedback { margin: 10px 0; }
+.departure-table { border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+.departure-table table { width: 100%; border-collapse: collapse; }
+.departure-table :is(th, td) { padding: 8px 9px; text-align: left; font-size: .8125rem; vertical-align: middle; }
+.departure-table th { background: #f7f5f1; font-weight: 700; }
+.departure-table tbody tr { border-top: 1px solid var(--line); }
+.departure-table tbody tr:hover { background: #faf9f6; }
+.departure-status { display: inline-block; padding: 3px 7px; border-radius: 5px; background: #f4eee3; color: #624a26; font-size: .75rem; font-weight: 700; }
+.departure-status.is-published { background: #e3f2e8; color: #195638; }
+.departure-schedules .departure-edit { min-height: 30px; padding: 4px 9px; font-size: .8125rem; }
+.departure-mobile-label { display: none; }
+.departure-dialog { border: 1px solid var(--line); border-radius: 14px; padding: 20px; width: min(calc(100% - 24px), 520px); max-height: calc(100dvh - 24px); box-sizing: border-box; color: inherit; }
+.departure-dialog::backdrop { background: rgb(16 24 19 / .55); }
+.departure-dialog h3 { margin: 0 0 14px; }
+.departure-dialog fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.departure-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+.departure-fields label { min-width: 0; }
+.departure-fields small { display: block; margin-top: 4px; font-weight: 400; }
+.departure-wide { grid-column: 1 / -1; }
+.departure-schedules .departure-publish { display: flex; align-items: center; gap: 8px; margin: 14px 0; }
+.departure-schedules .departure-publish input { display: inline-block; width: auto; min-height: 0; margin: 0; }
+.departure-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+@media (max-width: 850px) {
+  .departure-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .departure-table { border: 0; border-radius: 0; }
+  .departure-table :is(table, tbody) { display: grid; gap: 8px; }
+  .departure-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .departure-table tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; border: 1px solid var(--line); border-radius: 9px; padding: 10px; }
+  .departure-table td { display: block; padding: 0; overflow-wrap: anywhere; }
+  .departure-mobile-label { display: block; margin-bottom: 2px; font-size: .75rem; font-weight: 600; }
+  .departure-table td:last-child .departure-mobile-label { display: none; }
+}
+
+@media (max-width: 520px) {
+  .departure-schedules.dash-panel { padding: 14px; }
+  .departure-header { flex-wrap: wrap; gap: 10px; }
+}
