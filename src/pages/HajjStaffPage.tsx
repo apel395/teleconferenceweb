@@ -6,22 +6,94 @@ import {displayTime,safeDrive,statuses,type Pilgrim} from '../lib/operations';
 import {Pager} from '../components/OperationalFields';
 import {StaffScope} from './AccessSettings';
 type Staff={id:string;name:string;email:string;account_provisioned:boolean};
-type Selection={user_id:string;verified:boolean;reference:string;evidence_url:string};
 type Group={id:string;kloter_code:string;import:{hajj_year:number;source_title:string}};
 type Assignment={id:string;user_id:string;hajj_year:number;group_id:string;group?:{kloter_code:string};duty_role:string;starts_at:string;ends_at:string;revoked_at:string|null;can_view_health:boolean;can_report_conditions:boolean};
 export default function HajjStaffPage(){const {user}=useAuth();return <div className="managed-form">{user?.role==='admin'?<StaffAdministration/>:<StaffScope/>}</div>;}
 function StaffAdministration(){
- const [year,setYear]=useState(String(new Date().getFullYear())),[reload,setReload]=useState(0),[options,setOptions]=useState<{staff:Staff[];selections:Selection[];groups:Group[]}>({staff:[],selections:[],groups:[]}),[rows,setRows]=useState<Assignment[]>([]),[error,setError]=useState(''),[message,setMessage]=useState(''),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false);
- const [userId,setUserId]=useState(''),[verified,setVerified]=useState(false),[reference,setReference]=useState(''),[evidence,setEvidence]=useState(''),[groupId,setGroupId]=useState(''),[starts,setStarts]=useState(''),[ends,setEnds]=useState(''),[duty,setDuty]=useState('Petugas kloter'),[viewHealth,setViewHealth]=useState(false),[report,setReport]=useState(true);
- useEffect(()=>{let alive=true;setLoading(true);setRows([]);setError('');Promise.all([api<typeof options>('/hajj-staff/admin/options?year='+encodeURIComponent(year)),api<{assignments:Assignment[]}>('/hajj-staff/assignments')]).then(([o,a])=>{if(alive){setOptions(o);setRows(a.assignments)}}).catch(e=>{if(alive){setOptions({staff:[],selections:[],groups:[]});setError(e.message)}}).finally(()=>{if(alive)setLoading(false)});return()=>{alive=false}},[year,reload]);
- const selection=options.selections.find(s=>s.user_id===userId),staff=options.staff.find(s=>s.id===userId);
- function selectUser(id:string){const s=options.selections.find(v=>v.user_id===id);setUserId(id);setVerified(s?.verified||false);setReference(s?.reference||'');setEvidence(s?.evidence_url||'')}
- async function action(fn:()=>Promise<unknown>,success:string){setBusy(true);setError('');setMessage('');try{await fn();setMessage(success);setReload(v=>v+1)}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
- return <><h1>Petugas Haji & Penugasan Kloter</h1><p>Akun Petugas Haji dibuat melalui Akun & Organisasi. Verifikasi hasil seleksi pusat sebelum menetapkan kloter dan masa tugas.</p>{error&&<p className="form-error" role="alert">{error}</p>}{message&&<p role="status">{message}</p>}{loading&&<p role="status">Memuat petugas dan kloter…</p>}<label>Tahun penugasan<input type="number" min={2000} max={2200} required disabled={busy} value={year} onChange={e=>{setYear(e.target.value);setGroupId('')}}/></label><button className="btn light" disabled={busy} onClick={()=>setReload(v=>v+1)}>Muat ulang penugasan</button>
- <section className="dash-panel spaced-panel"><label>Pilih akun Petugas Haji<select aria-label="Pilih akun Petugas Haji" value={userId} disabled={loading||busy} onChange={e=>selectUser(e.target.value)}><option value="">Pilih petugas</option>{options.staff.map(s=><option key={s.id} value={s.id} disabled={!s.account_provisioned}>{s.name} · {s.email}{!s.account_provisioned?' (nonaktif)':''}</option>)}</select></label>{userId&&<><form onSubmit={e=>{e.preventDefault();void action(()=>api('/hajj-staff/selections/'+userId,{method:'PUT',body:{verified,reference,evidence_url:evidence}}),'Verifikasi seleksi disimpan.')}}><h2>Verifikasi seleksi pusat</h2><fieldset disabled={busy||loading}><label>Referensi hasil seleksi *<input required maxLength={500} value={reference} onChange={e=>setReference(e.target.value)}/></label><label>Tautan bukti seleksi (HTTPS) *<input required type="url" pattern="https://.*" maxLength={2000} value={evidence} onChange={e=>setEvidence(e.target.value)}/></label><label><input type="checkbox" checked={verified} onChange={e=>setVerified(e.target.checked)}/> Lulus seleksi pusat dan telah diverifikasi</label><p>Menonaktifkan verifikasi menghentikan akses penugasan terkait.</p><button className="btn primary">Simpan verifikasi seleksi</button></fieldset></form>
- <form className="spaced-panel" onSubmit={e=>{e.preventDefault();void action(async()=>{await api('/hajj-staff/assignments',{method:'POST',body:{user_id:userId,group_id:groupId,hajj_year:Number(year),starts_at:flightInstant(starts,'Asia/Jakarta'),ends_at:flightInstant(ends,'Asia/Jakarta'),duty_role:duty,can_view_health:viewHealth,can_report_conditions:report}});setGroupId('');setStarts('');setEnds('')},'Penugasan disimpan.')}}><h2>Tambah penugasan</h2><fieldset disabled={busy||loading||!selection?.verified||!staff?.account_provisioned}><label>Kloter *<select required aria-label="Kloter *" value={groupId} onChange={e=>setGroupId(e.target.value)}><option value="">Pilih kloter</option>{options.groups.map(g=><option key={g.id} value={g.id}>{g.kloter_code} · {g.import.source_title}</option>)}</select></label>{!options.groups.length&&<p>Belum ada kloter dari pramanifest sumber yang selesai diimpor untuk tahun ini.</p>}<div className="form-grid"><label>Mulai tugas (WIB) *<input required type="datetime-local" value={starts} onChange={e=>setStarts(e.target.value)}/></label><label>Akhir tugas (WIB) *<input required type="datetime-local" min={starts} value={ends} onChange={e=>setEnds(e.target.value)}/></label><label>Jabatan tugas *<input required maxLength={150} value={duty} onChange={e=>setDuty(e.target.value)}/></label></div><label><input type="checkbox" checked={viewHealth} onChange={e=>setViewHealth(e.target.checked)}/> Boleh melihat rincian kesehatan dan menulis tindak lanjut</label><label><input type="checkbox" checked={report} onChange={e=>setReport(e.target.checked)}/> Boleh melaporkan kondisi jemaah</label><button className="btn primary">Simpan penugasan kloter</button></fieldset>{!selection?.verified&&<p>Simpan verifikasi kelulusan terlebih dahulu.</p>}</form></>}</section>
- <section className="dash-panel spaced-panel"><h2>Daftar penugasan</h2><div className="table-wrap-live"><table className="table-live"><thead><tr><th>Petugas</th><th>Kloter / tahun</th><th>Masa tugas</th><th>Akses kesehatan</th><th>Status</th><th>Aksi</th></tr></thead><tbody>{rows.filter(a=>a.hajj_year===Number(year)).map(a=><tr key={a.id}><td>{options.staff.find(s=>s.id===a.user_id)?.name||a.user_id}<small>{a.duty_role}</small></td><td>{a.group?.kloter_code} · {a.hajj_year}</td><td>{displayTime(a.starts_at)}<small>sampai {displayTime(a.ends_at)}</small></td><td>Rincian: {a.can_view_health?'Ya':'Tidak'}<small>Laporan: {a.can_report_conditions?'Ya':'Tidak'}</small></td><td>{a.revoked_at?'Dicabut':!options.selections.find(s=>s.user_id===a.user_id)?.verified?'Seleksi belum terverifikasi':Date.parse(a.starts_at)>Date.now()?'Belum mulai':Date.parse(a.ends_at)<=Date.now()?'Selesai':'Aktif'}</td><td>{!a.revoked_at&&<button className="btn light" disabled={busy} onClick={()=>{if(window.confirm('Cabut penugasan ini? Akses jemaah terkait akan dihentikan.'))void action(()=>api('/hajj-staff/assignments/'+a.id,{method:'DELETE'}),'Penugasan dicabut.')}}>Cabut penugasan</button>}</td></tr>)}</tbody></table></div>{!rows.length&&!loading&&<p>Belum ada penugasan.</p>}</section></>;
+ const [year,setYear]=useState(String(new Date().getFullYear()));
+ const [reload,setReload]=useState(0);
+ const [options,setOptions]=useState<{staff:Staff[];groups:Group[]}>({staff:[],groups:[]});
+ const [rows,setRows]=useState<Assignment[]>([]);
+ const [error,setError]=useState(''),[message,setMessage]=useState('');
+ const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false);
+ const [userId,setUserId]=useState(''),[groupId,setGroupId]=useState('');
+ const [starts,setStarts]=useState(''),[ends,setEnds]=useState('');
+ const [duty,setDuty]=useState('Petugas kloter');
+ const [viewHealth,setViewHealth]=useState(false),[report,setReport]=useState(true);
+ const staff=options.staff.find(s=>s.id===userId);
+ const currentAssignments=rows.filter(a=>a.hajj_year===Number(year));
+ useEffect(()=>{
+  let alive=true;setLoading(true);setRows([]);setError('');
+  Promise.all([api<typeof options>('/hajj-staff/admin/options?year='+encodeURIComponent(year)),api<{assignments:Assignment[]}>('/hajj-staff/assignments')])
+   .then(([o,a])=>{if(alive){setOptions(o);setRows(a.assignments)}})
+   .catch(e=>{if(alive){setOptions({staff:[],groups:[]});setError(e.message)}})
+   .finally(()=>{if(alive)setLoading(false)});
+  return()=>{alive=false};
+ },[year,reload]);
+ async function action(fn:()=>Promise<unknown>,success:string){
+  setBusy(true);setError('');setMessage('');
+  try{await fn();setMessage(success);setReload(v=>v+1)}
+  catch(e){setError((e as Error).message)}
+  finally{setBusy(false)}
+ }
+ async function submit(e:React.FormEvent){
+  e.preventDefault();
+  await action(async()=>{
+   await api('/hajj-staff/assignments',{method:'POST',body:{
+    user_id:userId,group_id:groupId,hajj_year:Number(year),
+    starts_at:flightInstant(starts,'Asia/Jakarta'),ends_at:flightInstant(ends,'Asia/Jakarta'),
+    duty_role:duty,can_view_health:viewHealth,can_report_conditions:report
+   }});
+   setGroupId('');setStarts('');setEnds('');
+  },'Penugasan kloter berhasil disimpan.');
+ }
+ return <div className="staff-assignment-page">
+  <div className="dash-page-head staff-assignment-heading">
+   <div><h1>Petugas Haji & Penugasan Kloter</h1><p>Akun Petugas Haji dibuat dan dikelola oleh Admin Kanwil. Tetapkan kloter, masa tugas, serta hak akses sesuai kebutuhan.</p></div>
+   <button type="button" className="btn light" disabled={busy||loading} onClick={()=>setReload(v=>v+1)}>Muat ulang</button>
+  </div>
+  {error&&<p className="form-error" role="alert">{error}</p>}
+  {message&&<p className="form-success" role="status">{message}</p>}
+  <div className="staff-assignment-controls">
+   <label>Tahun penugasan<input type="number" min={2000} max={2200} required disabled={busy} value={year} onChange={e=>{setYear(e.target.value);setGroupId('')}}/></label>
+   <span className="staff-assignment-summary">{loading?'Memuat…':currentAssignments.length+' penugasan pada tahun ini'}</span>
+  </div>
+  <section className="dash-panel staff-assignment-panel">
+   <div className="staff-assignment-panel-head"><div><h2>Tambah penugasan</h2><p>Pilih akun yang sudah dibuat Kanwil, kemudian tetapkan kloter dan periode tugas.</p></div></div>
+   <form onSubmit={submit}>
+    <fieldset disabled={busy||loading} className="staff-assignment-fields">
+     <div className="form-grid">
+      <label>Petugas Haji *<select required aria-label="Pilih akun Petugas Haji" value={userId} onChange={e=>setUserId(e.target.value)}><option value="">Pilih petugas aktif</option>{options.staff.map(s=><option key={s.id} value={s.id} disabled={!s.account_provisioned}>{s.name} · {s.email}{!s.account_provisioned?' (nonaktif)':''}</option>)}</select></label>
+      <label>Kloter *<select required aria-label="Kloter *" value={groupId} onChange={e=>setGroupId(e.target.value)}><option value="">Pilih kloter</option>{options.groups.map(g=><option key={g.id} value={g.id}>{g.kloter_code} · {g.import.source_title}</option>)}</select></label>
+      <label>Mulai tugas (WIB) *<input required type="datetime-local" value={starts} onChange={e=>setStarts(e.target.value)}/></label>
+      <label>Akhir tugas (WIB) *<input required type="datetime-local" min={starts} value={ends} onChange={e=>setEnds(e.target.value)}/></label>
+      <label>Jabatan tugas *<input required maxLength={150} value={duty} onChange={e=>setDuty(e.target.value)}/></label>
+     </div>
+     {userId&&!staff?.account_provisioned&&<p role="alert">Akun petugas belum aktif. Aktifkan terlebih dahulu melalui Akun & Organisasi.</p>}
+     {!options.groups.length&&<p role="status">Belum ada kloter aktif dari manifest yang selesai diimpor pada tahun ini.</p>}
+     <div className="staff-assignment-access"><h3>Hak akses petugas</h3>
+      <label className="staff-assignment-check"><input type="checkbox" checked={viewHealth} onChange={e=>setViewHealth(e.target.checked)}/><span>Boleh melihat rincian kesehatan dan tindak lanjut jemaah</span></label>
+      <label className="staff-assignment-check"><input type="checkbox" checked={report} onChange={e=>setReport(e.target.checked)}/><span>Boleh melaporkan kondisi jemaah</span></label>
+     </div>
+     <div className="staff-assignment-actions"><button type="submit" className="btn primary" disabled={!staff?.account_provisioned||!groupId||!starts||!ends}>Simpan penugasan kloter</button><p>Penugasan dapat dicabut oleh Admin Kanwil kapan saja.</p></div>
+    </fieldset>
+   </form>
+  </section>
+  <section className="dash-panel staff-assignment-panel">
+   <div className="staff-assignment-panel-head"><div><h2>Daftar penugasan</h2><p>Riwayat tidak dihapus saat akses dicabut.</p></div></div>
+   <div className="table-wrap-live"><table className="table-live staff-assignment-table"><thead><tr><th>Petugas</th><th>Kloter / Tahun</th><th>Masa tugas</th><th>Akses kesehatan</th><th>Status</th><th>Aksi</th></tr></thead><tbody>{currentAssignments.map(a=><tr key={a.id}>
+    <td><strong>{options.staff.find(s=>s.id===a.user_id)?.name||a.user_id}</strong><small>{a.duty_role}</small></td>
+    <td>{a.group?.kloter_code||'—'} <small>{a.hajj_year}</small></td>
+    <td>{displayTime(a.starts_at)}<small>sampai {displayTime(a.ends_at)}</small></td>
+    <td>Rincian: {a.can_view_health?'Ya':'Tidak'}<small>Laporan: {a.can_report_conditions?'Ya':'Tidak'}</small></td>
+    <td>{a.revoked_at?'Dicabut':!options.staff.find(s=>s.id===a.user_id)?.account_provisioned?'Akun nonaktif':Date.parse(a.starts_at)>Date.now()?'Belum mulai':Date.parse(a.ends_at)<=Date.now()?'Selesai':'Aktif'}</td>
+    <td>{!a.revoked_at&&<button type="button" className="btn light sm" disabled={busy} onClick={()=>{if(window.confirm('Cabut penugasan ini? Akses jemaah terkait akan dihentikan.'))void action(()=>api('/hajj-staff/assignments/'+a.id,{method:'DELETE'}),'Penugasan dicabut.')}}>Cabut</button>}</td>
+   </tr>)}</tbody></table></div>
+   {!currentAssignments.length&&!loading&&<p className="staff-assignment-empty">Belum ada penugasan untuk tahun ini.</p>}
+  </section>
+ </div>;
 }
+
 const categories:Record<string,string>={ILL:'Sakit',ADMITTED:'Dirawat',AID:'Membutuhkan bantuan',REFERRAL:'Rujukan',DECEASED:'Meninggal',OTHER:'Kondisi lainnya'};
 type Condition={id:string;participation_id:string;full_name:string;kloter_code:string;hajj_year:number;category:string;occurred_at:string;location:string;status:string;version:number;detail_allowed:boolean;details?:string;initial_action?:string;evidence_url?:string;followups?:{at:string;response:string;status:string}[]};
 export function ConditionsPage(){

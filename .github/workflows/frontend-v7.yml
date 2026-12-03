@@ -20,10 +20,14 @@ jobs:
       - run: npm run build
         env:
           VITE_API_URL: http://127.0.0.1:4178/api
-      - run: node --test --test-concurrency=1 test/*.test.cjs
       - name: Install isolated browser test dependency
         run: npm install --prefix /tmp/kemenhaj-browser --ignore-scripts --no-audit --no-fund playwright@1.62.1
       - run: /tmp/kemenhaj-browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Departure schedule browser regression
+        env:
+          NODE_PATH: /tmp/kemenhaj-browser/node_modules
+        run: node test/browser-departure-schedules.cjs
+      - run: node --test --test-concurrency=1 test/*.test.cjs
       - name: Updated feature browser flows
         env:
           NODE_PATH: /tmp/kemenhaj-browser/node_modules
@@ -35,4 +39,3 @@ jobs:
           node test/browser-travel-directory.cjs
           node test/browser-login.cjs
           node test/browser-travel-intake.cjs
-          node test/browser-departure-schedules.cjs
