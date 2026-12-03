@@ -8,8 +8,8 @@ const form={ppiu_name:'Testing Travel',ppiu_license_number:'TEST-001',ppiu_offic
 const ticket={id:'testing',reference:'TESTING-TICKET-001',journey_status:'DRAFT',form_data:form,return_form_data:{...form,return_notes:'Testing catatan kepulangan'},review_data:{},journey_history:[],created_at:'2026-10-01T00:00:00Z',updated_at:'2026-10-01T00:00:00Z'};
 test('default ticket detail contains readable records, documents and actions, without form controls in every state',()=>{
  for(const phase of ['DRAFT','PENDING_REVIEW','SUBMITTED','DEPARTED','RETURNING','RETURN_NOTES','CLOSED'])for(const tab of ['departure','return','history']){
-  const html=renderToStaticMarkup(React.createElement(MemoryRouter,null,React.createElement(View,{report:{...ticket,journey_status:phase},historyOnly:tab==='history',historyHref:'/admin/riwayat-perjalanan/testing',actions:React.createElement('button',{type:'button'},'Edit tiket')})));
-  assert.ok(html.includes('Testing Travel'));assert.ok(html.includes('TESTING-TICKET-001'));assert.equal(html.includes('Edit tiket'),tab!=='history');assert.ok(!/<(?:form|input|select|textarea)\b/.test(html));
+  const html=renderToStaticMarkup(React.createElement(MemoryRouter,null,React.createElement(View,{report:{...ticket,journey_status:phase},historyOnly:tab==='history',historyHref:'/admin/riwayat-perjalanan/testing',actions:React.createElement('button',{type:'button'},'Edit laporan')})));
+  assert.ok(html.includes('Testing Travel'));assert.ok(html.includes('TESTING-TICKET-001'));assert.equal(html.includes('Edit laporan'),tab!=='history');assert.ok(!/<(?:form|input|select|textarea)\b/.test(html));
   if(tab==='departure'){assert.ok(html.includes('TEST-FLIGHT-123'));assert.ok(html.includes('Testing Petugas 1'));assert.ok(html.includes('2000'));assert.ok(html.includes('Buka folder Google Drive'));}
  }
 });
@@ -27,7 +27,7 @@ test('narrow-screen ticket cards keep status, itinerary and detail link readable
  for(const text of ['journey-mobile-list','journey-ticket-card','TESTING-TICKET-001','Siap Berangkat','Maskapai / rute','Berangkat (WIB)','09:15','/travel/laporan-umrah/testing'])assert.ok(html.includes(text),text);
  const empty=renderToStaticMarkup(React.createElement(MemoryRouter,null,React.createElement(Table,{rows:[],base:'/travel'})));
  assert.ok(empty.includes('journey-ticket-empty'));
- assert.ok(empty.includes('Tidak ada tiket sesuai pencarian.'));
+ assert.ok(empty.includes('Tidak ada laporan sesuai pencarian.'));
 });
 test('filters start collapsed and history has a separate heading',()=>{
  for(const history of [false,true]){const html=renderToStaticMarkup(React.createElement(MemoryRouter,null,React.createElement(List,{base:'/admin',history})));assert.ok(html.includes('aria-expanded="false"'));assert.ok(html.includes('id="journey-filters" hidden=""'));assert.ok(!html.includes('Papan tiket'));if(history)assert.ok(html.includes('Riwayat Perjalanan'));}

@@ -1,0 +1,38 @@
+.journey-report-list .journey-list-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 14px; }
+.journey-list-header h2 { margin: 0; }
+.journey-list-header p { margin: 4px 0 0; color: #6b5e54; }
+.journey-list-header .btn { flex-shrink: 0; }
+.journey-report-list .journey-list-panel { padding: clamp(12px, 2vw, 20px); }
+.journey-report-list .journey-search-toolbar { gap: 8px; flex-wrap: nowrap; }
+.journey-report-list .journey-search-toolbar form { min-width: 0; gap: 8px; }
+.journey-report-list .journey-search-toolbar :is(input, .btn), .journey-report-list .journey-filter-panel select { min-height: 38px; padding: 7px 10px; }
+.journey-report-list .journey-search-toolbar button { display: inline-flex; gap: 6px; align-items: center; }
+.journey-report-list .journey-filter-panel { margin-top: 10px; padding: 12px; }
+.journey-applied-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.journey-filter-chip { display: inline-flex; gap: 6px; align-items: center; max-width: 100%; text-align: left; overflow-wrap: anywhere; padding: 4px 8px; border-radius: 6px; border: 1px solid #dfd7ca; color: #514137; background: #f7f4ef; cursor: pointer; }
+.journey-filter-chip svg { flex-shrink: 0; }
+.journey-clear-filters { padding: 4px 6px; border: 0; color: #5e472f; background: transparent; cursor: pointer; text-decoration: underline; }
+.journey-list-state { margin-top: 12px; padding: 20px 12px; text-align: center; border-radius: 8px; border: 1px dashed var(--line); background: #faf8f5; }
+.journey-list-state p { margin: 0 0 8px; }
+.journey-list-state p:last-child { margin-bottom: 0; }
+.journey-report-list .table-live :is(th, td) { padding: 9px 11px; }
+.journey-report-list .table-live td { font-size: .8125rem; }
+.journey-list-reference { overflow-wrap: anywhere; }
+.journey-report-list .table-live td .btn { min-height: 32px; padding: 5px 8px; white-space: nowrap; }
+.journey-report-list .journey-ticket-card { padding: 12px; }
+.journey-report-list .journey-ticket-card-data { gap: 9px; margin: 10px 0; }
+.journey-report-list .journey-ticket-card-head { gap: 7px; padding-bottom: 8px; }
+.journey-detail .journey-eyebrow { text-transform: none; letter-spacing: normal; }
+@media (max-width: 760px) {
+  .journey-report-list .journey-list-header { flex-wrap: wrap; }
+  .journey-report-list .journey-search-toolbar form { flex: 1 1 0; width: auto; }
+}
+@media (max-width: 430px) {
+  .journey-report-list .journey-search-toolbar { flex-wrap: wrap; }
+  .journey-report-list .journey-search-toolbar form { flex-basis: 100%; }
+}
+@media (max-width: 850px) {
+  .journey-detail .journey-aside { display: contents; }
+  .journey-detail .journey-report-actions { order: -1; }
+  .journey-detail .journey-layout { gap: 12px; }
+}
