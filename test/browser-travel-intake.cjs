@@ -10,8 +10,9 @@ async function scenario(role){const context=await browser.newContext({viewport:{
  else if(p==='/travel-requests/'+id&&m==='GET')d={request:intake};
  else if(p==='/travel-requests/'+id&&m==='PATCH'){assert.equal(b.version,intake.version);intake={...intake,status:b.action==='IN_REVIEW'?'IN_REVIEW':'VISIT_SCHEDULED',version:intake.version+1,review_notes:b.notes,visit_at:b.visit_at,visit_location:b.visit_location};d={request:intake}}
  else if(p==='/data/options')d={companies:[]};
+ else if(p==='/data/schedules/kloters'&&m==='GET')d={kloters:['BTH-09']};
  else if(p==='/data/schedules'&&m==='GET')d={schedules:[]};
- else if(p==='/data/schedules'&&m==='POST'){assert.equal(b.departure_at,'2026-12-01T09:00:00+07:00');assert.equal(b.published,true);d={schedule:{...b,id}}}
+ else if(p==='/data/schedules'&&m==='POST'){assert.equal(b.departure_at,'2026-12-10T09:00:00+07:00');assert.equal(b.published,true);d={schedule:{...b,id}}}
  else if(p==='/workspace/dashboard')d={dashboard:{role,year:2026,summary:{}}};
  else if(p==='/users')d={users:[]};
  else if(p==='/workspace/notifications')d={notifications:[{id:'91000000-0000-0000-0000-000000000001',message:'Pengajuan pembuatan akun travel menunggu pemeriksaan.',resource:'travel_account_requests',resource_id:id,created_at:'2026-10-26T10:00:00Z',read_at:null}]};
