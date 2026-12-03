@@ -70,15 +70,15 @@ export default function PilgrimDataPage(){
  return <div className="managed-form pilgrim-data-page">
   <h1>Data Jemaah</h1>
   <p>Data sesuai tahun dan hak akses lembaga atau kloter penugasan Anda.</p>
-  <div className="pilgrim-year-filter"><label>Tahun
+  {tab!=='schedules'&&<div className="pilgrim-year-filter"><label>Tahun
    <select aria-label="Tahun" value={year} onChange={e=>setParams(prev=>{const next=new URLSearchParams(prev);next.set('year',e.target.value);next.set('tab','master');return next})}>
     {years.map(value=><option key={value} value={value}>{value}</option>)}
    </select>
-  </label></div>
+  </label></div>}
   <div className="operational-tabs" role="group" aria-label="Bagian data jemaah">
    {[['master','Daftar jemaah'],['manifest','Impor & verifikasi'],...(user?.role!=='petugas_haji'?[['changes','Pengajuan perubahan']]:[]),...(manager?[['schedules','Jadwal keberangkatan publik']]:[])].map(([key,label])=><button className={'btn '+(tab===key?'primary':'light')} key={key} aria-pressed={tab===key} onClick={()=>setTab(key)}>{label}</button>)}
   </div>
-  {tab==='master'?(manager?<LegacyManifest key={year} year={year} embedded/>:<PilgrimMaster key={year} year={year} organizations={organizations}/>):tab==='manifest'?(manager?<HajjManifestImport key={year} year={year} onView={()=>setTab('master')}/>:<ManifestSnapshots key={year} year={year} organizations={organizations}/>):tab==='changes'?<ChangeQueue organizations={organizations}/>:<DepartureSchedules organizations={organizations}/>}
+  {tab==='master'?(manager?<LegacyManifest key={year} year={year} embedded/>:<PilgrimMaster key={year} year={year} organizations={organizations}/>):tab==='manifest'?(manager?<HajjManifestImport key={year} year={year} onView={()=>setTab('master')}/>:<ManifestSnapshots key={year} year={year} organizations={organizations}/>):tab==='changes'?<ChangeQueue organizations={organizations}/>:<DepartureSchedules initialYear={year} organizations={organizations}/>}
  </div>;
 }
 function PilgrimMaster({organizations,year}:{organizations:OrganizationOption[];year:string}){
