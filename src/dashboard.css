@@ -565,3 +565,22 @@
  .staff-assignment-actions{align-items:stretch;flex-direction:column}
  .staff-assignment-actions .btn{width:100%}
 }
+
+
+/* Scoped Admin Kanwil accordion: preserve original routes and permissions. */
+.dash-nav-group{margin:8px 0 12px}
+.dash-nav-group-toggle{width:100%;min-height:38px;display:flex;align-items:center;gap:10px;padding:9px 12px;border:0;border-radius:9px;background:transparent;color:#dbc9bd;font:700 11px 'DM Sans',sans-serif;text-align:left;cursor:pointer}
+.dash-nav-group-toggle:hover,.dash-nav-group-toggle.expanded{background:rgba(226,196,126,.1);color:#f0dbad}
+.dash-nav-group-toggle:focus-visible{outline:2px solid #e5c57c;outline-offset:1px}
+.dash-nav-group-symbol{flex:0 0 19px;width:19px;height:19px;display:grid;place-items:center;border-radius:6px;background:rgba(227,197,136,.17);font-size:10px;color:#edd49e}
+.dash-nav-group-chevron{margin-left:auto;font-size:15px}
+.dash-nav-group-links{padding-left:10px}
+.dash-nav-group-links a{font-size:11px;padding:9px 11px;min-height:36px}
+.kanwil-whatsapp-reply{display:grid;gap:8px;margin-top:14px;padding:12px;border:1px solid #d8e5d6;border-radius:10px;background:#f3f8f1}
+.kanwil-whatsapp-reply .btn{justify-self:start}
+.kanwil-whatsapp-reply small{font-size:11px;color:#516552;line-height:1.5}
+@media(min-width:981px){
+ .sidebar-collapsed .dash-nav-group-toggle{justify-content:center;padding:9px}
+ .sidebar-collapsed .dash-nav-group-links{padding:0}
+ .sidebar-collapsed .dash-nav-group-links a{padding:9px}
+}
