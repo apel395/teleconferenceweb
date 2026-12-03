@@ -1,4 +1,3 @@
-import {beginWhatsAppDraft,publicReceiptMessage,whatsappDraftUrl} from '../lib/publicWhatsApp';
 import { useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, FileText } from 'lucide-react';
@@ -44,7 +43,6 @@ export default function PublicConsultationForm() {
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState<{ reference: string } | null>(null);
-  const [waOpened,setWaOpened]=useState<boolean|null>(null);
 
   if (slug && noFormRedirect[slug]) return <Navigate to={noFormRedirect[slug]} replace />;
   if (slug === 'permasalahan-umrah-haji-khusus') return <ComplaintForm />;
@@ -61,7 +59,6 @@ export default function PublicConsultationForm() {
     const reportDescription=isManasik&&driveUrl.trim()?`${description.trim()}\n\nLink Google Drive dokumen kegiatan: ${driveUrl.trim()}`:description;
     if(reportDescription.length>4000){setError('Ringkasan dan link dokumen maksimal 4.000 karakter.');return}
     if(saving)return;
-    const whatsappDraft=beginWhatsAppDraft();
     setSaving(true);
     try {
       const data = await api<{ consultation: { reference: string } }>('/consultations/public', {
@@ -77,9 +74,7 @@ export default function PublicConsultationForm() {
         },
       });
       setSuccess({ reference: data.consultation.reference });
-      setWaOpened(whatsappDraft.complete(publicReceiptMessage(service.title,data.consultation.reference,['Nama: '+name.trim(),'Cek status: '+window.location.origin+'/cek-status'])));
     } catch (err) {
-      whatsappDraft.cancel();
       setError(err instanceof Error ? err.message : 'Gagal mengirim permohonan');
     } finally {
       setSaving(false);
@@ -125,9 +120,9 @@ export default function PublicConsultationForm() {
               </label>
               {isManasik&&<><label>Link folder Google Drive<input type="url" inputMode="url" maxLength={2000} value={driveUrl} onChange={e=>setDriveUrl(e.target.value)} placeholder="https://drive.google.com/drive/folders/..."/></label><p>Cukup satu folder berisi daftar peserta, materi, dan dokumentasi kegiatan. Berikan akses lihat kepada petugas pemeriksa.</p></>}
               <button className="btn primary full" disabled={saving}>
-                {saving ? 'Mengirim...' : 'Kirim pengajuan & buka WhatsApp'} <ArrowRight size={16} />
+                {saving ? 'Mengirim...' : 'Kirim pengajuan'} <ArrowRight size={16} />
               </button>
-              <small>Setelah pengajuan tersimpan, WhatsApp akan terbuka dengan nomor tiket yang siap Anda kirim sendiri.</small>
+              <small>Petugas Kanwil dapat menindaklanjuti pengajuan melalui WhatsApp pada nomor yang Anda daftarkan.</small>
             </form>
             <small>Dengan mengirim, Anda menyatakan informasi yang diberikan sesuai kondisi dan dokumen yang tersedia.</small>
           </>
@@ -140,8 +135,6 @@ export default function PublicConsultationForm() {
               <div style={{ background: '#faf6f0', border: '1px solid var(--line)', borderRadius: 12, padding: '16px', margin: '18px 0', fontSize: 20, fontWeight: 800, letterSpacing: '.04em', color: '#3a2b21', fontFamily: "'Manrope',sans-serif" }}>
                 {success.reference}
               </div>
-              {waOpened===false&&<p role="status">WhatsApp diblokir browser. Anda tetap dapat menyimpan tiket melalui tautan berikut.</p>}
-              <a className="btn light full" href={whatsappDraftUrl(publicReceiptMessage(service.title,success.reference,['Cek status: '+window.location.origin+'/cek-status']))} target="_blank" rel="noopener noreferrer">Buka tiket di WhatsApp</a>
               <Link to={`/cek-status?ref=${encodeURIComponent(success.reference)}`} className="btn light full">
                 <CheckCircle2 size={16} /> Cek status pengajuan
               </Link>
