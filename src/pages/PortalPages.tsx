@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {Link,useSearchParams} from 'react-router-dom';
 import {api,API_URL} from '../lib/api';
 import {useAuth} from '../hooks/useAuth';
@@ -25,9 +25,36 @@ export function ProfilePage(){
 export function DirectoryPage(){
  const {user,can}=useAuth();
  const [rows,setRows]=useState<Organization[]>([]),[q,setQ]=useState(''),[type,setType]=useState(''),[error,setError]=useState(''),[loading,setLoading]=useState(true);
+ const [selected,setSelected]=useState<Organization|null>(null);
+ const closeButton=useRef<HTMLButtonElement>(null),detailTrigger=useRef<HTMLElement|null>(null);
  useEffect(()=>{let active=true;setLoading(true);api<{companies:Organization[]}>('/portal/directory').then(d=>{if(active)setRows(d.companies)}).catch(e=>{if(active)setError(err(e))}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[]);
- const filtered=rows.filter(r=>(!type||r.organization_type===type)&&`${r.name} ${r.office_address} ${r.license_number}`.toLowerCase().includes(q.toLowerCase()));
- return <div className="container public-directory"><Link className="public-back-link" to="/layanan">← Kembali ke Layanan</Link><h1>Direktori PPIU / PIHK Riau</h1>{user?.role==='admin'&&can('accounts')&&<p><Link className="btn primary" to="/admin/data-travel">Tambah / Kelola Travel</Link></p>}<p>Daftar penyelenggara di Riau dengan izin yang telah diverifikasi Admin Kanwil.</p><div className="form-grid"><label>Cari travel<input type="search" value={q} onChange={e=>setQ(e.target.value)} placeholder="Nama, alamat atau nomor izin"/></label><label>Jenis penyelenggara<select value={type} onChange={e=>setType(e.target.value)}><option value="">Semua</option><option>PPIU</option><option>PIHK</option></select></label></div>{error?<p role="alert">{error}</p>:loading?<p>Memuat direktori…</p>:<><p className="public-directory-count">{filtered.length} penyelenggara sesuai pencarian</p>{!filtered.length&&<p>Belum ada penyelenggara terverifikasi yang sesuai pencarian. Admin Kanwil dapat memperbarui daftar melalui pengelolaan organisasi.</p>}{filtered.map(r=><article className="dash-panel public-directory-card" key={r.id}><div className="public-directory-card-head"><div><span className="kicker">{r.organization_type} · Riau</span><h2>{r.name}</h2></div><span className="public-directory-verified">Izin terverifikasi</span></div><dl className="public-directory-fields"><div><dt>Nomor izin</dt><dd>{r.license_number||'—'}</dd></div><div><dt>Alamat kantor</dt><dd>{r.office_address||'—'}</dd></div><div><dt>Kontak</dt><dd>{r.public_phone||'Tidak ditampilkan'}</dd></div><div><dt>Masa berlaku</dt><dd>{r.license_valid_until||'Sesuai dokumen izin'}</dd></div></dl>{r.license_source&&<a className="btn light" href={r.license_source} target="_blank" rel="noopener noreferrer">Lihat sumber verifikasi</a>}</article>)}</>}</div>;
+ useEffect(()=>{
+   if(!selected)return;
+   const previousOverflow=document.body.style.overflow;
+   document.body.style.overflow='hidden';
+   closeButton.current?.focus();
+   const keydown=(e:KeyboardEvent)=>{
+     if(e.key==='Escape'){e.preventDefault();setSelected(null)}
+     if(e.key!=='Tab')return;
+     const dialog=document.querySelector<HTMLElement>('.public-directory-dialog');
+     const focusable=dialog?.querySelectorAll<HTMLElement>('button:not([disabled]),a[href]');
+     if(!focusable?.length){e.preventDefault();return}
+     const first=focusable[0],last=focusable[focusable.length-1];
+     if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+     else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+   };
+   document.addEventListener('keydown',keydown);
+   return()=>{document.body.style.overflow=previousOverflow;document.removeEventListener('keydown',keydown);detailTrigger.current?.focus()};
+ },[selected]);
+ const filtered=rows.filter(r=>(!type||r.organization_type===type)&&`${r.name||''} ${r.nib||''}`.toLocaleLowerCase('id-ID').includes(q.trim().toLocaleLowerCase('id-ID')));
+ const open=(row:Organization,trigger:HTMLElement)=>{detailTrigger.current=trigger;setSelected(row)};
+ return <div className="container public-directory">
+   <Link className="public-back-link" to="/layanan">← Kembali ke Layanan</Link>
+   <div className="public-directory-heading"><div><h1>Direktori PPIU / PIHK Riau</h1><p>Daftar penyelenggara dengan izin yang telah diverifikasi Admin Kanwil. Pilih nama travel untuk melihat informasi lengkap.</p></div>{user?.role==='admin'&&can('accounts')&&<Link className="btn primary" to="/admin/data-travel">Tambah / Kelola Travel</Link>}</div>
+   <div className="public-directory-toolbar"><label>Cari travel / NIB<input type="search" value={q} onChange={e=>setQ(e.target.value)} placeholder="Ketik nama travel atau NIB"/></label><label>Jenis penyelenggara<select value={type} onChange={e=>setType(e.target.value)}><option value="">Semua</option><option value="PPIU">PPIU</option><option value="PIHK">PIHK</option></select></label></div>
+   {error?<p role="alert" className="form-error">{error}</p>:loading?<p role="status" className="public-directory-count">Memuat direktori…</p>:<><p className="public-directory-count">{filtered.length} penyelenggara sesuai pencarian</p><div className="public-directory-table-wrap"><table className="public-directory-table"><thead><tr><th scope="col">Nama Travel</th><th scope="col">NIB</th></tr></thead><tbody>{filtered.map(r=><tr key={r.id} tabIndex={0} role="button" aria-label={`Lihat detail ${r.name}`} onClick={e=>open(r,e.currentTarget)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(r,e.currentTarget)}}}><td><strong>{r.name}</strong></td><td>{r.nib||'—'}</td></tr>)}{!filtered.length&&<tr className="public-directory-empty"><td colSpan={2}>Tidak ada travel yang sesuai dengan pencarian.</td></tr>}</tbody></table></div></>}
+   {selected&&<div className="public-directory-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setSelected(null)}}><div className="public-directory-dialog" role="dialog" aria-modal="true" aria-labelledby="travel-detail-title"><div className="public-directory-dialog-head"><div><span className="kicker">{selected.organization_type} · Riau</span><h2 id="travel-detail-title">{selected.name}</h2></div><button ref={closeButton} type="button" className="public-directory-dialog-close" aria-label="Tutup detail travel" onClick={()=>setSelected(null)}>×</button></div><div className="public-directory-dialog-body"><span className="public-directory-verified">Izin terverifikasi</span><dl className="public-directory-fields"><div><dt>Nomor Induk Berusaha (NIB)</dt><dd>{selected.nib||'—'}</dd></div><div><dt>Jenis penyelenggara</dt><dd>{selected.organization_type||'—'}</dd></div><div><dt>Nomor izin</dt><dd>{selected.license_number||'—'}</dd></div><div><dt>Alamat kantor</dt><dd>{selected.office_address||'—'}</dd></div><div><dt>Kontak</dt><dd>{selected.public_phone||'Tidak ditampilkan'}</dd></div><div><dt>Masa berlaku izin</dt><dd>{selected.license_valid_until||'Sesuai dokumen izin'}</dd></div></dl>{selected.license_source&&<a className="btn light" href={selected.license_source} target="_blank" rel="noopener noreferrer">Lihat sumber verifikasi</a>}</div><div className="public-directory-dialog-footer"><button type="button" className="btn light" onClick={()=>setSelected(null)}>Tutup</button></div></div></div>}
+ </div>;
 }
 export {default as LicensingPage} from './LicensingPage';
 export {default as ManasikPage} from './ManasikPage';
