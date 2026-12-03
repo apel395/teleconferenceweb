@@ -127,6 +127,7 @@ export default function PublicConsultationForm() {
               <button className="btn primary full" disabled={saving}>
                 {saving ? 'Mengirim...' : 'Kirim pengajuan & buka WhatsApp'} <ArrowRight size={16} />
               </button>
+              <small>Setelah pengajuan tersimpan, WhatsApp akan terbuka dengan nomor tiket yang siap Anda kirim sendiri.</small>
             </form>
             <small>Dengan mengirim, Anda menyatakan informasi yang diberikan sesuai kondisi dan dokumen yang tersedia.</small>
           </>
