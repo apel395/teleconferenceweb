@@ -8,13 +8,13 @@ import {AccountRequestSummary} from './TravelAccountRequest';
 type Diff={before_count:number;after_count:number;added:number;removed:number;changed:number;identity_review:number};
 type Summary={pilgrims?:{participations:number;unique_people:number;active:number;cancelled:number;regular:number;special:number;umrah:number;kloters:number};kloters?:{kloter_code:string;participations:number;unique_people:number}[];data_changes?:{submitted:number;needs_revision:number};manifest_comparison?:{pre_departure:Diff|null;departure_return:Diff|null};journeys?:Record<string,number>;licenses?:Record<string,number>;manasik?:{reports:number;sessions:number;attendance_count:number;unique_participants:null};conditions?:Record<string,number>;complaints?:Record<string,number>;system?:{accounts:number;unprovisioned:number}};
 type Dashboard={role:string;year:number;summary:Summary;cache?:CacheContext};
-const actions=[['journeys','tiket-perjalanan','Perjalanan Jemaah'],['manifests','jemaah','Data Jemaah'],['manasik','manasik','Pelaporan Manasik'],['licenses','perizinan','Pengajuan Perizinan'],['hajj_staff','kondisi-jemaah','Kondisi Jemaah'],['complaints','pengaduan','Pengaduan Jemaah'],['chat','chat','Chat Jemaah'],['materials','materi','Materi, FAQ & Bantuan'],['accounts','akun','Akun & Organisasi'],['supervision','pengawasan','Pengawasan'],['consultations','layanan-konsultasi','Konsultasi / Video Call']];
+const actions=[['journeys','tiket-perjalanan','Laporan Perjalanan Jemaah'],['manifests','jemaah','Data Jemaah'],['manasik','manasik','Pelaporan Manasik'],['licenses','perizinan','Pengajuan Perizinan'],['hajj_staff','kondisi-jemaah','Kondisi Jemaah'],['complaints','pengaduan','Pengaduan Jemaah'],['chat','chat','Chat Jemaah'],['materials','materi','Materi, FAQ & Bantuan'],['accounts','akun','Akun & Organisasi'],['supervision','pengawasan','Pengawasan'],['consultations','layanan-konsultasi','Konsultasi / Video Call']];
 const count=(n?:number)=>Number(n||0).toLocaleString('id-ID');
 const labels:Record<string,string>={DRAFT:'Draft',PENDING_REVIEW:'Menunggu pemeriksaan',SUBMITTED:'Siap berangkat',DEPARTED:'Sudah berangkat',RETURNING:'Persiapan kepulangan',RETURN_NOTES:'Kepulangan dengan catatan',CLOSED:'Sudah pulang',submitted:'Menunggu pemeriksaan',in_review:'Diperiksa',needs_revision:'Perlu perbaikan',forwarded:'Diteruskan',closed:'Ditutup',OPEN:'Terbuka',IN_PROGRESS:'Ditangani',RESOLVED:'Selesai',menunggu:'Menunggu',diproses:'Diproses',selesai:'Selesai',dikembalikan:'Perlu dilengkapi'};
 function TravelDashboardShortcuts({base}:{base:string}){
  return <section className="travel-dashboard-shortcuts" aria-label="Aksi cepat travel">
-  <div className="travel-dashboard-shortcuts-copy"><span className="travel-dashboard-eyebrow">Mulai dari sini</span><h2>Kelola perjalanan jemaah</h2><p>Buat laporan baru, lanjutkan tiket yang belum selesai, atau periksa riwayat perjalanan.</p></div>
-  <div className="travel-dashboard-shortcuts-actions"><Link className="btn primary" to={`${base}/laporan-umrah/baru`}>+ Buat tiket baru</Link><Link className="btn light" to={`${base}/tiket-perjalanan`}>Tiket aktif</Link><Link className="btn light" to={`${base}/riwayat-perjalanan`}>Riwayat perjalanan</Link></div>
+  <div className="travel-dashboard-shortcuts-copy"><span className="travel-dashboard-eyebrow">Mulai dari sini</span><h2>Kelola perjalanan jemaah</h2><p>Buat laporan baru, lanjutkan laporan yang belum selesai, atau periksa riwayat perjalanan.</p></div>
+  <div className="travel-dashboard-shortcuts-actions"><Link className="btn primary" to={`${base}/laporan-umrah/baru`}>Buat Laporan Perjalanan</Link><Link className="btn light" to={`${base}/tiket-perjalanan`}>Laporan aktif</Link><Link className="btn light" to={`${base}/riwayat-perjalanan`}>Riwayat perjalanan</Link></div>
  </section>;
 }
 function TravelJourneyOverview({journeys,base}:{journeys:Record<string,number>;base:string}){
@@ -27,9 +27,9 @@ function TravelJourneyOverview({journeys,base}:{journeys:Record<string,number>;b
   {key:'RETURN_NOTES',label:'Kepulangan dengan catatan',hint:'Perlu tindak lanjut',path:'tiket-perjalanan?phase=RETURN_NOTES'},
   {key:'CLOSED',label:'Sudah pulang',hint:'Arsip perjalanan selesai',path:'riwayat-perjalanan'},
  ];
- return <section className="travel-journey-overview" aria-label="Status tiket perjalanan">
-  <div className="travel-journey-overview-head"><div><h2>Status tiket perjalanan</h2><p>Pilih status untuk membuka daftar tiket yang sesuai.</p></div><Link to={`${base}/tiket-perjalanan`}>Lihat semua tiket</Link></div>
-  <div className="travel-journey-stages">{stages.map(stage=><Link className={`travel-journey-stage stage-${stage.key.toLowerCase()}`} to={`${base}/${stage.path}`} key={stage.key} aria-label={`${stage.label}: ${count(journeys[stage.key])} tiket`}><span>{stage.label}</span><strong>{count(journeys[stage.key])}</strong><small>{stage.hint}</small></Link>)}</div>
+ return <section className="travel-journey-overview" aria-label="Status laporan perjalanan">
+  <div className="travel-journey-overview-head"><div><h2>Status laporan perjalanan</h2><p>Pilih status untuk membuka daftar laporan yang sesuai.</p></div><Link to={`${base}/tiket-perjalanan`}>Lihat semua laporan</Link></div>
+  <div className="travel-journey-stages">{stages.map(stage=><Link className={`travel-journey-stage stage-${stage.key.toLowerCase()}`} to={`${base}/${stage.path}`} key={stage.key} aria-label={`${stage.label}: ${count(journeys[stage.key])} laporan`}><span>{stage.label}</span><strong>{count(journeys[stage.key])}</strong><small>{stage.hint}</small></Link>)}</div>
  </section>;
 }
 export function RoleDashboardPanels({summary:s,base,can,travelView=false}:{summary:Summary;base:string;can:(module:string)=>boolean;travelView?:boolean}){

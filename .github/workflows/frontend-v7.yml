@@ -27,6 +27,10 @@ jobs:
         env:
           NODE_PATH: /tmp/kemenhaj-browser/node_modules
         run: node test/browser-departure-schedules.cjs
+      - name: Journey report browser regression
+        env:
+          NODE_PATH: /tmp/kemenhaj-browser/node_modules
+        run: node test/browser-journey-reports.cjs
       - run: node --test --test-concurrency=1 test/*.test.cjs
       - name: Updated feature browser flows
         env:
