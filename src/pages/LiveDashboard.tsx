@@ -395,7 +395,7 @@ function SchedulingView({ base }: { base: string }) {
     setBusy((b) => ({ ...b, [c.id]: true }));
     setMsg((m) => ({ ...m, [c.id]: { ok: true, text: '' } }));
     api<{ meeting: Meeting }>('/meetings', { method: 'POST', body: { consultation_id: c.id, scheduled_at: new Date(at).toISOString(), meeting_url: link } })
-      .then(() => { setMsg((m) => ({ ...m, [c.id]: { ok: true, text: 'Jadwal dan link Google Meet tersimpan.' } })); setSchedAt((s) => ({ ...s, [c.id]: '' })); reload(); })
+      .then(() => { setMsg((m) => ({ ...m, [c.id]: { ok: true, text: 'Jadwal tersimpan. Buka Detail lalu gunakan tombol Kirim WhatsApp ke pemohon.' } })); setSchedAt((s) => ({ ...s, [c.id]: '' })); reload(); })
       .catch((e: Error) => setMsg((m) => ({ ...m, [c.id]: { ok: false, text: e.message } })))
       .finally(() => setBusy((b) => ({ ...b, [c.id]: false })));
   }
@@ -716,7 +716,7 @@ function ConsultationDetail({ base }: { base: string }) {
       method: 'POST',
       body: { consultation_id: id, scheduled_at: new Date(schedAt).toISOString(), meeting_url: link },
     })
-      .then((d) => { setMeetings((x) => [...x.filter((m) => m.id !== d.meeting.id), d.meeting]); setSched(false); setSchedMsg('Pertemuan berhasil dijadwalkan dengan Google Meet.'); })
+      .then((d) => { setMeetings((x) => [...x.filter((m) => m.id !== d.meeting.id), d.meeting]); setSched(false); setSchedMsg('Jadwal tersimpan. Gunakan tombol Kirim WhatsApp ke pemohon pada detail ini.'); })
       .catch((e: Error) => setSchedMsg(e.message))
       .finally(() => setSchedBusy(false));
   }
