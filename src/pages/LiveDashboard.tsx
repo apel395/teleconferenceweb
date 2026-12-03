@@ -701,7 +701,7 @@ function ConsultationDetail({ base }: { base: string }) {
   const whatsappMeeting=meeting?.scheduled_at?fmtDate(meeting.scheduled_at)+' '+horario(meeting.scheduled_at):null;
   const kanwilReply=c&&c.reference?kanwilWhatsAppUrl(c.guest_phone,kanwilReceiptMessage({
     service:c.topic||'Konsultasi Video Call',reference:c.reference,name:nameOf(c),
-    status:meeting?'Dijadwalkan':statusLabel(c.status),
+    status:['selesai','dibatalkan'].includes(c.status)?statusLabel(c.status):meeting?'Dijadwalkan':statusLabel(c.status),
     schedule:whatsappMeeting,meetingUrl:meeting?.meeting_url||null,
     nextStep:meeting?'Silakan hadir sesuai jadwal yang telah ditetapkan.':'Silakan periksa status tiket secara berkala.'
   })):null;
