@@ -497,3 +497,14 @@
  .public-directory-dialog-footer{padding:12px 18px}
  .public-directory-dialog-body .public-directory-fields{grid-template-columns:1fr}
 }
+
+/* Explicit action to inspect a public travel entry. */
+.public-directory-table th:first-child,.public-directory-table td:first-child{width:54%}
+.public-directory-table .public-directory-action-col{width:120px;text-align:right}
+.public-directory-table .public-directory-view{min-height:36px;min-width:78px;padding:7px 13px;font-size:13px;justify-content:center}
+.public-directory-table .public-directory-view:focus-visible{outline:2px solid #ab8048;outline-offset:2px}
+@media(max-width:720px){
+ .public-directory-table th:first-child,.public-directory-table td:first-child{width:48%}
+ .public-directory-table .public-directory-action-col{width:76px}
+ .public-directory-table .public-directory-view{min-width:60px;padding:7px 9px;font-size:12px}
+}
