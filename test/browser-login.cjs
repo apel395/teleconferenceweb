@@ -33,7 +33,7 @@ async function run(){
  const failed=await scenario({chunkFailure:true});await failed.page.goto(base+'/masuk');await login(failed);await failed.page.getByRole('heading',{name:'Dashboard belum dapat ditampilkan',exact:true}).waitFor();assert.equal(await failed.page.getByRole('button',{name:'Muat ulang dashboard',exact:true}).isVisible(),true);await failed.context.close();
  const partial=await scenario({dashboardFailure:true});await partial.page.goto(base+'/masuk');await login(partial);await partial.page.getByRole('alert').filter({hasText:'Testing ringkasan sementara tidak tersedia'}).waitFor();assert.equal(await partial.page.getByRole('button',{name:'Muat ulang dashboard',exact:true}).isVisible(),true);assert.deepEqual(partial.errors,[]);await partial.context.close();
  const slow=await scenario({loginDelayMs:9500});await slow.page.goto(base+'/masuk');await login(slow);
- await slow.page.getByText('Server sedang disiapkan.',{exact:false}).waitFor({timeout:12000});
+ await slow.page.getByRole('status').filter({hasText:'Sedang masuk…'}).waitFor({timeout:12000});
  assert.equal(await slow.page.getByRole('button',{name:/Memproses/}).isDisabled(),true);
  await slow.page.locator('form').first().evaluate(form=>form.requestSubmit());
  await slow.page.getByRole('heading',{name:'Ringkasan Admin Kanwil',exact:true}).waitFor();
