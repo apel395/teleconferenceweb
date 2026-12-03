@@ -584,3 +584,20 @@
  .sidebar-collapsed .dash-nav-group-links{padding:0}
  .sidebar-collapsed .dash-nav-group-links a{padding:9px}
 }
+
+
+/* Hajj operational reports: compact, readable and usable on smaller screens. */
+.hajj-return-editor{display:grid;gap:18px;max-width:none;width:100%;min-width:0}
+.hajj-return-editor>section{min-width:0}
+.hajj-return-editor>section h2{font-size:16px;margin:0 0 13px}
+.hajj-return-editor>section p{font-size:12px;color:#71675f;line-height:1.55}
+.hajj-return-editor .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+.hajj-return-editor .form-grid>label{display:grid;gap:6px;min-width:0;font-size:12px}
+.hajj-return-editor .form-grid :is(input,select,textarea){width:100%;max-width:100%;box-sizing:border-box;min-width:0}
+.hajj-return-editor .operations-group{margin:0;padding:15px;border:1px solid #e7dfd6;border-radius:11px;min-width:0}
+.hajj-return-editor .operations-group legend{font-size:15px;font-weight:750;padding:0 6px}
+.hajj-return-editor .operations-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;align-items:end;padding:12px 0;border-bottom:1px solid #eee8e1}
+.hajj-return-editor .operations-row>label{display:grid;gap:5px;min-width:0;font-size:12px}
+.hajj-return-editor .operations-row input,.hajj-return-editor .operations-row select{box-sizing:border-box;min-width:0;width:100%}
+.hajj-return-preview{white-space:pre-wrap;overflow-wrap:anywhere;max-height:600px;overflow:auto;background:#fbf9f6;border:1px solid #e8e1d8;border-radius:10px;padding:18px;font:12px/1.6 ui-monospace,Consolas,monospace;color:#40352d}
+@media(max-width:720px){.hajj-return-editor .form-grid{grid-template-columns:1fr}.hajj-return-editor .operations-row{grid-template-columns:1fr}}
