@@ -77,7 +77,7 @@ export default function PublicConsultationForm() {
         },
       });
       setSuccess({ reference: data.consultation.reference });
-      setWaOpened(whatsappDraft.complete(publicReceiptMessage(service.title,data.consultation.reference,['Nama: '+name.trim(),'Cek status: '+window.location.origin+'/cek-status?'+new URLSearchParams({ref:data.consultation.reference,email:email.trim()})])));
+      setWaOpened(whatsappDraft.complete(publicReceiptMessage(service.title,data.consultation.reference,['Nama: '+name.trim(),'Cek status: '+window.location.origin+'/cek-status'])));
     } catch (err) {
       whatsappDraft.cancel();
       setError(err instanceof Error ? err.message : 'Gagal mengirim permohonan');
@@ -140,7 +140,7 @@ export default function PublicConsultationForm() {
                 {success.reference}
               </div>
               {waOpened===false&&<p role="status">WhatsApp diblokir browser. Anda tetap dapat menyimpan tiket melalui tautan berikut.</p>}
-              <a className="btn light full" href={whatsappDraftUrl(publicReceiptMessage(service.title,success.reference,['Cek status: '+window.location.origin+'/cek-status?'+new URLSearchParams({ref:success.reference,email:email.trim()})]))} target="_blank" rel="noopener noreferrer">Buka tiket di WhatsApp</a>
+              <a className="btn light full" href={whatsappDraftUrl(publicReceiptMessage(service.title,success.reference,['Cek status: '+window.location.origin+'/cek-status']))} target="_blank" rel="noopener noreferrer">Buka tiket di WhatsApp</a>
               <Link to={`/cek-status?ref=${encodeURIComponent(success.reference)}`} className="btn light full">
                 <CheckCircle2 size={16} /> Cek status pengajuan
               </Link>
