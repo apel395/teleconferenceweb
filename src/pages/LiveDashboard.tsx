@@ -145,7 +145,7 @@ export function DashboardShell({ base, children }: { base: string; children: Rea
   const isOperationsStaff = role === 'staff';
   const isTravel = role === 'travel';
   const [openGroup,setOpenGroup]=useState<string>(()=>{
-    const path=window.location.pathname;
+    const path=typeof window==='undefined'?'':window.location.pathname;
     return /tiket-perjalanan|riwayat-perjalanan|pengajuan-akun-travel|perizinan|data-travel|pengawasan/.test(path)?'travel':/jemaah|kloter|penugasan|manasik/.test(path)?'hajj':/pengaduan|chat|konsultasi|materi/.test(path)?'public':'system';
   });
 
