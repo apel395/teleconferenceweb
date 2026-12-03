@@ -17,9 +17,10 @@ test('search filters travel name or NIB and retains type selection',()=>{
  assert.match(directory,/r\.organization_type===type/);
 });
 
-test('details open on pointer and keyboard, close via Escape, outside click or close button',()=>{
+test('Lihat action opens popup and closes via Escape, outside click or close button',()=>{
  assert.match(directory,/onClick=\{e=>open\(r,e.currentTarget\)\}/);
- assert.match(directory,/e\.key==='Enter'\|\|e\.key===' '/);
+ assert.match(directory,/>Lihat<\/button>/);
+ assert.match(directory,/aria-label=\{\x60Lihat detail/);
  assert.match(directory,/e\.key==='Escape'/);
  assert.match(directory,/e\.target===e\.currentTarget/);
  assert.match(directory,/role="dialog" aria-modal="true" aria-labelledby="travel-detail-title"/);
