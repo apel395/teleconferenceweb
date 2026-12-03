@@ -1,4 +1,3 @@
-import {beginWhatsAppDraft,publicReceiptMessage,whatsappDraftUrl} from '../lib/publicWhatsApp';
 import {useEffect,useRef,useState} from 'react';
 import {api,API_URL} from '../lib/api';
 import {displayTime} from '../lib/operations';
@@ -29,21 +28,16 @@ export function PublicChat({category}:{category:string}){
  const key='kemenhaj-chat-'+category;const [session,setSession]=useState<Session|null>(()=>stored(key,category)),[name,setName]=useState(''),[body,setBody]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[storageWarning,setStorageWarning]=useState('');
  async function start(e:React.FormEvent){
   e.preventDefault();if(busy)return;setBusy(true);setError('');
-  const whatsapp=beginWhatsAppDraft();
   try{
    const d=await guestRequest<{thread:Thread;access_token:string}>('',undefined,{category,name,body});
    const sessionValue={id:d.thread.id,category,token:d.access_token};setSession(sessionValue);
    try{sessionStorage.setItem(key,JSON.stringify(sessionValue))}
    catch{setStorageWarning('Browser tidak dapat menyimpan percakapan. Tetap buka halaman ini untuk melanjutkan.')}
    setBody('');
-   whatsapp.complete(publicReceiptMessage('Chat Petugas Kanwil',d.thread.id,[
-    'Nama: '+name.trim(),'Topik: '+(categoryNames[category]||category),
-    'Percakapan hanya dapat dibuka kembali dari browser yang menyimpan sesi. Jangan hapus data browser.'
-   ]));
-  }catch(e){whatsapp.cancel();setError((e as Error).message)}
+  }catch(e){setError((e as Error).message)}
   finally{setBusy(false)}
  }
- return <section className="dash-panel spaced-panel"><h2>Tanya Petugas Kanwil</h2><p>Ajukan pertanyaan melalui ruang chat. Petugas akan membalas saat tersedia. Anda tidak perlu membuat akun.</p>{error&&<p role="alert">{error}</p>}{storageWarning&&<p role="status">{storageWarning}</p>}{session?<><p>Ruang chat tersimpan pada browser ini. Jika WhatsApp tidak terbuka, <a href={whatsappDraftUrl(publicReceiptMessage('Chat Petugas Kanwil',session.id,['Topik: '+(categoryNames[category]||category)]))} target="_blank" rel="noopener noreferrer">simpan referensi percakapan ke WhatsApp</a>. Nomor percakapan bukan kunci untuk membuka chat di perangkat lain.</p><Conversation key={session.id} thread={{...session,status:'OPEN'}} token={session.token}/><button className="btn light" onClick={()=>{if(!window.confirm('Mulai percakapan baru? Simpan halaman percakapan sekarang bila masih diperlukan.'))return;try{sessionStorage.removeItem(key)}catch{}setSession(null);setError('')}}>Mulai percakapan baru</button></>:<form onSubmit={start}><fieldset disabled={busy}><label>Nama Anda *<input required maxLength={150} value={name} onChange={e=>setName(e.target.value)}/></label><label>Pertanyaan pertama *<textarea required rows={4} maxLength={4000} value={body} onChange={e=>setBody(e.target.value)}/></label><button className="btn primary" disabled={busy}>{busy?'Menyimpan…':'Mulai chat dengan petugas'}</button><small>Setelah chat tersimpan, WhatsApp akan terbuka dengan referensi percakapan yang dapat Anda kirim sendiri.</small></fieldset></form>}</section>;
+ return <section className="dash-panel spaced-panel"><h2>Tanya Petugas Kanwil</h2><p>Ajukan pertanyaan melalui ruang chat. Petugas akan membalas saat tersedia. Anda tidak perlu membuat akun.</p>{error&&<p role="alert">{error}</p>}{storageWarning&&<p role="status">{storageWarning}</p>}{session?<><p>Ruang chat tersimpan pada browser ini. Petugas Kanwil akan membalas melalui aplikasi; simpan browser/sesi untuk membuka kembali percakapan.</p><Conversation key={session.id} thread={{...session,status:'OPEN'}} token={session.token}/><button className="btn light" onClick={()=>{if(!window.confirm('Mulai percakapan baru? Simpan halaman percakapan sekarang bila masih diperlukan.'))return;try{sessionStorage.removeItem(key)}catch{}setSession(null);setError('')}}>Mulai percakapan baru</button></>:<form onSubmit={start}><fieldset disabled={busy}><label>Nama Anda *<input required maxLength={150} value={name} onChange={e=>setName(e.target.value)}/></label><label>Pertanyaan pertama *<textarea required rows={4} maxLength={4000} value={body} onChange={e=>setBody(e.target.value)}/></label><button className="btn primary" disabled={busy}>{busy?'Menyimpan…':'Mulai chat dengan petugas'}</button><small>Setelah chat tersimpan, pantau balasan dari petugas Kanwil pada halaman ini. Tidak perlu membuka WhatsApp.</small></fieldset></form>}</section>;
 }
 export function ChatAdmin(){
  const [page,setPage]=useState(1),[filter,setFilter]=useState('OPEN'),[rows,setRows]=useState<Thread[]>([]),[total,setTotal]=useState(0),[selected,setSelected]=useState<Thread|null>(null),[error,setError]=useState(''),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[reload,setReload]=useState(0);
