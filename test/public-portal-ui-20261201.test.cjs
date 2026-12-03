@@ -22,18 +22,19 @@ test('public help and directory offer clear navigation and cards',()=>{
  const dir=read('src/pages/PortalPages.tsx');
  assert.ok(help.includes('public-help-grid'));
  assert.ok(help.includes('page-hero'));
- assert.ok(dir.includes('public-directory-card'));
+ assert.ok(dir.includes('public-directory-table'));
  assert.ok(dir.includes('Kembali ke Layanan'));
 });
-test('video ticket can be saved manually to email or WhatsApp without asserting delivery',()=>{
+test('video ticket stays in portal and Kanwil owns WhatsApp scheduling reply',()=>{
  const video=read('src/pages/VideoRequestPage.tsx');
+ const dashboard=read('src/pages/LiveDashboard.tsx');
  const app=read('src/App.tsx');
- assert.match(video,/https:\/\/wa.me\/\?text=/);
- assert.ok(video.includes('mailto:'));
- assert.ok(video.includes('sistem belum mengirim pesan otomatis'));
+ assert.ok(video.includes('Kirim pengajuan'));
+ assert.ok(video.includes('Lihat jadwal saya'));
+ assert.doesNotMatch(video,/beginWhatsAppDraft\(\)|wa\.me\/\?text/);
+ assert.ok(dashboard.includes('Kirim WhatsApp ke pemohon'));
  assert.ok(app.includes('saveCalendar'));
  assert.ok(app.includes('text/calendar'));
- assert.ok(app.includes('notifikasi otomatis belum tersedia'));
 });
 test('pilgrim data uses full-width dashboard layout',()=>{
  const pg=read('src/pages/PilgrimDataPage.tsx');
