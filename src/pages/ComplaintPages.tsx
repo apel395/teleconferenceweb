@@ -1,3 +1,4 @@
+import {beginWhatsAppDraft,publicReceiptMessage,whatsappDraftUrl} from '../lib/publicWhatsApp';
 import EvidenceLink from '../components/EvidenceLink';
 import {ContactDetails,type Contact} from '../components/AdminContact';
 import {displayTime} from '../lib/operations';
@@ -40,8 +41,10 @@ export default function ComplaintForm(){
  function field(f:Field){return <label key={f.key}>{f.label}{f.required?' *':''}<input name={f.key} type={f.type||'text'} value={form[f.key]||''} readOnly={form.travel_mode==='REGISTERED'&&['travel_name','travel_address','travel_phone'].includes(f.key)} required={f.required} maxLength={f.key==='nik'?16:f.max||500} pattern={f.key==='nik'?'[0-9]{16}':undefined} inputMode={f.key==='nik'?'numeric':undefined} min={f.type==='number'?f.key==='pilgrims'?1:0:undefined} step={f.type==='number'?f.key==='pilgrims'?1:'0.01':undefined} onChange={e=>update(f.key,e.target.value)}/></label>}
  const toggle=(value:string,list:string[],set:(v:string[])=>void)=>set(list.includes(value)?list.filter(x=>x!==value):[...list,value]);
  async function send(e:React.FormEvent){
-  e.preventDefault();setBusy(true);setError('');
+  e.preventDefault();if(busy)return;setBusy(true);setError('');
+  const whatsapp=receipt?null:beginWhatsAppDraft();
   let saved=receipt;
+  let uploadFailed=false;
   try{
    if(!saved){const result=await api<{complaint:Omit<Receipt,'upload_token'>;upload_token:string}>(root+'/public',{method:'POST',body:{...form,chronology,requests,evidence,declaration}});saved={...result.complaint,upload_token:result.upload_token};setReceipt(saved);setLookup({reference:saved.reference,phone:form.phone});}
    for(let i=0;i<files.length;i++)if(files[i]&&!uploaded.includes(i)){
@@ -50,7 +53,16 @@ export default function ComplaintForm(){
     if(!res.ok){const data=await res.json().catch(()=>({}));throw Error(`${file.name}: ${data.error||'Gagal unggah.'} Pengaduan sudah tersimpan. Tekan Coba unggah kembali.`)}
     setUploaded(a=>[...a,i]);
    }
-  }catch(e){setError(e instanceof Error?e.message:'Gagal mengirim pengaduan.')}finally{setBusy(false)}
+  }catch(e){uploadFailed=true;setError(e instanceof Error?e.message:'Gagal mengirim pengaduan.')}finally{
+   if(saved&&whatsapp){
+    whatsapp.complete(publicReceiptMessage('Pengaduan Jemaah',saved.reference,[
+     'Kategori: '+(form.category||'—'),
+     'Cek status: '+window.location.origin+'/layanan/permasalahan-umrah-haji-khusus',
+     ...(uploadFailed?['Catatan: periksa kembali apakah berkas bukti berhasil diunggah.']:[])
+    ]));
+   }else whatsapp?.cancel();
+   setBusy(false);
+  }
  }
  async function track(e:React.FormEvent){e.preventDefault();setBusy(true);setError('');setTracked(null);setContact(null);try{const d=await api<{complaint:{status:string;public_notes:string;responses?:Response[]};contact:Contact}>(root+'/track',{method:'POST',body:lookup});setTracked(d.complaint);setContact(d.contact)}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  const pending=files.some((file,i)=>file&&!uploaded.includes(i));
@@ -67,9 +79,9 @@ export default function ComplaintForm(){
     <fieldset className="operations-group"><legend>E. Kerugian dan Permohonan Pelapor</legend><div className="form-grid">{field({key:'loss',label:'Total kerugian (Rp)',type:'number'})}{!regular&&<label>Bukti pembayaran *<select required value={form.payment_proof} onChange={e=>update('payment_proof',e.target.value)}><option value="">Pilih</option><option>Ada</option><option>Tidak Ada</option></select></label>}</div><p>Permohonan pelapor * (boleh lebih dari satu)</p><div className="complaint-checks">{(regular?['Tindak lanjut layanan','Klarifikasi','Mediasi','Lainnya']:requestOptions).map(x=><label key={x}><input type="checkbox" checked={requests.includes(x)} onChange={()=>toggle(x,requests,setRequests)}/>{x}</label>)}</div>{requests.includes('Lainnya')&&field({key:'request_other',label:'Permohonan lainnya',required:true})}</fieldset>
     <fieldset className="operations-group"><legend>F. Daftar Bukti yang Dilampirkan</legend><p>Tandai bukti yang tersedia dan unggah berkasnya. JPG, PNG, atau PDF, maksimal 8 MB per jenis bukti. Gabungkan beberapa halaman menjadi satu PDF bila perlu. Bukti hanya dapat dibuka oleh Admin Kanwil.</p>{evidenceOptions.map((x,i)=>regular&&[1,2,3,5,6].includes(i)?null:<div className="evidence-row" key={x}><label className="complaint-check"><input type="checkbox" checked={evidence.includes(x)} onChange={()=>{toggle(x,evidence,setEvidence);if(evidence.includes(x))setFiles(a=>a.map((f,j)=>j===i?null:f))}}/>{x}</label>{evidence.includes(x)&&<div><EvidenceUpload indicator={x} label={`Unggah ${x}`} disabled={busy||uploaded.includes(i)} onFile={file=>{if(file.size>8388608||!['image/jpeg','image/png','application/pdf'].includes(file.type)){setError('Gunakan JPG, PNG, atau PDF maksimal 8 MB.');return}setError('');setFiles(a=>a.map((f,j)=>j===i?file:f))}}/><p style={{overflowWrap:'anywhere'}}>{files[i]?`${uploaded.includes(i)?'Tersimpan':'Dipilih'}: ${files[i]!.name}`:'Belum ada berkas; dapat diserahkan saat tindak lanjut petugas.'}</p></div>}</div>)}{evidence.includes('Lainnya')&&field({key:'evidence_other',label:'Jenis bukti lainnya',required:true})}</fieldset>
     <fieldset className="operations-group"><legend>Pernyataan Pelapor/Jemaah</legend><label className="complaint-check"><input required type="checkbox" checked={declaration} onChange={e=>setDeclaration(e.target.checked)}/>Saya menyatakan data dan keterangan di atas benar.</label><div className="form-grid">{field({key:'place',label:'Tempat',required:true})}{field({key:'signed_date',label:'Tanggal',type:'date',required:true})}{field({key:'signer',label:'Nama Pelapor/Jemaah yang menyatakan',required:true})}</div><p>Nama dan persetujuan ini dicatat sebagai pernyataan pada form daring.</p></fieldset>
-    <button className="btn primary" disabled={busy}>{busy?'Menyimpan…':'Kirim pengaduan'}</button>
+    <button className="btn primary" disabled={busy}>{busy?'Menyimpan…':'Kirim pengaduan & buka WhatsApp'}</button>
    </fieldset>
-  </form>:<section className="dash-panel"><h2>Pengaduan tersimpan</h2><p>Simpan nomor referensi dan gunakan nomor HP/WA yang sama untuk mengecek status.</p><div className="request-reference">{receipt.reference}</div><p>{busy?'Mengunggah bukti…':pending?'Ada bukti yang belum berhasil diunggah.':'Bukti yang dipilih telah tersimpan.'}</p>{pending&&<form onSubmit={send}><button className="btn primary" disabled={busy}>Coba unggah kembali</button></form>}<Link to="/" className="btn light">Kembali ke beranda</Link></section>}
+  </form>:<section className="dash-panel"><h2>Pengaduan tersimpan</h2><p>Simpan nomor referensi dan gunakan nomor HP/WA yang sama untuk mengecek status.</p><div className="request-reference">{receipt.reference}</div><p>WhatsApp akan menyiapkan bukti tiket untuk Anda kirim sendiri, tanpa biaya API. Bila tidak terbuka, gunakan tautan berikut.</p><a className="btn light" target="_blank" rel="noopener noreferrer" href={whatsappDraftUrl(publicReceiptMessage('Pengaduan Jemaah',receipt.reference,['Cek status: '+window.location.origin+'/layanan/permasalahan-umrah-haji-khusus']))}>Buka tiket di WhatsApp</a><p>{busy?'Mengunggah bukti…':pending?'Ada bukti yang belum berhasil diunggah.':'Bukti yang dipilih telah tersimpan.'}</p>{pending&&<form onSubmit={send}><button className="btn primary" disabled={busy}>Coba unggah kembali</button></form>}<Link to="/" className="btn light">Kembali ke beranda</Link></section>}
   <section className="dash-panel spaced-panel"><h2>Cek Status Pengaduan</h2><form onSubmit={track} className="form-grid"><label>Nomor referensi<input required value={lookup.reference} onChange={e=>setLookup(v=>({...v,reference:e.target.value}))}/></label><label>No. HP/WA saat mengirim<input required type="tel" value={lookup.phone} onChange={e=>setLookup(v=>({...v,phone:e.target.value}))}/></label><button className="btn light" disabled={busy}>Cek status</button></form>{tracked&&<div role="status"><p><b>{status(tracked.status)}</b></p><p className="complaint-text">{tracked.public_notes||'Pengaduan menunggu tindak lanjut petugas.'}</p><ComplaintResponses responses={tracked.responses||[]}/>{contact&&<ContactDetails contact={contact}/>}</div>}</section>
  </div></main>;
 }
