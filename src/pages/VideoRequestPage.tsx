@@ -21,7 +21,7 @@ export default function VideoRequestPage() {
     try {
       const d = await api<{consultation:{reference:string}}>('/consultations/public',{method:'POST',body:{...form,guest_name:form.guest_name.trim(),guest_phone:form.guest_phone.trim(),guest_email:form.guest_email.trim().toLowerCase(),description:form.description.trim(),topic:'Konsultasi Video Call',preferred_date:form.preferred_date || null,preferred_time:form.preferred_time || null}});
       setReference(d.consultation.reference);
-      const url=window.location.origin+'/cek-status?'+new URLSearchParams({ref:d.consultation.reference,email:form.guest_email.trim().toLowerCase()});
+      const url=window.location.origin+'/cek-status';
       setWaOpened(whatsapp.complete(publicReceiptMessage('Video Call',d.consultation.reference,['Nama: '+form.guest_name.trim(),'Cek jadwal: '+url])));
     } catch(e) {whatsapp.cancel();setError(e instanceof Error?e.message:'Permintaan belum terkirim. Silakan coba lagi.')}
     finally {setBusy(false)}
