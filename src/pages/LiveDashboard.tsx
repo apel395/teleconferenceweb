@@ -11,6 +11,7 @@ import {
 import {AccessSettings,ModuleGate,RoleHome,StaffScope} from './AccessSettings';
 import { api, getUser } from '../lib/api';
 import { googleMeetUrl, legacyJitsiUrl } from '../lib/meeting';
+import {kanwilWhatsAppUrl,kanwilReceiptMessage} from '../lib/kanwilWhatsApp';
 import { useAuth } from '../hooks/useAuth';
 import { SupervisionForm, SupervisionList } from './SupervisionPages';
 import { OperationsDashboard, ReturnReportEditor } from './OperationsPages';
@@ -142,6 +143,10 @@ export function DashboardShell({ base, children }: { base: string; children: Rea
   const isSupervisor = role === 'pengawas';
   const isOperationsStaff = role === 'staff';
   const isTravel = role === 'travel';
+  const [openGroup,setOpenGroup]=useState<string>(()=>{
+    const path=window.location.pathname;
+    return /tiket-perjalanan|riwayat-perjalanan|pengajuan-akun-travel|perizinan|data-travel|pengawasan/.test(path)?'travel':/jemaah|kloter|penugasan|manasik/.test(path)?'hajj':/pengaduan|chat|konsultasi|materi/.test(path)?'public':'system';
+  });
 
   const nav: { to: string; label: string; icon: React.ReactNode }[] = [];
   const add=(path:string,label:string,icon:React.ReactNode)=>nav.push({to:path?`${base}/${path}`:base,label,icon});
@@ -164,6 +169,13 @@ export function DashboardShell({ base, children }: { base: string; children: Rea
   add('profil','Profil & Identitas',<Users size={17}/>);
   if(can('consultations')&&(isAdmin||isCons||role==='pengguna'))add('layanan-konsultasi','Konsultasi / Video Call',<Video size={17}/>);
   add('kata-sandi','Kata Sandi Saya',<Users size={17}/>);
+  const adminMenuGroups=[
+    {id:'travel',label:'Travel PPIU / PIHK',items:['tiket-perjalanan','riwayat-perjalanan','pengajuan-akun-travel','perizinan','pengawasan','data-travel']},
+    {id:'hajj',label:'Haji Reguler',items:['jemaah','laporan-kloter','penugasan','kondisi-jemaah','manasik']},
+    {id:'public',label:'Layanan Publik',items:['pengaduan','chat','layanan-konsultasi','materi']},
+    {id:'system',label:'Administrasi Sistem',items:['akun','pengaturan','notifikasi','profil','kata-sandi']},
+  ];
+  const navItem=(n:typeof nav[number])=><NavLink key={n.to} to={n.to} title={n.label} aria-label={n.label} end className={() => (menuActive(n.to) ? 'active' : '')} onClick={() => setOpen(false)}>{n.icon}<span className="sidebar-label">{n.label}</span></NavLink>;
   const menuPath=location.pathname.replace(`${base}/laporan-umrah`,`${base}/tiket-perjalanan`).replace(`${base}/laporan-kloter`,`${base}/laporan-kloter`).replace(`${base}/izin-ppiu`,`${base}/perizinan`).replace(`${base}/pengajuan`,`${base}/perizinan`).replace(new RegExp(`^${base}/(?:konsultasi|penjadwalan|video|meeting)(?=/|$)`),`${base}/layanan-konsultasi`);
   const menuActive=(path:string)=>menuPath===path||(path!==base&&menuPath.startsWith(path+'/'));
   const roleLabel = roleNames[role]||role;
@@ -182,11 +194,15 @@ export function DashboardShell({ base, children }: { base: string; children: Rea
           <div className="dash-role"><Users size={14} /> {roleLabel}</div>
         </div>
         <nav className="dash-nav">
-          {nav.map((n) => (
-            <NavLink key={n.to} to={n.to} title={n.label} aria-label={n.label} end className={() => (menuActive(n.to) ? 'active' : '')} onClick={() => setOpen(false)}>
-              {n.icon}<span className="sidebar-label">{n.label}</span>
-            </NavLink>
-          ))}
+          {isAdmin?<>{nav.slice(0,1).map(navItem)}{adminMenuGroups.map(group=>{
+             const entries=nav.filter(n=>group.items.some(id=>n.to===base+'/'+id));
+             if(!entries.length)return null;
+             const expanded=openGroup===group.id;
+             return <div className="dash-nav-group" key={group.id}>
+               <button type="button" title={group.label} aria-expanded={expanded} className={'dash-nav-group-toggle '+(expanded?'expanded':'')} onClick={()=>setOpenGroup(expanded?'':group.id)}><span className="dash-nav-group-symbol">{group.id==='travel'?'T':group.id==='hajj'?'H':group.id==='public'?'L':'A'}</span><span className="sidebar-label">{group.label}</span><span className="sidebar-label dash-nav-group-chevron">{expanded?'−':'+'}</span></button>
+               {expanded&&<div className="dash-nav-group-links">{entries.map(navItem)}</div>}
+             </div>;
+           })}</>:nav.map(navItem)}
           {(isTravel||isOperationsStaff||isSupervisor)&&<Link to="/request-video-call" title="Konsultasi / Video Call" aria-label="Konsultasi / Video Call" onClick={() => setOpen(false)}><Video size={17} /><span className="sidebar-label">Konsultasi / Video Call</span></Link>}
           <Link to="/" title="Situs publik" aria-label="Situs publik" onClick={() => setOpen(false)}><FileText size={17} /><span className="sidebar-label">Situs publik</span></Link>
         </nav>
@@ -379,7 +395,7 @@ function SchedulingView({ base }: { base: string }) {
     setBusy((b) => ({ ...b, [c.id]: true }));
     setMsg((m) => ({ ...m, [c.id]: { ok: true, text: '' } }));
     api<{ meeting: Meeting }>('/meetings', { method: 'POST', body: { consultation_id: c.id, scheduled_at: new Date(at).toISOString(), meeting_url: link } })
-      .then(() => { setMsg((m) => ({ ...m, [c.id]: { ok: true, text: 'Jadwal dan link Google Meet tersimpan.' } })); setSchedAt((s) => ({ ...s, [c.id]: '' })); reload(); })
+      .then(() => { setMsg((m) => ({ ...m, [c.id]: { ok: true, text: 'Jadwal tersimpan. Buka Detail lalu gunakan tombol Kirim WhatsApp ke pemohon.' } })); setSchedAt((s) => ({ ...s, [c.id]: '' })); reload(); })
       .catch((e: Error) => setMsg((m) => ({ ...m, [c.id]: { ok: false, text: e.message } })))
       .finally(() => setBusy((b) => ({ ...b, [c.id]: false })));
   }
@@ -682,6 +698,14 @@ function ConsultationDetail({ base }: { base: string }) {
   }, [id]);
 
   const meeting = meetings.find((m) => m.consultation_id === id);
+  const whatsappMeeting=meeting?.scheduled_at?fmtDate(meeting.scheduled_at)+' '+horario(meeting.scheduled_at):null;
+  const kanwilReply=c&&c.reference?kanwilWhatsAppUrl(c.guest_phone,kanwilReceiptMessage({
+    service:c.topic||'Konsultasi Video Call',reference:c.reference,name:nameOf(c),
+    status:['selesai','dibatalkan'].includes(c.status)?statusLabel(c.status):meeting?'Dijadwalkan':statusLabel(c.status),
+    schedule:whatsappMeeting,meetingUrl:meeting?.meeting_url||null,
+    nextStep:meeting?'Silakan hadir sesuai jadwal yang telah ditetapkan.':'Silakan periksa status tiket secara berkala.'
+  })):null;
+
 
   function schedule() {
     if (!schedAt) { setSchedMsg('Pilih tanggal dan waktu terlebih dahulu.'); return; }
@@ -692,7 +716,7 @@ function ConsultationDetail({ base }: { base: string }) {
       method: 'POST',
       body: { consultation_id: id, scheduled_at: new Date(schedAt).toISOString(), meeting_url: link },
     })
-      .then((d) => { setMeetings((x) => [...x.filter((m) => m.id !== d.meeting.id), d.meeting]); setSched(false); setSchedMsg('Pertemuan berhasil dijadwalkan dengan Google Meet.'); })
+      .then((d) => { setMeetings((x) => [...x.filter((m) => m.id !== d.meeting.id), d.meeting]); setSched(false); setSchedMsg('Jadwal tersimpan. Gunakan tombol Kirim WhatsApp ke pemohon pada detail ini.'); })
       .catch((e: Error) => setSchedMsg(e.message))
       .finally(() => setSchedBusy(false));
   }
@@ -753,7 +777,7 @@ function ConsultationDetail({ base }: { base: string }) {
             <div style={{ marginTop: 16, background: '#faf6f0', border: '1px solid var(--line)', borderRadius: 10, padding: 12, fontSize: 11, color: '#5f534b' }}>
               <b>Kontak pengajuan publik:</b> {c.guest_email || ''}{c.guest_phone ? ` · ${c.guest_phone}` : ''}
             </div>
-          )}
+          )}{isStaff&&<div className="kanwil-whatsapp-reply">{kanwilReply?<><a className="btn light" href={kanwilReply} target="_blank" rel="noopener noreferrer">Kirim WhatsApp ke pemohon</a><small>Buka WhatsApp Web yang sudah login sebagai Kanwil, periksa template dan tekan Kirim. Pesan tidak terkirim otomatis.</small></>:<small>Nomor WhatsApp pemohon belum tersedia/valid. Petugas tetap dapat menghubungi melalui kontak yang tersedia.</small>}</div>}
         </div>
 
         <div className="dash-panel">
