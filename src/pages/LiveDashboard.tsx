@@ -146,7 +146,7 @@ export function DashboardShell({ base, children }: { base: string; children: Rea
   const isTravel = role === 'travel';
   const [openGroup,setOpenGroup]=useState<string>(()=>{
     const path=typeof window==='undefined'?'':window.location.pathname;
-    return /tiket-perjalanan|riwayat-perjalanan|pengajuan-akun-travel|perizinan|data-travel|pengawasan/.test(path)?'travel':/jemaah|kloter|penugasan|manasik/.test(path)?'hajj':/pengaduan|chat|konsultasi|materi/.test(path)?'public':'system';
+    return /tiket-perjalanan|riwayat-perjalanan|pengajuan-akun-travel|perizinan|data-travel|pengawasan/.test(path)?'travel':/jemaah|kloter|penugasan|manasik|data-kbihu/.test(path)?'hajj':/pengaduan|chat|konsultasi|materi/.test(path)?'public':'system';
   });
 
   const nav: { to: string; label: string; icon: React.ReactNode }[] = [];
@@ -163,7 +163,7 @@ export function DashboardShell({ base, children }: { base: string; children: Rea
   if(can('hajj_staff')){if(role==='admin'||role==='petugas_haji')add('penugasan',role==='admin'?'Petugas & Penugasan':'Penugasan & Jemaah',<Users size={17}/>);add('kondisi-jemaah','Kondisi Jemaah',<Users size={17}/>);}
   if(can('materials'))add('materi','Materi Jemaah',<FileText size={17}/>);
   if(can('chat'))add('chat','Chat Jemaah',<MessageSquare size={17}/>);
-  if(role==='admin'&&can('accounts'))add('data-travel','Data Travel PPIU/PIHK',<Users size={17}/>);
+  if(role==='admin'&&can('accounts')){add('data-travel','Data Travel PPIU/PIHK',<Users size={17}/>);add('data-kbihu','Direktori KBIHU',<Users size={17}/>);}
   if(can('accounts'))add('akun','Akun & Organisasi',<Users size={17}/>);
   if(can('settings'))add('pengaturan','Role & Hak Akses',<ClipboardCheck size={17}/>);
   add('notifikasi','Notifikasi',<MessageSquare size={17}/>);
@@ -172,7 +172,7 @@ export function DashboardShell({ base, children }: { base: string; children: Rea
   add('kata-sandi','Kata Sandi Saya',<Users size={17}/>);
   const adminMenuGroups=[
     {id:'travel',label:'Travel PPIU / PIHK',items:['tiket-perjalanan','riwayat-perjalanan','pengajuan-akun-travel','perizinan','pengawasan','data-travel']},
-    {id:'hajj',label:'Haji Reguler',items:['jemaah','laporan-kloter','penugasan','kondisi-jemaah','manasik']},
+    {id:'hajj',label:'Haji Reguler',items:['jemaah','laporan-kloter','penugasan','kondisi-jemaah','manasik','data-kbihu']},
     {id:'public',label:'Layanan Publik',items:['pengaduan','chat','layanan-konsultasi','materi']},
     {id:'system',label:'Administrasi Sistem',items:['akun','pengaturan','notifikasi','profil','kata-sandi']},
   ];
@@ -955,7 +955,7 @@ export function LiveDashboard({base}:{base:string}){
   <Route path="pengajuan-akun-travel" element={gate('licenses',['admin','operator'].includes(role)?<TravelRequestAdmin base={base}/>:<Navigate to={base} replace/>)}/><Route path="perizinan" element={gate('licenses',<LicensingPage/>)}/><Route path="izin-ppiu" element={<Navigate to={`${base}/perizinan`} replace/>}/>
   <Route path="manasik" element={gate('manasik',<ManasikPage/>)}/><Route path="jemaah" element={gate('manifests',<PilgrimDataPage/>)}/>
   <Route path="penugasan" element={gate('hajj_staff',role==='operator'?<RoleHome/>:<HajjStaffPage/>)}/><Route path="kondisi-jemaah" element={gate('hajj_staff',<HajjLiveOperations/>)}/>
-  <Route path="data-travel" element={role==='admin'?gate('accounts',<TravelDirectoryAdmin/>):<RoleHome/>}/>
+  <Route path="data-travel" element={role==='admin'?gate('accounts',<TravelDirectoryAdmin/>):<RoleHome/>}/><Route path="data-kbihu" element={role==='admin'?gate('accounts',<TravelDirectoryAdmin kind="kbihu"/>):<RoleHome/>}/>
   <Route path="akun" element={role==='admin'?gate('accounts',<AccountsPage/>):<RoleHome/>}/>
   <Route path="pengaturan" element={role==='admin'?gate('settings',<AccessSettings/>):<RoleHome/>}/>
   <Route path="laporan-kloter" element={gate('regular',<OperationsDashboard base={base} kind="returns"/>)}/><Route path="laporan-kloter/:id" element={gate('regular',<ReturnReportEditor base={base}/>)}/>
