@@ -3,7 +3,7 @@ import {Link,useSearchParams} from 'react-router-dom';
 import {api,API_URL} from '../lib/api';
 import {useAuth} from '../hooks/useAuth';
 import {ActionFeedback} from './UmrahTravelPages';
-export const roleNames:Record<string,string>={operator:'Operator Kanwil',petugas_haji:'Petugas Haji',admin:'Admin Kanwil',kabkota:'Operator Kemenhaj Kabupaten/Kota',travel:'Operator Travel PPIU/PIHK',kbihu:'Operator KBIHU',staff:'Staf (lama)',pengawas:'Pengawas',konsultan:'Konsultan',pengguna:'Jemaah'};
+export const roleNames:Record<string,string>={operator:'Operator Kanwil',petugas_haji:'Operator Petugas Haji',admin:'Admin Kanwil',kabkota:'Operator Kemenhaj Kabupaten/Kota',travel:'Operator Travel PPIU/PIHK',kbihu:'Operator KBIHU',staff:'Staf (lama)',pengawas:'Pengawas',konsultan:'Konsultan',pengguna:'Jemaah'};
 export const dashboardFor=(role?:string)=>role==='operator'?'/operator':role==='petugas_haji'?'/petugas-haji':role==='admin'?'/admin':role==='travel'?'/travel':role==='kbihu'?'/kbihu':role==='kabkota'?'/kabkota':role==='staff'?'/staff':role==='pengawas'?'/pengawas':role==='konsultan'?'/konsultan':'/dashboard';
 export {default as KanwilOverview} from './MonitoringDashboard';
 export type Organization={id:string;name:string;organization_type:string;nib:string;office_address:string;region:string;public_phone:string;license_status:string;license_number:string;license_valid_until:string;license_source:string;established_at?:string|null};
