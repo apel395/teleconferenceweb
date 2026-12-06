@@ -20,6 +20,7 @@ type Review={notes:string;supervisor_1:string;supervisor_2:string;supervised_par
 export type History={at:string;actor_id?:string;actor_name:string;role:string;action:string;state:Phase;details?:string;section?:string;changes?:{field:string;before:unknown;after:unknown}[]};
 export type Ticket={id:string;reference:string;kind:Kind;status:string;journey_status:Phase;form_data:Form;return_form_data:Partial<Form>;review_data:Partial<Review>;journey_history:History[];updated_at:string;created_at:string;departure_confirmed_at?:string;departure_scheduled_at?:string;return_scheduled_at?:string;return_submitted_at?:string;departed_at?:string;closed_at?:string;departure_report_id?:string};
 const phases:Record<Phase,string>={DRAFT:'Draft',PENDING_REVIEW:'Menunggu Pemeriksaan',SUBMITTED:'Siap Berangkat',DEPARTED:'Sudah Berangkat',RETURNING:'Kepulangan',RETURN_NOTES:'Kepulangan dengan Catatan',CLOSED:'Sudah Pulang'};
+const extraPhases:Record<string,string>={DEPARTURE:'Keberangkatan',IN_TRANSIT:'Dalam perjalanan',DRAFT_NEW:'Draf',NEEDS_REVISION:'Perlu perbaikan'};
 const returnPhases:Phase[]=['DEPARTED','RETURNING','RETURN_NOTES'];
 const returnGuidance={code:'RET-01',section:'IV. Pengawasan Bimbingan',indicator:'Jemaah telah menerima sosialisasi/edukasi persiapan kepulangan Umrah dari PPIU.',evidence:'Wawancara jemaah/petugas'};
 const checklist=(kind:Kind)=>kind==='RETURN'?[...allChecklist.filter(x=>x.code!=='DOC-05'&&!x.code.startsWith('BIM-')),returnGuidance]:allChecklist.filter(x=>x.code!=='DOC-05');
@@ -62,6 +63,7 @@ export function UmrahTravelList({ base, history = false }: { base: string; histo
   const [retryOptions, setRetryOptions] = useState(0);
 
   const term = params.get('q') || '';
+  const year = params.get('year') || '';
   const phase = history ? 'CLOSED' : params.get('phase') === 'CLOSED' ? '' : params.get('phase') || '';
   const airline = params.get('airline') || '';
   const route = params.get('route') || '';
@@ -72,7 +74,7 @@ export function UmrahTravelList({ base, history = false }: { base: string; histo
   useEffect(() => setQuery(term), [term]);
 
   const request = root + '?' + new URLSearchParams({
-    page: String(page), q: term, phase, airline, route, scope: history ? 'history' : 'active'
+    page: String(page), q: term, phase, airline, route, ...(year ? { year } : {}), scope: history ? 'history' : 'active'
   });
   const [result, setResult] = useState<{ request: string; rows: Ticket[]; total: number; error?: string }>();
   const current = result?.request === request ? result : undefined;
@@ -116,7 +118,8 @@ export function UmrahTravelList({ base, history = false }: { base: string; histo
 
   const activeFilters = [
     { key: 'q', label: term },
-    { key: 'phase', label: history ? '' : phase === 'DEPARTURE' ? 'Keberangkatan' : phases[phase as Phase] },
+    { key: 'year', label: year ? `Tahun ${year}` : '' },
+    { key: 'phase', label: history ? '' : extraPhases[phase] ?? phases[phase as Phase] },
     { key: 'airline', label: airline },
     { key: 'route', label: route }
   ].filter(item => item.label);
@@ -148,7 +151,7 @@ export function UmrahTravelList({ base, history = false }: { base: string; histo
         <div className="journey-filter-grid">
           {!history && <label>Status laporan<select value={phase} onChange={event => filter('phase', event.target.value)}>
             <option value="">Semua status aktif</option>
-            <option value="DEPARTURE">Keberangkatan</option>
+            {Object.entries(extraPhases).map(([key,label]) => <option key={key} value={key}>{label}</option>)}
             {Object.entries(phases).filter(([key]) => key !== 'CLOSED').map(([key, label]) => <option key={key} value={key}>{label}</option>)}
           </select></label>}
           <label>Maskapai<select value={airline} onChange={event => filter('airline', event.target.value)}>
@@ -331,7 +334,7 @@ export function UmrahTravelForm({kind='DEPARTURE',base,publicEntry=false,history
   {returnPhases.includes(phase)&&<p>Perjalanan sudah berangkat. Siapkan data dan jadwal tiba kembali pada laporan yang sama.</p>}
   {phase==='CLOSED'&&<p>Perjalanan selesai. Laporan tersedia pada menu Riwayat Perjalanan.</p>}
  </>;
- const content=<div className="managed-form journey-page"><ActionFeedback error={error} message={message}/><Link to={`${listBase}/${historyOnly?'riwayat-perjalanan':'tiket-perjalanan'}`}>← Daftar laporan perjalanan</Link>
+ const content=<div className="managed-form journey-page"><ActionFeedback error={error} message={message}/><Link to={`${listBase}/${historyOnly?'riwayat-perjalanan':'tiket-perjalanan'}${params.has('year')?'?'+new URLSearchParams({year:params.get('year')!}):''}`}>← Daftar laporan perjalanan</Link>
   {error&&<p className="form-error" role="alert">{error}</p>}{message&&<p className="form-notice" role="status">{message}</p>}
   {loading?<p role="status">Memuat laporan…</p>:id&&!report?<p>Laporan tidak dapat dimuat. Kembali ke daftar atau muat ulang halaman.</p>:report&&!editingDeparture&&!editingReturn&&!reviewing?<JourneyTicketView report={report} historyOnly={historyOnly} historyHref={`${listBase}/riwayat-perjalanan/${report.id}`} actions={actions}/>:<>
    <div className="dash-panel-head" style={{marginTop:20}}><div><h1>{reviewing?'Pemeriksaan Keberangkatan':editingReturn?'Edit Kepulangan':id?'Edit Laporan Keberangkatan':'Buat Laporan Perjalanan'}</h1>{report&&<p>{report.reference} · {phases[phase]}</p>}</div>{id&&<button type="button" className="btn light" disabled={busy} onClick={cancel}>Kembali ke detail</button>}</div>
