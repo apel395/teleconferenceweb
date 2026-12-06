@@ -18,7 +18,7 @@ function TextFields({fields,value,set,locked=[],optional=[]}:{fields:[string,str
 }
 export function ProfilePage(){
  const [profile,setProfile]=useState<TextForm|null>(null),[org,setOrg]=useState<Organization|null>(null),[error,setError]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
- useEffect(()=>{let active=true;api<{profile:TextForm;organization:Organization}>('/portal/profile').then(d=>{if(active){setProfile(d.profile);setOrg(d.organization)}}).catch(e=>{if(active)setError(err(e))});return()=>{active=false}},[isKBIHU]);
+ useEffect(()=>{let active=true;api<{profile:TextForm;organization:Organization}>('/portal/profile').then(d=>{if(active){setProfile(d.profile);setOrg(d.organization)}}).catch(e=>{if(active)setError(err(e))});return()=>{active=false}},[]);
  async function save(e:React.FormEvent){e.preventDefault();setBusy(true);setError('');setMessage('');try{const d=await api<{profile:TextForm}>('/portal/profile',{method:'PATCH',body:profile});setProfile(d.profile);setMessage('Identitas akun disimpan.')}catch(e){setError(err(e))}finally{setBusy(false)}}
  return <div className="managed-form"><h1>Profil & Identitas Akun</h1><ActionFeedback error={error} message={message}/>{profile?<><section className="dash-panel"><h2>{roleNames[profile.role]||profile.role}</h2><p>{profile.email}</p><p><strong>{org?.name||'Belum terhubung organisasi'}</strong></p><p>{org?.organization_type} · {org?.region}</p><p>{org?.office_address}</p><p>Peran dan organisasi ditentukan Admin Kanwil.</p></section><form className="dash-panel spaced-panel" onSubmit={save}><fieldset disabled={busy}><TextFields fields={[["name","Nama lengkap"],["phone","Telepon / WhatsApp","tel"],["address","Alamat penanggung jawab","textarea"],["position","Jabatan"]]} value={profile} set={setProfile}/><label>NIP / Nomor identitas pegawai (jika ada)<input maxLength={150} value={profile.employee_number||''} onChange={e=>setProfile({...profile,employee_number:e.target.value})}/></label><button className="btn primary">Simpan identitas</button></fieldset></form></>:error?<p role="alert">{error}</p>:<p>Memuat profil…</p>}</div>;
 }
@@ -28,7 +28,7 @@ export function DirectoryPage({kind='travel'}:{kind?:'travel'|'kbihu'}){
  const [rows,setRows]=useState<Organization[]>([]),[q,setQ]=useState(''),[type,setType]=useState(''),[error,setError]=useState(''),[loading,setLoading]=useState(true);
  const [selected,setSelected]=useState<Organization|null>(null);
  const closeButton=useRef<HTMLButtonElement>(null),detailTrigger=useRef<HTMLElement|null>(null);
- useEffect(()=>{let active=true;setLoading(true);api<{companies:Organization[]}>('/portal/directory?type='+(isKBIHU?'KBIHU':'') ).then(d=>{if(active)setRows(d.companies)}).catch(e=>{if(active)setError(err(e))}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[]);
+ useEffect(()=>{let active=true;setLoading(true);api<{companies:Organization[]}>('/portal/directory?type='+(isKBIHU?'KBIHU':'') ).then(d=>{if(active)setRows(d.companies)}).catch(e=>{if(active)setError(err(e))}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[isKBIHU]);
  useEffect(()=>{
    if(!selected)return;
    const previousOverflow=document.body.style.overflow;
