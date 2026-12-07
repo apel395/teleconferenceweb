@@ -601,3 +601,25 @@
 .hajj-return-editor .operations-row input,.hajj-return-editor .operations-row select{box-sizing:border-box;min-width:0;width:100%}
 .hajj-return-preview{white-space:pre-wrap;overflow-wrap:anywhere;max-height:600px;overflow:auto;background:#fbf9f6;border:1px solid #e8e1d8;border-radius:10px;padding:18px;font:12px/1.6 ui-monospace,Consolas,monospace;color:#40352d}
 @media(max-width:720px){.hajj-return-editor .form-grid{grid-template-columns:1fr}.hajj-return-editor .operations-row{grid-template-columns:1fr}}
+
+
+/* Organization master: dense account rows with a separate editor below the table. */
+.account-directory-table{min-width:780px}
+.account-directory-table th{white-space:nowrap}
+.account-directory-table td{vertical-align:middle;line-height:1.45;font-size:12px}
+.account-directory-table td:nth-child(1){min-width:175px}
+.account-directory-table td:nth-child(4){max-width:280px;white-space:normal}
+.account-directory-table td small{display:block;font-size:11px;color:#756d62;margin-top:3px;overflow-wrap:anywhere}
+.account-directory-table .btn.sm{white-space:nowrap}
+.account-selected-editor{margin-top:16px;display:grid;gap:12px}
+.account-selected-editor .dash-panel-head{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.account-selected-editor .dash-panel-head h3{margin:0;font-size:16px}
+.account-selected-editor .dash-panel-head p{font-size:12px;margin:4px 0}
+.account-selected-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:0}
+.account-selected-facts>div{padding:10px 12px;border:1px solid #e9e1d7;border-radius:9px;min-width:0}
+.account-selected-facts dt{font-size:11px;color:#776d62}
+.account-selected-facts dd{margin:4px 0 0;font-size:12px;overflow-wrap:anywhere}
+.account-selected-editor fieldset{display:grid;gap:10px}
+.account-selected-editor fieldset>label{display:grid;gap:5px;max-width:640px}
+.account-selected-editor .btn{justify-self:start}
+@media(max-width:680px){.account-selected-facts{grid-template-columns:1fr 1fr}.account-selected-editor{padding:14px}}
