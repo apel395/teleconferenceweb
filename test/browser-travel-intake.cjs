@@ -61,7 +61,7 @@ async function scenario(role){const context=await browser.newContext({viewport:{
  await legacy.page.getByRole('heading',{name:'Menunggu pemeriksaan',exact:true}).waitFor();
  assert.equal(await legacy.page.getByLabel('Kunci pelacakan',{exact:true}).count(),0);
  assert.equal(legacy.calls.some(x=>x.p==='/travel-requests/track'),false);
- await legacy.page.getByRole('button',{name:'Buka rincian pengajuan',exact:true}).click();
+ await legacy.page.getByRole('button',{name:'Buka rincian pengajuan (opsional)',exact:true}).click();
  await legacy.page.getByLabel('Kunci pelacakan',{exact:true}).fill('b'.repeat(64));
  await legacy.page.getByRole('button',{name:'Buka rincian',exact:true}).click();
  await legacy.page.getByText('Pengajuan tidak ditemukan atau kunci pelacakan tidak sesuai.',{exact:true}).waitFor();
@@ -71,6 +71,24 @@ async function scenario(role){const context=await browser.newContext({viewport:{
  assert.equal(legacy.calls.some(x=>x.p.startsWith('/consultations/')),false);
  assert.equal(new URL(legacy.page.url()).searchParams.has('tracking_token'),false);
  await legacy.context.close();
+
+ intake={...intake,status:'APPROVED',review_notes:'Testing Private Review'};
+ const approved=await scenario(null);
+ await approved.page.goto(base+'/pengajuan-akun-travel/lacak?ref='+intake.reference);
+ await approved.page.getByLabel('Email pengajuan',{exact:true}).fill(intake.contact_email);
+ await approved.page.getByRole('button',{name:'Cek pengajuan akun',exact:true}).click();
+ const approval=approved.page.getByRole('article',{name:'Disetujui untuk proses akun'});
+ await approval.getByText('Pengajuan disetujui. Admin Kanwil akan membuat akun dan menghubungi Anda melalui kontak pengajuan.',{exact:true}).waitFor();
+ assert.equal(await approved.page.getByLabel('Kunci pelacakan',{exact:true}).count(),0);
+ assert.equal(await approved.page.getByText('Testing Private Review',{exact:true}).count(),0);
+ assert.equal(await approval.getByRole('link',{name:'Hubungi Admin Kanwil',exact:true}).getAttribute('href'),'/hubungi-admin');
+ await approval.getByRole('button',{name:'Buka rincian pengajuan (opsional)',exact:true}).click();
+ await approval.getByRole('button',{name:'Kembali ke status',exact:true}).click();
+ assert.equal(await approved.page.getByLabel('Kunci pelacakan',{exact:true}).count(),0);
+ assert.equal(approved.calls.some(x=>x.p==='/travel-requests/track'),false);
+ await approved.context.close();
+ intake={...intake,status:'SUBMITTED',review_notes:''};
+
 
  const o=await scenario('operator');await o.page.goto(base+'/operator/pengajuan-akun-travel');await o.page.getByRole('button',{name:'Lihat pengajuan akun',exact:true}).click();const replyUrl=await o.page.getByRole('link',{name:'Kirim WhatsApp ke pemohon',exact:true}).getAttribute('href');
  const message=new URL(replyUrl).searchParams.get('text');
