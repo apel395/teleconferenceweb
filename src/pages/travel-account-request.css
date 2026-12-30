@@ -1,16 +1,12 @@
 .travel-request-page {
   padding: clamp(20px, 4vw, 48px) 20px;
   color: var(--text, #2e2019);
-  background: radial-gradient(ellipse at 50% 0, #efe0c6, transparent 480px), var(--cream);
+  min-height: 60vh;
 }
 .travel-request-card {
   width: min(100%, 820px);
   margin-inline: auto;
   padding: clamp(20px, 4vw, 38px);
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  box-shadow: var(--shadow);
 }
 .travel-request-card--tracking {
   max-width: 560px;
@@ -86,13 +82,12 @@
 .travel-request-card input[readonly] {
   background: #f8f6f3;
 }
-.travel-request-options,
 .travel-request-grid {
   display: grid;
   gap: 14px;
 }
-.travel-request-options {
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+.travel-request-license {
+  max-width: 380px;
 }
 .travel-request-grid {
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -223,7 +218,6 @@
 }
 @media (max-width: 640px) {
   .travel-request-page { padding-inline: 12px; }
-  .travel-request-options,
   .travel-request-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .travel-request-grid > label[class],
   .travel-request-grid > label { grid-column: 1 / -1; }

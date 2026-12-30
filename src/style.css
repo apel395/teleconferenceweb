@@ -160,8 +160,10 @@ td b{font:700 11px 'Manrope'}
 .knowledge-panel h2{font:700 22px 'Manrope';margin:10px 0 7px}
 .knowledge-panel p{max-width:700px;color:#c8bbb4;font-size:10px;line-height:1.6}
 
-.login-section{min-height:680px;display:grid;place-items:center;padding:60px 20px;background:radial-gradient(circle at 50% 20%,#efe0c6,transparent 38%),var(--cream)}
-.login-card{width:min(100%,430px);background:#fff;border:1px solid var(--line);border-radius:18px;padding:30px;box-shadow:var(--shadow)}
+.login-section,.travel-request-page{background:radial-gradient(circle at 50% 20%,#efe0c6,transparent 38%),var(--cream)}
+.login-section{min-height:680px;display:grid;place-items:center;padding:60px 20px}
+.login-card,.travel-request-card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.login-card{width:min(100%,430px);padding:30px}
 .login-brand{display:flex;align-items:center;gap:10px}
 .login-brand .brand-logo{width:38px;height:38px;object-fit:contain}
 .login-brand>div{display:flex;flex-direction:column}

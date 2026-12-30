@@ -14,9 +14,13 @@ test('role display labels match the requested names without changing role codes'
 
 test('new public Travel Account intake is PPIU-only while legacy PIHK revisions stay readable',()=>{
  assert.doesNotMatch(travel,/<option value="PIHK">/);
- assert.match(travel,/<input readOnly value=\{form\.organization_type==='PIHK'\?'PIHK — Haji khusus \(pengajuan lama\)':'PPIU — Umrah'\}\/>/);
- assert.match(travel,/Kenaikan menjadi PIHK diajukan melalui menu Klaim PIHK setelah akun PPIU terdaftar/);
+ assert.doesNotMatch(travel,/Jenis travel/);
+ assert.match(travel,/Pengajuan akun baru khusus PPIU/);
+ assert.match(travel,/organization_type:'PPIU'/);
  assert.match(read('src/pages/AccessSettings.tsx'),/Travel PPIU dapat mengirim pengajuan akun melalui formulir/);
+ assert.match(read('src/pages/ServiceHelpPages.tsx'),/PPIU dapat mengajukan akun travel/);
+ assert.match(read('src/pages/PihkClaim.tsx'),/\/portal\/pihk-claims/);
+ assert.match(read('src/pages/PihkClaim.tsx'),/Klaim PIHK dikirim\. Tunggu pemeriksaan Admin Kanwil\./);
 });
 
 test('PIHK claim page exposes exactly three evidence fields and admin-only review controls',()=>{
@@ -41,5 +45,5 @@ test('icon-only controls use shared accessible aria-label and title',()=>{
  assert.match(icon,/aria-label=\{label\}/);
  assert.match(icon,/title=\{label\}/);
  assert.match(icon,/\{\.\.\.props\}/);
- for(const source of [pihk,travel,shell,portal,accounts])assert.doesNotMatch(source,/<button[^>]*>\s*<[A-Z][A-Za-z0-9]*[^>]*\/>\s*<\/button>/);
+ for(const source of [pihk,travel,shell,portal,accounts,read('src/pages/LicensingPage.tsx')])assert.doesNotMatch(source,/<button[^>]*>\s*<[A-Z][A-Za-z0-9]*[^>]*\/>\s*<\/button>/);
 });

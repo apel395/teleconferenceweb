@@ -6,7 +6,7 @@ let intake={id,reference:'AKT-0123456789ABCDEF',path:'LICENSED',organization_typ
 async function scenario(role){const context=await browser.newContext({viewport:{width:390,height:844}}),page=await context.newPage(),calls=[];page.on('pageerror',e=>{throw e});const user={id:'90000000-0000-0000-0000-000000000002',name:'Testing operator',email:'testing-operator@example.org',role,account_provisioned:true,access_version:1};if(role)await context.addInitScript(user=>{localStorage.setItem('kemenhaj-token','e30.'+btoa(JSON.stringify({exp:Math.floor(Date.now()/1000)+86400}))+'.testing');localStorage.setItem('kemenhaj-user',JSON.stringify(user))},user);
  await context.route('**/api/**',async route=>{const req=route.request(),u=new URL(req.url()),p=u.pathname.slice(4),m=req.method();let b;try{b=req.postDataJSON()}catch{}calls.push({p,m,b});let d={};
  if(p==='/settings/access/me')d={user,modules:['overview','licenses','manifests'],role,cache:{scope_key:'testing',revision:1,max_age_seconds:30,server_time:new Date().toISOString()}};
- else if(p==='/travel-requests/public'){assert.equal(b.nib,'0123456789012');assert.ok(b.drive_url.startsWith('https://drive.google.com/'));assert.equal(b.password,undefined);intake={...intake,form_data:b,path:b.path};d={request:{reference:intake.reference,status:'SUBMITTED'},tracking_token:'a'.repeat(64)}}
+ else if(p==='/travel-requests/public'){assert.equal(b.nib,'0123456789012');assert.equal(b.organization_type,'PPIU');assert.ok(b.drive_url.startsWith('https://drive.google.com/'));assert.equal(b.password,undefined);intake={...intake,form_data:b,path:b.path};d={request:{reference:intake.reference,status:'SUBMITTED'},tracking_token:'a'.repeat(64)}}
  else if(p==='/travel-requests/status'){
   assert.equal(m,'POST');
   assert.equal(b.reference,intake.reference);
@@ -39,6 +39,16 @@ async function scenario(role){const context=await browser.newContext({viewport:{
  }
  else if(p==='/travel-requests/'+id&&m==='GET')d={request:intake};
  else if(p==='/travel-requests/'+id&&m==='PATCH'){assert.equal(b.version,intake.version);intake={...intake,status:b.action==='IN_REVIEW'?'IN_REVIEW':'VISIT_SCHEDULED',version:intake.version+1,review_notes:b.notes,visit_at:b.visit_at,visit_location:b.visit_location};d={request:intake}}
+ else if(p==='/portal/profile')d={profile:{...user,role:role||'travel'},organization:{name:'Testing Travel',organization_type:'PPIU',region:'Riau'}};
+ else if(p==='/portal/pihk-claims'&&m==='GET')d={claims:[]};
+ else if(p==='/portal/pihk-claims'&&m==='POST'){
+  assert.equal(role,'travel');
+  assert.equal(b.license_number,'IZIN-PIHK-001');
+  assert.equal(b.license_drive_url,'https://drive.google.com/file/d/permit/view');
+  assert.equal(b.guarantee_drive_url,'https://drive.google.com/file/d/guarantee/view');
+  assert.deepEqual(Object.keys(b).sort(),['guarantee_drive_url','license_drive_url','license_number']);
+  d={claim:{id,reference:'PIHK-RIAU-PIHK',status:'SUBMITTED',version:1,review_notes:'',...b}};
+ }
  else if(p==='/data/options')d={companies:[]};
  else if(p==='/data/schedules/kloters'&&m==='GET')d={kloters:['BTH-09']};
  else if(p==='/data/schedules'&&m==='GET')d={schedules:[]};
@@ -56,7 +66,10 @@ async function scenario(role){const context=await browser.newContext({viewport:{
  await g.context.addInitScript(value=>{
   Object.defineProperty(navigator,'clipboard',{configurable:true,value:{readText:async()=>value}});
  },driveLink);
- await g.page.goto(base+'/hubungi-admin');await g.page.getByRole('link',{name:'Ajukan Pembuatan Akun Travel',exact:true}).click();await g.page.getByLabel('Kepemilikan izin',{exact:true}).selectOption('UNLICENSED');assert.equal(await g.page.getByLabel('Nomor izin terbit *',{exact:true}).count(),0);
+ await g.page.goto(base+'/hubungi-admin');await g.page.getByRole('link',{name:'Ajukan Pembuatan Akun Travel',exact:true}).click();
+ assert.equal(await g.page.getByRole('combobox',{name:'Jenis travel',exact:true}).count(),0);
+ assert.equal(await g.page.locator('.travel-request-page').evaluate(page=>page.getBoundingClientRect().width===document.documentElement.clientWidth),true);
+await g.page.getByLabel('Kepemilikan izin',{exact:true}).selectOption('UNLICENSED');assert.equal(await g.page.getByLabel('Nomor izin terbit *',{exact:true}).count(),0);
  for(const [label,value] of [['Nama perusahaan *','Testing Travel'],['NIB (13 digit) *','0123456789012'],['Alamat kantor *','Uji Coba Riau'],['Kabupaten / kota *','Pekanbaru'],['Nama pimpinan *','Testing Direktur'],['Nama penanggung jawab akun *','Testing Kontak'],['No. HP / WhatsApp *','081234567890'],['Email calon akun admin travel *','testing@example.org'],['NPWP *','Testing NPWP'],['Nomor akta pendirian *','Testing Akta'],['Nama notaris *','Testing Notaris'],['Nomor pengesahan badan hukum *','Testing AHU']])await g.page.getByLabel(label,{exact:true}).fill(value);
  const loginLink=g.page.getByRole('link',{name:'Kembali ke halaman login',exact:true});
  assert.equal(await loginLink.getAttribute('href'),'/masuk');
@@ -135,5 +148,15 @@ async function scenario(role){const context=await browser.newContext({viewport:{
  await account.getByText('synthetic-initial-password',{exact:true}).waitFor();
  await a.page.getByRole('button',{name:'Tutup rincian',exact:true}).click();
  assert.equal(await account.count(),0);
- await a.context.close();console.log('PASS account notifications/deep links, public mobile intake, no-login tracking, operator review/visit and public schedule publishing');
+ await a.context.close();
+ const claim=await scenario('travel');
+ await claim.page.goto(base+'/travel/profil');
+ await claim.page.getByRole('heading',{name:'Klaim PIHK',exact:true}).waitFor();
+ await claim.page.getByLabel('Nomor surat izin PIHK',{exact:true}).fill('IZIN-PIHK-001');
+ await claim.page.getByLabel('Link Google Drive surat izin PIHK',{exact:true}).fill('https://drive.google.com/file/d/permit/view');
+ await claim.page.getByLabel('Link Google Drive surat bank garansi',{exact:true}).fill('https://drive.google.com/file/d/guarantee/view');
+ await claim.page.getByRole('button',{name:'Kirim klaim PIHK',exact:true}).click();
+ await claim.page.getByText('Klaim PIHK dikirim. Tunggu pemeriksaan Admin Kanwil.',{exact:true}).waitFor();
+ await claim.page.getByText('PIHK-RIAU-PIHK',{exact:true}).waitFor();
+ await claim.context.close();console.log('PASS account notifications/deep links, public mobile intake, no-login tracking, operator review/visit and public schedule publishing');
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(async()=>{await browser?.close();server.kill('SIGTERM')});

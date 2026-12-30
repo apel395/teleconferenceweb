@@ -40,8 +40,9 @@ async function assertAccessibleIcons(page){for(const button of await page.locato
 
  // New public intake shows only PPIU; PIHK is an upgrade after registration.
  const g=await scenario(null);await g.page.goto(base+'/pengajuan-akun-travel');await g.page.getByRole('heading',{name:'Pengajuan Akun Travel',exact:true}).waitFor();
- assert.equal(await g.page.getByLabel('Jenis travel',{exact:true}).inputValue(),'PPIU — Umrah');assert.equal(await g.page.getByLabel('Jenis travel',{exact:true}).getAttribute('readonly'),'');
- assert.equal(await g.page.getByRole('option',{name:/PIHK/}).count(),0);await g.context.close();
+ assert.equal(await g.page.getByRole('combobox',{name:'Jenis travel',exact:true}).count(),0);
+ assert.equal(await g.page.getByRole('option',{name:/PIHK/}).count(),0);
+ assert.match(await g.page.locator('.travel-request-heading').innerText(),/khusus PPIU/);await g.context.close();
 
  // A registered PPIU submits exactly the three PIHK evidence fields.
  const t=await scenario('travel');await t.page.goto(base+'/travel/klaim-pihk');const tc=t.page.locator('.dash-content');await tc.getByRole('heading',{name:'Klaim PIHK',exact:true}).waitFor();
