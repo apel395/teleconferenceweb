@@ -5,6 +5,16 @@ async function scenario(role){const context=await browser.newContext({viewport:{
  await context.route('**/api/**',async route=>{const req=route.request(),u=new URL(req.url()),p=u.pathname.slice(4),m=req.method();let b;try{b=req.postDataJSON()}catch{}calls.push({p,m,b});let d={};
  if(p==='/settings/access/me')d={user,modules:['overview','licenses','manifests'],role,cache:{scope_key:'testing',revision:1,max_age_seconds:30,server_time:new Date().toISOString()}};
  else if(p==='/travel-requests/public'){assert.equal(b.nib,'0123456789012');assert.ok(b.drive_url.startsWith('https://drive.google.com/'));assert.equal(b.password,undefined);intake={...intake,form_data:b,path:b.path};d={request:{reference:intake.reference,status:'SUBMITTED'},tracking_token:'a'.repeat(64)}}
+ else if(p==='/travel-requests/status'){
+  assert.equal(m,'POST');
+  assert.equal(b.reference,intake.reference);
+  assert.equal(b.tracking_token,undefined);
+  if(b.email!==intake.contact_email){
+   await route.fulfill({status:404,json:{error:'Pengajuan tidak ditemukan. Periksa nomor referensi dan email Anda.'}});
+   return;
+  }
+  d={request:{reference:intake.reference,status:intake.status}};
+ }
  else if(p==='/travel-requests/track'){
   assert.equal(m,'POST');
   assert.equal(b.reference,intake.reference);
@@ -41,13 +51,23 @@ async function scenario(role){const context=await browser.newContext({viewport:{
  await legacy.page.getByRole('heading',{name:'Lacak Pengajuan Akun Travel',exact:true}).waitFor();
  assert.equal(await legacy.page.getByLabel('Nomor referensi',{exact:true}).inputValue(),intake.reference);
  assert.equal(await legacy.page.getByRole('button',{name:'Kirim pengajuan',exact:true}).count(),0);
- await legacy.page.getByLabel('Kunci pelacakan',{exact:true}).fill('b'.repeat(64));
+ assert.equal(await legacy.page.getByLabel('Kunci pelacakan',{exact:true}).count(),0);
+ await legacy.page.getByLabel('Email pengajuan',{exact:true}).fill('wrong@example.org');
  await legacy.page.getByRole('button',{name:'Cek pengajuan akun',exact:true}).click();
- await legacy.page.getByText('Pengajuan tidak ditemukan atau kunci pelacakan tidak sesuai.',{exact:true}).waitFor();
+ await legacy.page.getByText('Pengajuan tidak ditemukan. Periksa nomor referensi dan email Anda.',{exact:true}).waitFor();
  assert.equal(await legacy.page.getByRole('heading',{name:'Menunggu pemeriksaan',exact:true}).count(),0);
- await legacy.page.getByLabel('Kunci pelacakan',{exact:true}).fill('a'.repeat(64));
+ await legacy.page.getByLabel('Email pengajuan',{exact:true}).fill(intake.contact_email);
  await legacy.page.getByRole('button',{name:'Cek pengajuan akun',exact:true}).click();
  await legacy.page.getByRole('heading',{name:'Menunggu pemeriksaan',exact:true}).waitFor();
+ assert.equal(await legacy.page.getByLabel('Kunci pelacakan',{exact:true}).count(),0);
+ assert.equal(legacy.calls.some(x=>x.p==='/travel-requests/track'),false);
+ await legacy.page.getByRole('button',{name:'Buka rincian pengajuan',exact:true}).click();
+ await legacy.page.getByLabel('Kunci pelacakan',{exact:true}).fill('b'.repeat(64));
+ await legacy.page.getByRole('button',{name:'Buka rincian',exact:true}).click();
+ await legacy.page.getByText('Pengajuan tidak ditemukan atau kunci pelacakan tidak sesuai.',{exact:true}).waitFor();
+ await legacy.page.getByLabel('Kunci pelacakan',{exact:true}).fill('a'.repeat(64));
+ await legacy.page.getByRole('button',{name:'Buka rincian',exact:true}).click();
+ await legacy.page.getByRole('button',{name:'Buka rincian',exact:true}).waitFor({state:'hidden'});
  assert.equal(legacy.calls.some(x=>x.p.startsWith('/consultations/')),false);
  assert.equal(new URL(legacy.page.url()).searchParams.has('tracking_token'),false);
  await legacy.context.close();
@@ -57,7 +77,7 @@ async function scenario(role){const context=await browser.newContext({viewport:{
  const trackingUrl=new URL(message.match(/https:\/\/sapahajiriau\.com\/[^\s]+/)[0]);
  assert.equal(trackingUrl.pathname,'/pengajuan-akun-travel/lacak');
  assert.deepEqual([...trackingUrl.searchParams],[['ref',intake.reference]]);
- assert.ok(message.includes('Gunakan kunci pelacakan'));
+ assert.ok(message.includes('Masukkan email yang digunakan saat mengajukan akun'));
  assert.equal(message.includes('a'.repeat(64)),false);
  await o.page.getByLabel('Catatan pemeriksaan untuk pemohon *').fill('Testing berkas diterima');await o.page.getByRole('button',{name:'Simpan tindakan pengajuan akun'}).click();await o.page.getByText('Sedang diperiksa',{exact:true}).first().waitFor();await o.page.getByLabel('Tindakan pengajuan akun',{exact:true}).selectOption('SCHEDULE_VISIT');await o.page.getByLabel('Tanggal dan jam visitasi (WIB)',{exact:true}).fill('2026-12-01T10:00');await o.page.getByLabel('Lokasi visitasi',{exact:true}).fill('Testing kantor travel');await o.page.getByLabel('Catatan pemeriksaan untuk pemohon *').fill('Uji Coba visitasi dijadwalkan');await o.page.getByRole('button',{name:'Simpan tindakan pengajuan akun'}).click();await o.page.getByText('Visitasi dijadwalkan',{exact:true}).first().waitFor();
  await o.page.goto(base+'/operator/jemaah?tab=schedules');await o.page.getByRole('button',{name:'Tambah Jadwal',exact:true}).click();const editor=o.page.getByRole('dialog');await editor.getByLabel('Kloter',{exact:true}).fill('BTH-09');await editor.getByLabel('Tanggal keberangkatan',{exact:true}).fill('2026-12-10');await editor.getByLabel('Jam (WIB)',{exact:true}).fill('09:00');await editor.getByLabel('Publikasikan jadwal').check();await editor.getByRole('button',{name:'Simpan Jadwal',exact:true}).click();await o.page.getByText('Jadwal tersimpan dengan status Dipublikasikan.',{exact:true}).waitFor();assert.ok(o.calls.some(x=>x.p==='/data/schedules'&&x.m==='POST'));await o.context.close();const a=await scenario('admin');await a.page.goto(base+'/admin');await a.page.getByRole('heading',{name:'Pengajuan Pembuatan Akun Travel',exact:true}).waitFor();await a.page.getByText('1 pengajuan menunggu pemeriksaan',{exact:true}).waitFor();await a.page.getByRole('button',{name:/^Notifikasi/}).click();await a.page.getByRole('link',{name:'Buka layanan terkait',exact:true}).click();await a.page.getByRole('heading',{name:intake.reference,exact:true}).waitFor();assert.ok(a.page.url().includes('?request='+id));await a.context.close();console.log('PASS account notifications/deep links, public mobile intake, no-login tracking, operator review/visit and public schedule publishing');
