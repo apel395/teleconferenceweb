@@ -31,7 +31,7 @@ export function kanwilReceiptMessage(data:{
   '',
   ...(data.trackingType==='travel-account' ? [
    'Cek status pengajuan: https://sapahajiriau.com'+travelTrackingPath(data.reference),
-   'Gunakan kunci pelacakan yang ditampilkan saat pengajuan. Jika kunci tidak tersimpan, hubungi Admin Kanwil.',
+   'Masukkan email yang digunakan saat mengajukan akun untuk melihat status.',
   ] : ['Silakan periksa status tiket melalui https://sapahajiriau.com/cek-status.']),
   'Pesan disiapkan oleh petugas Kanwil.'];
  return lines.join('\n');
