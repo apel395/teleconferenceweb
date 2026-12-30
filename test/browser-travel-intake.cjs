@@ -1,3 +1,5 @@
+const {execFileSync}=require('node:child_process');
+execFileSync(process.execPath,[require('node:path').join(__dirname,'browser-pihk-claims.cjs')],{stdio:'inherit'});
 const assert=require('node:assert/strict'),{spawn}=require('node:child_process'),{chromium}=require('playwright');
 const base='http://127.0.0.1:4176',server=spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','4176'],{env:{...process.env,VITE_API_URL:base+'/api'},stdio:'ignore'}),id='90000000-0000-0000-0000-000000000004';let browser;
 let intake={id,reference:'AKT-0123456789ABCDEF',path:'LICENSED',organization_type:'PPIU',company_name:'Testing Travel',contact_email:'testing@example.org',nib:'0123456789012',status:'SUBMITTED',version:1,form_data:{},assessment:[],grade:null,review_notes:''};
@@ -37,16 +39,15 @@ async function scenario(role){const context=await browser.newContext({viewport:{
  }
  else if(p==='/travel-requests/'+id&&m==='GET')d={request:intake};
  else if(p==='/travel-requests/'+id&&m==='PATCH'){assert.equal(b.version,intake.version);intake={...intake,status:b.action==='IN_REVIEW'?'IN_REVIEW':'VISIT_SCHEDULED',version:intake.version+1,review_notes:b.notes,visit_at:b.visit_at,visit_location:b.visit_location};d={request:intake}}
- else if(p==='/portal/profile')d={profile:user,organization:{name:'Testing Travel',organization_type:'PPIU',region:'Riau'}};
- else if(p==='/portal/licenses'&&m==='GET'&&u.searchParams.get('claim')==='PIHK')d={applications:[]};
- else if(p==='/portal/licenses'&&m==='POST'){
+ else if(p==='/portal/profile')d={profile:{...user,role:role||'travel'},organization:{name:'Testing Travel',organization_type:'PPIU',region:'Riau'}};
+ else if(p==='/portal/pihk-claims'&&m==='GET')d={claims:[]};
+ else if(p==='/portal/pihk-claims'&&m==='POST'){
   assert.equal(role,'travel');
-  assert.equal(b.application_type,'PIHK');
-  assert.equal(b.claim_kind,'PIHK');
   assert.equal(b.license_number,'IZIN-PIHK-001');
-  assert.equal(b.drive_url,'https://drive.google.com/file/d/permit/view');
-  assert.equal(b.bank_guarantee_drive_url,'https://drive.google.com/file/d/guarantee/view');
-  d={application:{id,reference:'IZIN-RIAU-PIHK',status:'submitted'}};
+  assert.equal(b.license_drive_url,'https://drive.google.com/file/d/permit/view');
+  assert.equal(b.guarantee_drive_url,'https://drive.google.com/file/d/guarantee/view');
+  assert.deepEqual(Object.keys(b).sort(),['guarantee_drive_url','license_drive_url','license_number']);
+  d={claim:{id,reference:'PIHK-RIAU-PIHK',status:'SUBMITTED',version:1,review_notes:'',...b}};
  }
  else if(p==='/data/options')d={companies:[]};
  else if(p==='/data/schedules/kloters'&&m==='GET')d={kloters:['BTH-09']};
@@ -74,7 +75,7 @@ await g.page.getByLabel('Kepemilikan izin',{exact:true}).selectOption('UNLICENSE
  assert.equal(await loginLink.getAttribute('href'),'/masuk');
  const driveInput=g.page.getByLabel('Link folder Google Drive seluruh berkas *',{exact:true});
  const pasteButton=g.page.getByRole('button',{name:'Tempel tautan',exact:true});
- const inputBox=await driveInput.boundingBox(), buttonBox=await pasteButton.boundingBox();
+ const {inputBox,buttonBox}=await driveInput.evaluate(input=>{const button=input.parentElement.querySelector('button');return {inputBox:input.getBoundingClientRect().toJSON(),buttonBox:button.getBoundingClientRect().toJSON()}});
  assert.ok(buttonBox.x>inputBox.x+inputBox.width/2);
  assert.ok(buttonBox.x+buttonBox.width<=inputBox.x+inputBox.width);
  assert.ok(buttonBox.y>=inputBox.y&&buttonBox.y+buttonBox.height<=inputBox.y+inputBox.height);
@@ -85,8 +86,10 @@ await g.page.getByLabel('Kepemilikan izin',{exact:true}).selectOption('UNLICENSE
  await legacy.page.goto(base+'/cek-status');
  await legacy.page.getByLabel('Nomor referensi',{exact:true}).fill(' '+intake.reference.toLowerCase()+' ');
  assert.equal(await legacy.page.getByLabel('Email pengajuan',{exact:true}).count(),0);
+ await legacy.page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
  await legacy.page.getByRole('link',{name:'Lacak Pengajuan Akun Travel',exact:true}).click();
  await legacy.page.getByRole('heading',{name:'Lacak Pengajuan Akun Travel',exact:true}).waitFor();
+ assert.equal(await legacy.page.evaluate(()=>window.scrollY),0);
  assert.equal(await legacy.page.getByLabel('Nomor referensi',{exact:true}).inputValue(),intake.reference);
  assert.equal(await legacy.page.getByRole('link',{name:'Kembali ke halaman login',exact:true}).getAttribute('href'),'/masuk');
  assert.equal(await legacy.page.getByRole('button',{name:'Kirim pengajuan',exact:true}).count(),0);
@@ -155,7 +158,7 @@ await g.page.getByLabel('Kepemilikan izin',{exact:true}).selectOption('UNLICENSE
  await claim.page.getByLabel('Link Google Drive surat izin PIHK',{exact:true}).fill('https://drive.google.com/file/d/permit/view');
  await claim.page.getByLabel('Link Google Drive surat bank garansi',{exact:true}).fill('https://drive.google.com/file/d/guarantee/view');
  await claim.page.getByRole('button',{name:'Kirim klaim PIHK',exact:true}).click();
- await claim.page.getByText('Klaim PIHK dikirim ke Kanwil.',{exact:true}).waitFor();
- await claim.page.getByText('IZIN-RIAU-PIHK',{exact:true}).waitFor();
+ await claim.page.getByText('Klaim PIHK dikirim. Tunggu pemeriksaan Admin Kanwil.',{exact:true}).waitFor();
+ await claim.page.getByText('PIHK-RIAU-PIHK',{exact:true}).waitFor();
  await claim.context.close();console.log('PASS account notifications/deep links, public mobile intake, no-login tracking, operator review/visit and public schedule publishing');
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(async()=>{await browser?.close();server.kill('SIGTERM')});

@@ -103,7 +103,7 @@
   position: relative;
   margin-top: 6px;
 }
-.travel-request-drive-control input {
+.travel-request-card .travel-request-drive-control input {
   min-height: 52px;
   padding-right: 55px;
 }

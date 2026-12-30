@@ -2,13 +2,14 @@ import {TravelRequestAdmin} from './TravelAccountRequest';
 import RoleDashboard from './RoleDashboard';
 import TravelDirectoryAdmin from './TravelDirectoryAdmin';
 import {NotificationBell,NotificationsPage} from '../components/Notifications';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, NavLink, Route, Routes, useNavigate, useParams, useLocation, useSearchParams } from 'react-router-dom';
 import {
-  CalendarDays, CalendarPlus, Clock3, CheckCircle2, ClipboardCheck, ClipboardList, FileText, LayoutDashboard,
+  CalendarDays, CalendarPlus, ChevronUp, Clock3, CheckCircle2, ClipboardCheck, ClipboardList, FileText, LayoutDashboard,
   LogOut, Menu, MessageSquare, Phone, RefreshCw, Users, Video, X
 } from 'lucide-react';
 import {AccessSettings,ModuleGate,RoleHome,StaffScope} from './AccessSettings';
+import {IconButton} from '../components/IconButton';
 import { api, getUser } from '../lib/api';
 import { googleMeetUrl, legacyJitsiUrl } from '../lib/meeting';
 import {kanwilWhatsAppUrl,kanwilReceiptMessage} from '../lib/kanwilWhatsApp';
@@ -22,6 +23,7 @@ import { UmrahTravelList, UmrahTravelForm } from './UmrahTravelPages';
 import { ComplaintList, ComplaintDetail } from './ComplaintPages';
 import {KanwilOverview,ProfilePage,LicensingPage,ManasikPage,KnowledgeAdmin,ChatAdmin,roleNames,dashboardFor} from './PortalPages';
 import { AccountsPage, TravelPage } from './AccountPages';
+import PihkClaimPage from './PihkClaimPage';
 
 /* ---------- Types ---------- */
 type Consultation = {
@@ -129,6 +131,7 @@ function useRole(base: string): 'operator' | 'petugas_haji' | 'pengguna' | 'kons
 
 export function DashboardShell({ base, children }: { base: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     try { return (localStorage.getItem('kemenhaj-sidebar-collapsed') ?? localStorage.getItem('kemenhaj-sidebar-hidden')) === 'true'; } catch { return false; }
   });
@@ -139,6 +142,16 @@ export function DashboardShell({ base, children }: { base: string; children: Rea
   const { user, can, logout: clearAuth } = useAuth();
   const role = useRole(base);
   const location = useLocation();
+  const accountRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { setAccountOpen(false); }, [location.pathname, location.search]);
+  useEffect(() => {
+    if (!accountOpen) return;
+    const onPointer = (event: PointerEvent) => { if (!accountRef.current?.contains(event.target as Node)) setAccountOpen(false); };
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setAccountOpen(false); };
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('pointerdown', onPointer); document.removeEventListener('keydown', onKey); };
+  }, [accountOpen]);
   const isAdmin = role === 'admin';
   const isCons = role === 'konsultan';
   const isSupervisor = role === 'pengawas';
@@ -146,7 +159,7 @@ export function DashboardShell({ base, children }: { base: string; children: Rea
   const isTravel = role === 'travel';
   const [openGroup,setOpenGroup]=useState<string>(()=>{
     const path=typeof window==='undefined'?'':window.location.pathname;
-    return /tiket-perjalanan|riwayat-perjalanan|pengajuan-akun-travel|perizinan|data-travel|pengawasan/.test(path)?'travel':/jemaah|kloter|penugasan|manasik/.test(path)?'hajj':/pengaduan|chat|konsultasi|materi/.test(path)?'public':'system';
+    return /tiket-perjalanan|riwayat-perjalanan|pengajuan-akun-travel|klaim-pihk|perizinan|data-travel|pengawasan/.test(path)?'travel':/jemaah|kloter|penugasan|manasik/.test(path)?'hajj':/pengaduan|chat|konsultasi|materi/.test(path)?'public':'system';
   });
 
   const nav: { to: string; label: string; icon: React.ReactNode }[] = [];
@@ -155,7 +168,8 @@ export function DashboardShell({ base, children }: { base: string; children: Rea
   if(can('journeys')){add('tiket-perjalanan','Laporan Perjalanan Jemaah',<FileText size={17}/>);add('riwayat-perjalanan','Riwayat Perjalanan',<Clock3 size={17}/>);}
   if(can('regular'))add('laporan-kloter','Pemulangan Haji Reguler',<FileText size={17}/>);
   if(can('manasik'))add('manasik','Pelaporan Manasik',<FileText size={17}/>);
-  if(can('licenses')&&['admin','operator'].includes(role))add('pengajuan-akun-travel','Pengajuan Akun Travel',<ClipboardList size={17}/>);
+  if(can('licenses')&&['admin','operator'].includes(role)){add('pengajuan-akun-travel','Pengajuan Akun Travel',<ClipboardList size={17}/>);add('klaim-pihk','Klaim PIHK',<ClipboardCheck size={17}/>);}
+  if(can('licenses')&&isTravel)add('klaim-pihk','Klaim PIHK',<ClipboardCheck size={17}/>);
   if(can('licenses')&&!isTravel){add('perizinan','Pengajuan Perizinan',<ClipboardList size={17}/>);add('status-perizinan','Cek Status Perizinan',<ClipboardCheck size={17}/>);}
   if(can('complaints'))add('pengaduan','Pengaduan Jemaah',<MessageSquare size={17}/>);
   if(can('supervision'))add('pengawasan','Pengawasan',<ClipboardCheck size={17}/>);
@@ -171,13 +185,16 @@ export function DashboardShell({ base, children }: { base: string; children: Rea
   if(can('consultations')&&(isAdmin||isCons||role==='pengguna'))add('layanan-konsultasi','Konsultasi / Video Call',<Video size={17}/>);
 
   const adminMenuGroups=[
-    {id:'travel',label:'Travel PPIU / PIHK',items:['tiket-perjalanan','riwayat-perjalanan','pengajuan-akun-travel','perizinan','status-perizinan','pengawasan','data-travel']},
+    {id:'travel',label:'Travel PPIU / PIHK',items:['tiket-perjalanan','riwayat-perjalanan','pengajuan-akun-travel','klaim-pihk','perizinan','status-perizinan','pengawasan','data-travel']},
     {id:'hajj',label:'Haji Reguler',items:['jemaah','laporan-kloter','penugasan','kondisi-jemaah','manasik']},
     {id:'public',label:'Layanan Publik',items:['pengaduan','chat','layanan-konsultasi','materi']},
-    {id:'system',label:'Administrasi Sistem',items:['akun','pengaturan','notifikasi','profil']},
   ];
+  const accountPaths=[base+'/akun',base+'/pengaturan',base+'/notifikasi',base+'/profil'];
+  const accountEntries=nav.filter(n=>accountPaths.includes(n.to));
+  const inAccountMenu=(to:string)=>accountPaths.includes(to);
+  const accountItem=(n:typeof nav[number])=><NavLink key={n.to} to={n.to} role="menuitem" end aria-label={n.to===base+'/profil'?'Buka profil dan pengaturan akun':undefined} className={() => (menuActive(n.to) ? 'active' : '')} onClick={() => { setAccountOpen(false); setOpen(false); }}>{n.icon}<span>{n.label}</span></NavLink>;
   const navItem=(n:typeof nav[number])=><NavLink key={n.to} to={n.to} title={n.label} aria-label={n.label} end className={() => (menuActive(n.to) ? 'active' : '')} onClick={() => setOpen(false)}>{n.icon}<span className="sidebar-label">{n.label}</span></NavLink>;
-  const menuPath=location.pathname.replace(`${base}/laporan-umrah`,`${base}/tiket-perjalanan`).replace(`${base}/laporan-kloter`,`${base}/laporan-kloter`).replace(`${base}/izin-ppiu`,`${base}/perizinan`).replace(`${base}/pengajuan`,`${base}/perizinan`).replace(new RegExp(`^${base}/(?:konsultasi|penjadwalan|video|meeting)(?=/|$)`),`${base}/layanan-konsultasi`);
+  const menuPath=location.pathname.replace(`${base}/laporan-umrah`,`${base}/tiket-perjalanan`).replace(`${base}/laporan-kloter`,`${base}/laporan-kloter`).replace(`${base}/izin-ppiu`,`${base}/perizinan`).replace(new RegExp(`^${base}/pengajuan(?=/|$)`),`${base}/perizinan`).replace(new RegExp(`^${base}/(?:konsultasi|penjadwalan|video|meeting)(?=/|$)`),`${base}/layanan-konsultasi`);
   const menuActive=(path:string)=>menuPath===path||(path!==base&&menuPath.startsWith(path+'/'));
   const roleLabel = roleNames[role]||role;
   const today = new Date().toLocaleDateString('id-ID', {timeZone:'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -192,7 +209,7 @@ export function DashboardShell({ base, children }: { base: string; children: Rea
       <aside id="dashboard-sidebar" className={`dash-sidebar ${open ? 'open' : ''}`}>
         <div className="dash-side-top">
           <Link to="/" className="dash-brand"><img className="brand-logo" src="/logo-kemenhaj.png" alt="Logo Kemenhaj Riau"/><span className="brand-copy"><b>KEMENHAJ&nbsp;Riau</b><small>Portal Riau</small></span></Link>
-          <div className="dash-role"><Users size={14} /> {roleLabel}</div>
+          <div className="dash-role" title={roleLabel} aria-label={roleLabel}><Users size={14} aria-hidden="true"/><span className="dash-role-label">{roleLabel}</span></div>
         </div>
         <nav className="dash-nav">
           {isAdmin?<>{nav.slice(0,1).map(navItem)}{adminMenuGroups.map(group=>{
@@ -203,22 +220,29 @@ export function DashboardShell({ base, children }: { base: string; children: Rea
                <button type="button" title={group.label} aria-expanded={expanded} className={'dash-nav-group-toggle '+(expanded?'expanded':'')} onClick={()=>setOpenGroup(expanded?'':group.id)}><span className="dash-nav-group-symbol">{group.id==='travel'?'T':group.id==='hajj'?'H':group.id==='public'?'L':'A'}</span><span className="sidebar-label">{group.label}</span><span className="sidebar-label dash-nav-group-chevron">{expanded?'−':'+'}</span></button>
                {expanded&&<div className="dash-nav-group-links">{entries.map(navItem)}</div>}
              </div>;
-           })}</>:<>{nav.filter(n=>n.to!==base+'/layanan-konsultasi').map(navItem)}{(isTravel||isOperationsStaff||isSupervisor||nav.some(n=>n.to===base+'/layanan-konsultasi'))&&<div className="dash-nav-group"><button type="button" className={'dash-nav-group-toggle '+(openGroup==='consultation'?'expanded':'')} aria-expanded={openGroup==='consultation'} onClick={()=>setOpenGroup(openGroup==='consultation'?'':'consultation')}><span className="dash-nav-group-symbol">K</span><span className="sidebar-label">Konsultasi / Video Call</span><span className="sidebar-label dash-nav-group-chevron">{openGroup==='consultation'?'−':'+'}</span></button>{openGroup==='consultation'&&<div className="dash-nav-group-links">{nav.filter(n=>n.to===base+'/layanan-konsultasi').map(navItem)}{(isTravel||isOperationsStaff||isSupervisor)&&<Link to="/request-video-call" aria-label="Minta Video Call" onClick={()=>setOpen(false)}><Video size={17}/><span className="sidebar-label">Minta Video Call</span></Link>}</div>}</div>}</>}
+           })}</>:<>{nav.filter(n=>n.to!==base+'/layanan-konsultasi'&&!inAccountMenu(n.to)).map(navItem)}{(isOperationsStaff||isSupervisor||nav.some(n=>n.to===base+'/layanan-konsultasi'))&&<div className="dash-nav-group"><button type="button" className={'dash-nav-group-toggle '+(openGroup==='consultation'?'expanded':'')} aria-expanded={openGroup==='consultation'} onClick={()=>setOpenGroup(openGroup==='consultation'?'':'consultation')}><span className="dash-nav-group-symbol">K</span><span className="sidebar-label">Konsultasi / Video Call</span><span className="sidebar-label dash-nav-group-chevron">{openGroup==='consultation'?'−':'+'}</span></button>{openGroup==='consultation'&&<div className="dash-nav-group-links">{nav.filter(n=>n.to===base+'/layanan-konsultasi').map(navItem)}{(isOperationsStaff||isSupervisor)&&<Link to="/request-video-call" aria-label="Minta Video Call" onClick={()=>setOpen(false)}><Video size={17}/><span className="sidebar-label">Minta Video Call</span></Link>}</div>}</div>}</>}
         </nav>
         <div className="dash-side-foot">
-          <Link to={`${base}/profil`} className="dash-user" aria-label="Buka profil dan pengaturan akun">
-            <span className="avatar">{initials(user?.name || '?')}</span>
-            <div><b>{user?.name || 'Pengguna'}</b><span>{user?.email}</span></div>
-          </Link>
-          <button className="dash-logout" title="Keluar" aria-label="Keluar" onClick={logout}><LogOut size={14} /><span className="sidebar-label">Keluar</span></button>
+          <div className="dash-account" ref={accountRef}>
+            <button type="button" className="dash-user dash-account-toggle" aria-haspopup="menu" aria-expanded={accountOpen} aria-controls="dashboard-account-menu" aria-label="Buka menu administrasi dan pengaturan akun" title="Menu akun dan administrasi" onClick={() => setAccountOpen(open => !open)}>
+              <span className="avatar">{initials(user?.name || '?')}</span>
+              <div><b>{user?.name || 'Pengguna'}</b><span>{user?.email}</span></div>
+              <ChevronUp size={15} className="dash-account-chevron" aria-hidden="true"/>
+            </button>
+            <div id="dashboard-account-menu" className="dash-account-menu" role="menu" aria-label="Administrasi akun" hidden={!accountOpen}>
+              <p className="dash-account-menu-title">{isAdmin ? 'Administrasi Sistem' : 'Akun Saya'}</p>
+              {accountEntries.map(accountItem)}
+              <button type="button" role="menuitem" className="dash-account-logout" onClick={logout}><LogOut size={15} aria-hidden="true"/><span>Keluar</span></button>
+            </div>
+          </div>
         </div>
       </aside>
-      {open && <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.4)', zIndex: 55 }} onClick={() => setOpen(false)} />}
+      {open && <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.4)', zIndex: 55 }} onClick={() => { setOpen(false); setAccountOpen(false); }} />}
       <div className="dash-main">
         <header className="dash-topbar">
           <button className="sidebar-desktop-toggle" onClick={() => setSidebarCollapsed(hidden => !hidden)} aria-controls="dashboard-sidebar" aria-expanded={!sidebarCollapsed} aria-label={sidebarCollapsed ? 'Perluas sidebar' : 'Perkecil sidebar'} title={sidebarCollapsed ? 'Perluas sidebar' : 'Perkecil sidebar'}><Menu size={20} /></button>
           <button className="sidebar-mobile-toggle" onClick={() => setOpen(!open)} aria-controls="dashboard-sidebar" aria-expanded={open} aria-label={open ? 'Tutup menu' : 'Buka menu'}><Menu size={20} /></button>
-          <div>
+          <div className="dash-topbar-title">
             <h1>{[...nav].sort((a,b)=>b.to.length-a.to.length).find(n=>menuActive(n.to))?.label || nav[0]?.label}</h1>
             <p>{today}</p>
           </div>
@@ -408,7 +432,7 @@ function SchedulingView({ base }: { base: string }) {
             <h3>Pengajuan menunggu jadwal</h3>
             <span className="count">{waiting.length}</span>
           </div>
-          <button className="btn ghost2 sm" onClick={reload}><RefreshCw size={14} /> Muat ulang</button>
+          <IconButton label="Muat ulang" className="btn ghost2 sm" onClick={reload}><RefreshCw size={14} aria-hidden="true"/></IconButton>
         </div>
         <p style={{ fontSize: 11, color: '#8a7e76' }}>Buat link di <a href="https://meet.google.com/" target="_blank" rel="noopener noreferrer">Google Meet</a> → Rapat baru → Buat rapat untuk nanti, lalu tempel link di bawah.</p>
         <div className="search-box" style={{ width: '100%', maxWidth: 'none', margin: '0 0 14px' }}>
@@ -520,7 +544,7 @@ function MeetingList({ base }: { base: string }) {
       <div className="dash-panel" style={{ paddingBottom: 8 }}>
         <div className="dash-panel-head">
           <h3>Panggilan video terjadwal</h3>
-          <button className="btn ghost2 sm" onClick={reload}><RefreshCw size={14} /> Muat ulang</button>
+          <IconButton label="Muat ulang" className="btn ghost2 sm" onClick={reload}><RefreshCw size={14} aria-hidden="true"/></IconButton>
         </div>
         <div className="search-box" style={{ width: '100%', maxWidth: 'none', margin: '0 0 14px' }}>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari jadwal, ref, topik, atau pemohon…" />
@@ -560,7 +584,7 @@ function ConsultationList({ base }: { base: string }) {
       <div className="dash-panel" style={{ paddingBottom: 8 }}>
         <div className="dash-panel-head" style={{ gap: 14 }}>
           <div className="search-box" style={{ minWidth: 0, flex: 1 }}><RefreshCw size={16} /> <span style={{ fontSize: 10, color: '#9a8c83' }}>Cari topik, ref, atau pemohon</span></div>
-          <button className="btn ghost2 sm" onClick={reload}><RefreshCw size={14} /> Muat ulang</button>
+          <IconButton label="Muat ulang" className="btn ghost2 sm" onClick={reload}><RefreshCw size={14} aria-hidden="true"/></IconButton>
         </div>
         <div className="search-box" style={{ width: '100%', maxWidth: 'none', margin: '0 0 14px' }}>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari konsultasi…" />
@@ -627,7 +651,7 @@ function Submissions({ base,category='all' }: { base: string;category?:'all'|'re
   return (
     <>
       <p>Pengaduan dengan form kronologi tersedia di <Link to={`${base}/pengaduan`}>Pengaduan Jemaah</Link>.</p>
-      <div className="dash-panel-head"><div className="dash-section-title">{category==='permits'?'Pengajuan perizinan masuk':category==='manasik'?'Laporan manasik masuk':category==='reports'?'Laporan lainnya':'Pengajuan dan laporan terdahulu'}</div><button className="btn ghost2 sm" onClick={reload} disabled={loading}><RefreshCw size={14}/> Muat ulang</button></div>
+      <div className="dash-panel-head"><div className="dash-section-title">{category==='permits'?'Pengajuan perizinan masuk':category==='manasik'?'Laporan manasik masuk':category==='reports'?'Laporan lainnya':'Pengajuan dan laporan terdahulu'}</div><IconButton label="Muat ulang" className="btn ghost2 sm" onClick={reload} disabled={loading}><RefreshCw size={14} aria-hidden="true"/></IconButton></div>
       <div className="dash-panel" style={{ paddingBottom: 8 }}>
         {error && <div className="dash-msg" role="alert">Gagal memuat pengajuan: {error} <button className="btn ghost2 sm" onClick={reload}>Coba lagi</button></div>}
         <div className="search-box" style={{ width: '100%', maxWidth: 'none', marginBottom: 16 }}>
@@ -940,6 +964,7 @@ export function LiveDashboard({base}:{base:string}){
  if(accessError)return <main className="section managed-form"><h1>Akses belum tersedia</h1><p role="alert">{accessError}</p><button className="btn primary" onClick={()=>void refreshAccess()}>Coba kembali</button><Link to="/masuk">Kembali ke halaman masuk</Link></main>;
  if(user.role!==role)return <Navigate to={dashboardFor(user.role)} replace/>;
  const gate=(module:string,element:React.ReactNode)=><ModuleGate module={module}>{element}</ModuleGate>;
+ const consultationGate=(element:React.ReactNode)=>role==='travel'?<Navigate to={base} replace/>:gate('consultations',element);
  return <DashboardShell key={`${user.id}:${user.role}:${user.company_id}:${user.access_version}:${scopeKey}`} base={base}><Routes>
   <Route path="" element={gate('overview',<RoleDashboard base={base}/>)}/>
   <Route path="notifikasi" element={<NotificationsPage base={base}/>}/><Route path="profil" element={<ProfilePage/>}/><Route path="kata-sandi" element={<Navigate to={`${base}/profil`} replace/>}/>
@@ -950,7 +975,7 @@ export function LiveDashboard({base}:{base:string}){
   <Route path="laporan-umrah/baru" element={gate('journeys',<UmrahTravelForm key="new" base={base}/>)}/>
   <Route path="laporan-umrah/:id" element={gate('journeys',<UmrahTravelForm key="edit" base={base}/>)}/>
   <Route path="pengajuan" element={<Navigate to={`${base}/perizinan`} replace/>}/><Route path="pelaporan" element={<Navigate to={`${base}/tiket-perjalanan`} replace/>}/>
-  <Route path="pengajuan-akun-travel" element={gate('licenses',['admin','operator'].includes(role)?<TravelRequestAdmin base={base}/>:<Navigate to={base} replace/>)}/><Route path="perizinan" element={role==='travel'?<Navigate to={base} replace/>:gate('licenses',<LicensingPage view="form"/>)} /><Route path="status-perizinan" element={role==='travel'?<Navigate to={base} replace/>:gate('licenses',<LicensingPage view="status"/>)} /><Route path="izin-ppiu" element={<Navigate to={`${base}/perizinan`} replace/>}/>
+  <Route path="pengajuan-akun-travel" element={gate('licenses',['admin','operator'].includes(role)?<TravelRequestAdmin base={base}/>:<Navigate to={base} replace/>)}/><Route path="klaim-pihk" element={['admin','operator','travel'].includes(role)?gate('licenses',<PihkClaimPage/>):<Navigate to={base} replace/>}/><Route path="perizinan" element={role==='travel'?<Navigate to={base} replace/>:gate('licenses',<LicensingPage view="form"/>)} /><Route path="status-perizinan" element={role==='travel'?<Navigate to={base} replace/>:gate('licenses',<LicensingPage view="status"/>)} /><Route path="izin-ppiu" element={<Navigate to={`${base}/perizinan`} replace/>}/>
   <Route path="manasik" element={gate('manasik',<ManasikPage/>)}/><Route path="jemaah" element={gate('manifests',<PilgrimDataPage/>)}/>
   <Route path="penugasan" element={gate('hajj_staff',role==='operator'?<RoleHome/>:<HajjStaffPage/>)}/><Route path="kondisi-jemaah" element={gate('hajj_staff',<HajjLiveOperations/>)}/>
   <Route path="data-travel" element={role==='admin'?gate('accounts',<TravelDirectoryAdmin/>):<RoleHome/>}/>
@@ -960,7 +985,7 @@ export function LiveDashboard({base}:{base:string}){
   <Route path="pengaduan" element={gate('complaints',<ComplaintList base={base}/>)}/><Route path="pengaduan/:id" element={gate('complaints',<ComplaintDetail base={base}/>)}/>
   <Route path="materi" element={gate('materials',<KnowledgeAdmin/>)}/><Route path="chat" element={gate('chat',<ChatAdmin/>)}/>
   <Route path="pengawasan" element={gate('supervision',<SupervisionList base={base}/>)}/><Route path="pengawasan/baru" element={gate('supervision',<SupervisionForm base={base}/>)}/><Route path="pengawasan/:id" element={gate('supervision',<SupervisionForm base={base}/>)}/>
-  <Route path="layanan-konsultasi" element={gate('consultations',<ConsultationHub base={base}/>)}/><Route path="konsultasi" element={gate('consultations',<ConsultationList base={base}/>)}/><Route path="konsultasi/:id" element={gate('consultations',<ConsultationDetail base={base}/>)}/><Route path="penjadwalan" element={gate('consultations',<SchedulingView base={base}/>)}/><Route path="meeting/:id" element={gate('consultations',<MeetingView base={base}/>)}/><Route path="video" element={gate('consultations',<MeetingList base={base}/>)}/>
+  <Route path="layanan-konsultasi" element={consultationGate(<ConsultationHub base={base}/>)}/><Route path="konsultasi" element={consultationGate(<ConsultationList base={base}/>)}/><Route path="konsultasi/:id" element={consultationGate(<ConsultationDetail base={base}/>)}/><Route path="penjadwalan" element={consultationGate(<SchedulingView base={base}/>)}/><Route path="meeting/:id" element={consultationGate(<MeetingView base={base}/>)}/><Route path="video" element={consultationGate(<MeetingList base={base}/>)}/>
   <Route path="*" element={<Navigate to={base} replace/>}/>
  </Routes></DashboardShell>;
 }

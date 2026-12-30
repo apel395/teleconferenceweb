@@ -69,6 +69,9 @@
 .status-pill.siap{background:var(--green-soft);color:var(--green)}
 
 .btn.sm{padding:8px 11px;font-size:10px}
+.btn.icon-btn{padding:10px;min-width:40px;aspect-ratio:1;flex:0 0 auto}
+.btn.sm.icon-btn{padding:8px;min-width:34px}
+.btn.icon-btn svg{width:16px;height:16px;flex:0 0 auto}
 .btn.ghost2{background:#fff;color:var(--brown);border:1px solid var(--line)}
 .btn.ghost2:hover{border-color:#cbb39a}
 .btn.gold{background:var(--gold);color:#2f2119}
@@ -621,3 +624,53 @@
 .account-selected-editor h3{font-size:16px;margin:0}
 .account-selected-editor fieldset{display:grid;gap:10px}
 @media(max-width:700px){.profile-avatar-editor{align-items:flex-start}.profile-avatar-photo,.profile-avatar-fallback{width:68px;height:68px;min-width:68px}.account-directory-table{min-width:720px}}
+
+/* Account menu at bottom-left and compact mobile dashboard chrome. */
+.dash-role svg{flex:0 0 auto}
+.dash-side-foot{position:relative}
+.dash-account{position:relative;min-width:0}
+.dash-account-toggle{width:100%;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
+.dash-account-toggle:hover .avatar{background:#f0d79f}
+.dash-account-toggle>div{min-width:0}
+.dash-account-toggle b,.dash-account-toggle span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dash-account-chevron{margin-left:auto;flex:0 0 auto;color:#bfaea3}
+.dash-account-menu{position:absolute;left:0;right:0;bottom:calc(100% + 10px);z-index:75;display:grid;gap:2px;padding:8px;background:#281a12;border:1px solid rgba(226,196,126,.24);border-radius:12px;box-shadow:0 18px 36px rgba(0,0,0,.32);min-width:210px}
+.dash-account-menu[hidden]{display:none}
+.dash-account-menu-title{margin:3px 8px 7px;font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#d9b56f}
+.dash-account-menu a,.dash-account-logout{display:flex;align-items:center;gap:9px;width:100%;min-height:38px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:#e9dfd8;font:600 12px 'DM Sans',sans-serif;text-align:left;cursor:pointer}
+.dash-account-menu a:hover,.dash-account-logout:hover{background:rgba(255,255,255,.08);color:#fff}
+.dash-account-menu a.active{background:rgba(226,196,126,.14);color:#e8cc8b}
+.dash-account-menu a svg,.dash-account-logout svg{flex:0 0 auto}
+.dash-account-logout{margin-top:5px;padding-top:11px;border-top:1px solid rgba(255,255,255,.1);border-radius:0 0 8px 8px;color:#e2c47e}
+.dash-account-logout:hover{border-radius:8px}
+
+@media(min-width:981px){
+ .sidebar-collapsed .dash-account-menu{left:8px;right:auto;width:220px;min-width:220px}
+ .sidebar-collapsed .dash-account-chevron{display:none}
+ .sidebar-collapsed .dash-account-toggle{justify-content:center}
+}
+@media(max-width:980px){
+ .dash-role{justify-content:center;width:36px;height:36px;padding:0;margin-top:12px;border-radius:9px}
+ .dash-role-label{display:none}
+}
+@media(max-width:760px){
+ .dash-date{display:none}
+}
+@media(max-width:600px){
+ .dash-topbar{padding:12px 14px;gap:10px;min-height:68px}
+ .dash-topbar .sidebar-mobile-toggle{width:40px;height:40px}
+ .dash-topbar-title{flex:1;min-width:0}
+ .dash-topbar h1{font-size:clamp(15px,4.2vw,19px);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .dash-topbar p{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .dash-topbar .dash-top-actions{gap:8px;flex:0 0 auto}
+ .dash-topbar .dash-top-actions .btn{padding:9px}
+ .dash-avatar{width:36px;height:36px;flex:0 0 36px}
+ .dash-content{padding:20px 16px 50px}
+ .dash-content > .managed-form > h1,.dash-content > h1,.dash-page-head h1{font-size:clamp(16px,4.8vw,26px);line-height:1.22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .dash-account-menu{left:0;right:0;min-width:0}
+}
+@media(max-width:380px){
+ .dash-topbar h1{font-size:14px}
+ .dash-topbar p{font-size:9.5px}
+ .dash-topbar .dash-top-actions{gap:6px}
+}

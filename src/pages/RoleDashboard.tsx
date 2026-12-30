@@ -32,7 +32,7 @@ export default function RoleDashboard({base}:{base:string}){
  const years=Array.from({length:Math.max(Number(year),Number(currentYear)+1)-1999},(_,i)=>2000+i).reverse();
  const [data,setData]=useState<Dashboard|null>(null),[error,setError]=useState(''),[loading,setLoading]=useState(true),[reload,setReload]=useState(0),[advanced,setAdvanced]=useState(false);
  const travel=user?.role==='travel';
- const allowed=(module:string)=>can(module)&&!(travel&&module==='licenses');
+ const allowed=(module:string)=>can(module)&&!(travel&&['licenses','consultations'].includes(module));
  const kanwil=user?.role==='admin'||user?.role==='operator';
  const showJourneys=(travel||kanwil)&&can('journeys');
  const showSchedules=kanwil&&can('manifests');
@@ -86,6 +86,6 @@ export default function RoleDashboard({base}:{base:string}){
    <h2>Informasi Kemenhaj Riau</h2>
    <div className="role-information-links"><a className="btn light" href="https://riau.haji.go.id" target="_blank" rel="noopener noreferrer">Situs resmi Kanwil Riau</a><Link className="btn light" to="/tentang">Profil Kanwil</Link><Link className="btn light" to="/bantuan">Panduan layanan</Link></div>
   </section>
-  <section className="dash-panel spaced-panel"><h2>Layanan Anda</h2><div className="operational-tabs">{actions.filter(([module])=>allowed(module)&&(!showJourneys||module!=='journeys')).map(([,path,label])=><Link className="btn light" key={path} to={`${base}/${path}`}>{label}</Link>)}<Link className="btn light" to={`${base}/notifikasi`}>Notifikasi</Link></div></section>
+  <section className="dash-panel spaced-panel"><h2>Layanan Anda</h2><div className="operational-tabs">{actions.filter(([module])=>allowed(module)&&(!showJourneys||module!=='journeys')).map(([,path,label])=><Link className="btn light" key={path} to={`${base}/${path}`}>{label}</Link>)}{['admin','operator','travel'].includes(user?.role||'')&&can('licenses')&&<Link className="btn light" to={`${base}/klaim-pihk`}>Klaim PIHK</Link>}<Link className="btn light" to={`${base}/notifikasi`}>Notifikasi</Link></div></section>
  </div>;
 }
