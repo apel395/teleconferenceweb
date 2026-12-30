@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { api } from '../lib/api';
 import { departureDate, departureDateInput, departureTime } from '../lib/departureTime';
 import { types, type OrganizationOption } from '../lib/operations';
+import { Pencil } from 'lucide-react';
 import './departureSchedules.css';
 
 type Schedule = {
@@ -140,7 +141,7 @@ export default function DepartureSchedules({ organizations, initialYear }: { org
             <ScheduleCell column={5}><span className={'departure-status ' + (row.published ? 'is-published' : '')}>
               {row.published ? 'Dipublikasikan' : 'Belum dipublikasikan'}
             </span></ScheduleCell>
-            <ScheduleCell column={6}><button className="btn light departure-edit" type="button" aria-label={'Edit jadwal ' + row.kloter_code} onClick={() => openEditor(row)}>Edit</button></ScheduleCell>
+            <ScheduleCell column={6}><button className="btn light departure-edit icon-btn" type="button" aria-label={'Edit jadwal ' + row.kloter_code} title={'Edit jadwal ' + row.kloter_code} onClick={() => openEditor(row)}><Pencil size={15} aria-hidden="true"/></button></ScheduleCell>
           </tr>)}</tbody>
         </table>
       </div>}

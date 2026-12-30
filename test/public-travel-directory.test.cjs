@@ -19,12 +19,12 @@ test('search filters travel name or NIB and retains type selection',()=>{
 
 test('Lihat action opens popup and closes via Escape, outside click or close button',()=>{
  assert.match(directory,/onClick=\{e=>open\(r,e.currentTarget\)\}/);
- assert.match(directory,/>Lihat<\/button>/);
- assert.match(directory,/aria-label=\{\x60Lihat detail/);
+ assert.match(directory,/<IconButton label=\{\x60Lihat detail \$\{r\.name\}\x60\} className="btn light public-directory-view"/);
+ assert.match(directory,/label=\{\x60Lihat detail/);
  assert.match(directory,/e\.key==='Escape'/);
  assert.match(directory,/e\.target===e\.currentTarget/);
  assert.match(directory,/role="dialog" aria-modal="true" aria-labelledby="travel-detail-title"/);
- assert.match(directory,/aria-label="Tutup detail travel"/);
+ assert.match(directory,/label="Tutup detail travel"/);
  assert.match(directory,/detailTrigger\.current\?\.focus\(\)/);
 });
 

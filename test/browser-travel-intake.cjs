@@ -1,3 +1,5 @@
+const {execFileSync}=require('node:child_process');
+execFileSync(process.execPath,[require('node:path').join(__dirname,'browser-pihk-claims.cjs')],{stdio:'inherit'});
 const assert=require('node:assert/strict'),{spawn}=require('node:child_process'),{chromium}=require('playwright');
 const base='http://127.0.0.1:4176',server=spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','4176'],{env:{...process.env,VITE_API_URL:base+'/api'},stdio:'ignore'}),id='90000000-0000-0000-0000-000000000004';let browser;
 let intake={id,reference:'AKT-0123456789ABCDEF',path:'LICENSED',organization_type:'PPIU',company_name:'Testing Travel',contact_email:'testing@example.org',nib:'0123456789012',status:'SUBMITTED',version:1,form_data:{},assessment:[],grade:null,review_notes:''};

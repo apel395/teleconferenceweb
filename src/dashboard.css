@@ -69,6 +69,9 @@
 .status-pill.siap{background:var(--green-soft);color:var(--green)}
 
 .btn.sm{padding:8px 11px;font-size:10px}
+.btn.icon-btn{padding:10px;min-width:40px;aspect-ratio:1;flex:0 0 auto}
+.btn.sm.icon-btn{padding:8px;min-width:34px}
+.btn.icon-btn svg{width:16px;height:16px;flex:0 0 auto}
 .btn.ghost2{background:#fff;color:var(--brown);border:1px solid var(--line)}
 .btn.ghost2:hover{border-color:#cbb39a}
 .btn.gold{background:var(--gold);color:#2f2119}

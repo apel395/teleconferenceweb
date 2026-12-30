@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
 import { departureDate } from '../lib/departureTime';
 import './journeyDashboard.css';
+import {RefreshCw} from 'lucide-react';
+import {IconButton} from '../components/IconButton';
 
 type Report = {
   id: string;
@@ -91,7 +93,7 @@ export default function JourneyDashboard({ base, year, travel, refresh, scope }:
     {!state && <p role="status">Memuat laporan perjalanan…</p>}
     {state?.error && <div role="alert" className="summary-priority">
       <p>{state.error}</p>
-      <button type="button" className="btn light" onClick={() => { setResult(undefined); setRetry(value => value + 1); }}>Coba lagi</button>
+      <IconButton label="Coba lagi" onClick={() => { setResult(undefined); setRetry(value => value + 1); }}><RefreshCw size={16} aria-hidden="true"/></IconButton>
     </div>}
     {data && <>
       <div className={'summary-status-grid' + (travel ? ' summary-status-travel' : '')}>

@@ -9,6 +9,7 @@ import {
   LogOut, Menu, MessageSquare, Phone, RefreshCw, Users, Video, X
 } from 'lucide-react';
 import {AccessSettings,ModuleGate,RoleHome,StaffScope} from './AccessSettings';
+import {IconButton} from '../components/IconButton';
 import { api, getUser } from '../lib/api';
 import { googleMeetUrl, legacyJitsiUrl } from '../lib/meeting';
 import {kanwilWhatsAppUrl,kanwilReceiptMessage} from '../lib/kanwilWhatsApp';
@@ -22,6 +23,7 @@ import { UmrahTravelList, UmrahTravelForm } from './UmrahTravelPages';
 import { ComplaintList, ComplaintDetail } from './ComplaintPages';
 import {KanwilOverview,ProfilePage,LicensingPage,ManasikPage,KnowledgeAdmin,ChatAdmin,roleNames,dashboardFor} from './PortalPages';
 import { AccountsPage, TravelPage } from './AccountPages';
+import PihkClaimPage from './PihkClaimPage';
 
 /* ---------- Types ---------- */
 type Consultation = {
@@ -146,7 +148,7 @@ export function DashboardShell({ base, children }: { base: string; children: Rea
   const isTravel = role === 'travel';
   const [openGroup,setOpenGroup]=useState<string>(()=>{
     const path=typeof window==='undefined'?'':window.location.pathname;
-    return /tiket-perjalanan|riwayat-perjalanan|pengajuan-akun-travel|perizinan|data-travel|pengawasan/.test(path)?'travel':/jemaah|kloter|penugasan|manasik/.test(path)?'hajj':/pengaduan|chat|konsultasi|materi/.test(path)?'public':'system';
+    return /tiket-perjalanan|riwayat-perjalanan|pengajuan-akun-travel|klaim-pihk|perizinan|data-travel|pengawasan/.test(path)?'travel':/jemaah|kloter|penugasan|manasik/.test(path)?'hajj':/pengaduan|chat|konsultasi|materi/.test(path)?'public':'system';
   });
 
   const nav: { to: string; label: string; icon: React.ReactNode }[] = [];
@@ -155,7 +157,8 @@ export function DashboardShell({ base, children }: { base: string; children: Rea
   if(can('journeys')){add('tiket-perjalanan','Laporan Perjalanan Jemaah',<FileText size={17}/>);add('riwayat-perjalanan','Riwayat Perjalanan',<Clock3 size={17}/>);}
   if(can('regular'))add('laporan-kloter','Pemulangan Haji Reguler',<FileText size={17}/>);
   if(can('manasik'))add('manasik','Pelaporan Manasik',<FileText size={17}/>);
-  if(can('licenses')&&['admin','operator'].includes(role))add('pengajuan-akun-travel','Pengajuan Akun Travel',<ClipboardList size={17}/>);
+  if(can('licenses')&&['admin','operator'].includes(role)){add('pengajuan-akun-travel','Pengajuan Akun Travel',<ClipboardList size={17}/>);add('klaim-pihk','Klaim PIHK',<ClipboardCheck size={17}/>);}
+  if(can('licenses')&&isTravel)add('klaim-pihk','Klaim PIHK',<ClipboardCheck size={17}/>);
   if(can('licenses')&&!isTravel){add('perizinan','Pengajuan Perizinan',<ClipboardList size={17}/>);add('status-perizinan','Cek Status Perizinan',<ClipboardCheck size={17}/>);}
   if(can('complaints'))add('pengaduan','Pengaduan Jemaah',<MessageSquare size={17}/>);
   if(can('supervision'))add('pengawasan','Pengawasan',<ClipboardCheck size={17}/>);
@@ -171,7 +174,7 @@ export function DashboardShell({ base, children }: { base: string; children: Rea
   if(can('consultations')&&(isAdmin||isCons||role==='pengguna'))add('layanan-konsultasi','Konsultasi / Video Call',<Video size={17}/>);
 
   const adminMenuGroups=[
-    {id:'travel',label:'Travel PPIU / PIHK',items:['tiket-perjalanan','riwayat-perjalanan','pengajuan-akun-travel','perizinan','status-perizinan','pengawasan','data-travel']},
+    {id:'travel',label:'Travel PPIU / PIHK',items:['tiket-perjalanan','riwayat-perjalanan','pengajuan-akun-travel','klaim-pihk','perizinan','status-perizinan','pengawasan','data-travel']},
     {id:'hajj',label:'Haji Reguler',items:['jemaah','laporan-kloter','penugasan','kondisi-jemaah','manasik']},
     {id:'public',label:'Layanan Publik',items:['pengaduan','chat','layanan-konsultasi','materi']},
     {id:'system',label:'Administrasi Sistem',items:['akun','pengaturan','notifikasi','profil']},
@@ -408,7 +411,7 @@ function SchedulingView({ base }: { base: string }) {
             <h3>Pengajuan menunggu jadwal</h3>
             <span className="count">{waiting.length}</span>
           </div>
-          <button className="btn ghost2 sm" onClick={reload}><RefreshCw size={14} /> Muat ulang</button>
+          <IconButton label="Muat ulang" className="btn ghost2 sm" onClick={reload}><RefreshCw size={14} aria-hidden="true"/></IconButton>
         </div>
         <p style={{ fontSize: 11, color: '#8a7e76' }}>Buat link di <a href="https://meet.google.com/" target="_blank" rel="noopener noreferrer">Google Meet</a> → Rapat baru → Buat rapat untuk nanti, lalu tempel link di bawah.</p>
         <div className="search-box" style={{ width: '100%', maxWidth: 'none', margin: '0 0 14px' }}>
@@ -520,7 +523,7 @@ function MeetingList({ base }: { base: string }) {
       <div className="dash-panel" style={{ paddingBottom: 8 }}>
         <div className="dash-panel-head">
           <h3>Panggilan video terjadwal</h3>
-          <button className="btn ghost2 sm" onClick={reload}><RefreshCw size={14} /> Muat ulang</button>
+          <IconButton label="Muat ulang" className="btn ghost2 sm" onClick={reload}><RefreshCw size={14} aria-hidden="true"/></IconButton>
         </div>
         <div className="search-box" style={{ width: '100%', maxWidth: 'none', margin: '0 0 14px' }}>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari jadwal, ref, topik, atau pemohon…" />
@@ -560,7 +563,7 @@ function ConsultationList({ base }: { base: string }) {
       <div className="dash-panel" style={{ paddingBottom: 8 }}>
         <div className="dash-panel-head" style={{ gap: 14 }}>
           <div className="search-box" style={{ minWidth: 0, flex: 1 }}><RefreshCw size={16} /> <span style={{ fontSize: 10, color: '#9a8c83' }}>Cari topik, ref, atau pemohon</span></div>
-          <button className="btn ghost2 sm" onClick={reload}><RefreshCw size={14} /> Muat ulang</button>
+          <IconButton label="Muat ulang" className="btn ghost2 sm" onClick={reload}><RefreshCw size={14} aria-hidden="true"/></IconButton>
         </div>
         <div className="search-box" style={{ width: '100%', maxWidth: 'none', margin: '0 0 14px' }}>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari konsultasi…" />
@@ -627,7 +630,7 @@ function Submissions({ base,category='all' }: { base: string;category?:'all'|'re
   return (
     <>
       <p>Pengaduan dengan form kronologi tersedia di <Link to={`${base}/pengaduan`}>Pengaduan Jemaah</Link>.</p>
-      <div className="dash-panel-head"><div className="dash-section-title">{category==='permits'?'Pengajuan perizinan masuk':category==='manasik'?'Laporan manasik masuk':category==='reports'?'Laporan lainnya':'Pengajuan dan laporan terdahulu'}</div><button className="btn ghost2 sm" onClick={reload} disabled={loading}><RefreshCw size={14}/> Muat ulang</button></div>
+      <div className="dash-panel-head"><div className="dash-section-title">{category==='permits'?'Pengajuan perizinan masuk':category==='manasik'?'Laporan manasik masuk':category==='reports'?'Laporan lainnya':'Pengajuan dan laporan terdahulu'}</div><IconButton label="Muat ulang" className="btn ghost2 sm" onClick={reload} disabled={loading}><RefreshCw size={14} aria-hidden="true"/></IconButton></div>
       <div className="dash-panel" style={{ paddingBottom: 8 }}>
         {error && <div className="dash-msg" role="alert">Gagal memuat pengajuan: {error} <button className="btn ghost2 sm" onClick={reload}>Coba lagi</button></div>}
         <div className="search-box" style={{ width: '100%', maxWidth: 'none', marginBottom: 16 }}>
@@ -950,7 +953,7 @@ export function LiveDashboard({base}:{base:string}){
   <Route path="laporan-umrah/baru" element={gate('journeys',<UmrahTravelForm key="new" base={base}/>)}/>
   <Route path="laporan-umrah/:id" element={gate('journeys',<UmrahTravelForm key="edit" base={base}/>)}/>
   <Route path="pengajuan" element={<Navigate to={`${base}/perizinan`} replace/>}/><Route path="pelaporan" element={<Navigate to={`${base}/tiket-perjalanan`} replace/>}/>
-  <Route path="pengajuan-akun-travel" element={gate('licenses',['admin','operator'].includes(role)?<TravelRequestAdmin base={base}/>:<Navigate to={base} replace/>)}/><Route path="perizinan" element={role==='travel'?<Navigate to={base} replace/>:gate('licenses',<LicensingPage view="form"/>)} /><Route path="status-perizinan" element={role==='travel'?<Navigate to={base} replace/>:gate('licenses',<LicensingPage view="status"/>)} /><Route path="izin-ppiu" element={<Navigate to={`${base}/perizinan`} replace/>}/>
+  <Route path="pengajuan-akun-travel" element={gate('licenses',['admin','operator'].includes(role)?<TravelRequestAdmin base={base}/>:<Navigate to={base} replace/>)}/><Route path="klaim-pihk" element={['admin','operator','travel'].includes(role)?gate('licenses',<PihkClaimPage/>):<Navigate to={base} replace/>}/><Route path="perizinan" element={role==='travel'?<Navigate to={base} replace/>:gate('licenses',<LicensingPage view="form"/>)} /><Route path="status-perizinan" element={role==='travel'?<Navigate to={base} replace/>:gate('licenses',<LicensingPage view="status"/>)} /><Route path="izin-ppiu" element={<Navigate to={`${base}/perizinan`} replace/>}/>
   <Route path="manasik" element={gate('manasik',<ManasikPage/>)}/><Route path="jemaah" element={gate('manifests',<PilgrimDataPage/>)}/>
   <Route path="penugasan" element={gate('hajj_staff',role==='operator'?<RoleHome/>:<HajjStaffPage/>)}/><Route path="kondisi-jemaah" element={gate('hajj_staff',<HajjLiveOperations/>)}/>
   <Route path="data-travel" element={role==='admin'?gate('accounts',<TravelDirectoryAdmin/>):<RoleHome/>}/>
