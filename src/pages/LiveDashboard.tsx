@@ -21,7 +21,7 @@ import HajjLiveOperations from './HajjLiveOperations';
 import { UmrahTravelList, UmrahTravelForm } from './UmrahTravelPages';
 import { ComplaintList, ComplaintDetail } from './ComplaintPages';
 import {KanwilOverview,ProfilePage,LicensingPage,ManasikPage,KnowledgeAdmin,ChatAdmin,roleNames,dashboardFor} from './PortalPages';
-import { AccountsPage, TravelPage, MyPasswordPage } from './AccountPages';
+import { AccountsPage, TravelPage } from './AccountPages';
 
 /* ---------- Types ---------- */
 type Consultation = {
@@ -156,7 +156,7 @@ export function DashboardShell({ base, children }: { base: string; children: Rea
   if(can('regular'))add('laporan-kloter','Pemulangan Haji Reguler',<FileText size={17}/>);
   if(can('manasik'))add('manasik','Pelaporan Manasik',<FileText size={17}/>);
   if(can('licenses')&&['admin','operator'].includes(role))add('pengajuan-akun-travel','Pengajuan Akun Travel',<ClipboardList size={17}/>);
-  if(can('licenses'))add('perizinan','Pengajuan Perizinan',<ClipboardList size={17}/>);
+  if(can('licenses')&&!isTravel){add('perizinan','Pengajuan Perizinan',<ClipboardList size={17}/>);add('status-perizinan','Cek Status Perizinan',<ClipboardCheck size={17}/>);}
   if(can('complaints'))add('pengaduan','Pengaduan Jemaah',<MessageSquare size={17}/>);
   if(can('supervision'))add('pengawasan','Pengawasan',<ClipboardCheck size={17}/>);
   if(can('manifests'))add('jemaah','Data Jemaah',<Users size={17}/>);
@@ -167,14 +167,14 @@ export function DashboardShell({ base, children }: { base: string; children: Rea
   if(can('accounts'))add('akun','Akun & Organisasi',<Users size={17}/>);
   if(can('settings'))add('pengaturan','Role & Hak Akses',<ClipboardCheck size={17}/>);
   add('notifikasi','Notifikasi',<MessageSquare size={17}/>);
-  add('profil','Profil & Identitas',<Users size={17}/>);
+  add('profil','Profil & Pengaturan Akun',<Users size={17}/>);
   if(can('consultations')&&(isAdmin||isCons||role==='pengguna'))add('layanan-konsultasi','Konsultasi / Video Call',<Video size={17}/>);
-  add('kata-sandi','Kata Sandi Saya',<Users size={17}/>);
+
   const adminMenuGroups=[
-    {id:'travel',label:'Travel PPIU / PIHK',items:['tiket-perjalanan','riwayat-perjalanan','pengajuan-akun-travel','perizinan','pengawasan','data-travel']},
+    {id:'travel',label:'Travel PPIU / PIHK',items:['tiket-perjalanan','riwayat-perjalanan','pengajuan-akun-travel','perizinan','status-perizinan','pengawasan','data-travel']},
     {id:'hajj',label:'Haji Reguler',items:['jemaah','laporan-kloter','penugasan','kondisi-jemaah','manasik']},
     {id:'public',label:'Layanan Publik',items:['pengaduan','chat','layanan-konsultasi','materi']},
-    {id:'system',label:'Administrasi Sistem',items:['akun','pengaturan','notifikasi','profil','kata-sandi']},
+    {id:'system',label:'Administrasi Sistem',items:['akun','pengaturan','notifikasi','profil']},
   ];
   const navItem=(n:typeof nav[number])=><NavLink key={n.to} to={n.to} title={n.label} aria-label={n.label} end className={() => (menuActive(n.to) ? 'active' : '')} onClick={() => setOpen(false)}>{n.icon}<span className="sidebar-label">{n.label}</span></NavLink>;
   const menuPath=location.pathname.replace(`${base}/laporan-umrah`,`${base}/tiket-perjalanan`).replace(`${base}/laporan-kloter`,`${base}/laporan-kloter`).replace(`${base}/izin-ppiu`,`${base}/perizinan`).replace(`${base}/pengajuan`,`${base}/perizinan`).replace(new RegExp(`^${base}/(?:konsultasi|penjadwalan|video|meeting)(?=/|$)`),`${base}/layanan-konsultasi`);
@@ -203,15 +203,13 @@ export function DashboardShell({ base, children }: { base: string; children: Rea
                <button type="button" title={group.label} aria-expanded={expanded} className={'dash-nav-group-toggle '+(expanded?'expanded':'')} onClick={()=>setOpenGroup(expanded?'':group.id)}><span className="dash-nav-group-symbol">{group.id==='travel'?'T':group.id==='hajj'?'H':group.id==='public'?'L':'A'}</span><span className="sidebar-label">{group.label}</span><span className="sidebar-label dash-nav-group-chevron">{expanded?'−':'+'}</span></button>
                {expanded&&<div className="dash-nav-group-links">{entries.map(navItem)}</div>}
              </div>;
-           })}</>:nav.map(navItem)}
-          {(isTravel||isOperationsStaff||isSupervisor)&&<Link to="/request-video-call" title="Konsultasi / Video Call" aria-label="Konsultasi / Video Call" onClick={() => setOpen(false)}><Video size={17} /><span className="sidebar-label">Konsultasi / Video Call</span></Link>}
-          <Link to="/" title="Situs publik" aria-label="Situs publik" onClick={() => setOpen(false)}><FileText size={17} /><span className="sidebar-label">Situs publik</span></Link>
+           })}</>:<>{nav.filter(n=>n.to!==base+'/layanan-konsultasi').map(navItem)}{(isTravel||isOperationsStaff||isSupervisor||nav.some(n=>n.to===base+'/layanan-konsultasi'))&&<div className="dash-nav-group"><button type="button" className={'dash-nav-group-toggle '+(openGroup==='consultation'?'expanded':'')} aria-expanded={openGroup==='consultation'} onClick={()=>setOpenGroup(openGroup==='consultation'?'':'consultation')}><span className="dash-nav-group-symbol">K</span><span className="sidebar-label">Konsultasi / Video Call</span><span className="sidebar-label dash-nav-group-chevron">{openGroup==='consultation'?'−':'+'}</span></button>{openGroup==='consultation'&&<div className="dash-nav-group-links">{nav.filter(n=>n.to===base+'/layanan-konsultasi').map(navItem)}{(isTravel||isOperationsStaff||isSupervisor)&&<Link to="/request-video-call" aria-label="Minta Video Call" onClick={()=>setOpen(false)}><Video size={17}/><span className="sidebar-label">Minta Video Call</span></Link>}</div>}</div>}</>}
         </nav>
         <div className="dash-side-foot">
-          <div className="dash-user">
+          <Link to={`${base}/profil`} className="dash-user" aria-label="Buka profil dan pengaturan akun">
             <span className="avatar">{initials(user?.name || '?')}</span>
             <div><b>{user?.name || 'Pengguna'}</b><span>{user?.email}</span></div>
-          </div>
+          </Link>
           <button className="dash-logout" title="Keluar" aria-label="Keluar" onClick={logout}><LogOut size={14} /><span className="sidebar-label">Keluar</span></button>
         </div>
       </aside>
@@ -226,7 +224,7 @@ export function DashboardShell({ base, children }: { base: string; children: Rea
           </div>
           <div className="dash-top-actions"><NotificationBell base={base}/>
             <span className="dash-date">{roleLabel}</span>
-            <span className="dash-avatar">{initials(user?.name || '?')}</span>
+            <Link to={`${base}/profil`} className="dash-avatar" title="Profil & Pengaturan Akun" aria-label="Buka profil dan pengaturan akun">{initials(user?.name || '?')}</Link>
           </div>
         </header>
         <div className="dash-content">{children}</div>
@@ -944,7 +942,7 @@ export function LiveDashboard({base}:{base:string}){
  const gate=(module:string,element:React.ReactNode)=><ModuleGate module={module}>{element}</ModuleGate>;
  return <DashboardShell key={`${user.id}:${user.role}:${user.company_id}:${user.access_version}:${scopeKey}`} base={base}><Routes>
   <Route path="" element={gate('overview',<RoleDashboard base={base}/>)}/>
-  <Route path="notifikasi" element={<NotificationsPage base={base}/>}/><Route path="profil" element={<ProfilePage/>}/><Route path="kata-sandi" element={<MyPasswordPage/>}/>
+  <Route path="notifikasi" element={<NotificationsPage base={base}/>}/><Route path="profil" element={<ProfilePage/>}/><Route path="kata-sandi" element={<Navigate to={`${base}/profil`} replace/>}/>
   <Route path="tiket-perjalanan" element={gate('journeys',<UmrahTravelList key="active-journeys" base={base}/>)}/>
   <Route path="riwayat-perjalanan" element={gate('journeys',<UmrahTravelList key="journey-history" base={base} history/>)}/>
   <Route path="riwayat-perjalanan/:id" element={gate('journeys',<UmrahTravelForm key="journey-history-detail" base={base} historyOnly/>)}/>
@@ -952,7 +950,7 @@ export function LiveDashboard({base}:{base:string}){
   <Route path="laporan-umrah/baru" element={gate('journeys',<UmrahTravelForm key="new" base={base}/>)}/>
   <Route path="laporan-umrah/:id" element={gate('journeys',<UmrahTravelForm key="edit" base={base}/>)}/>
   <Route path="pengajuan" element={<Navigate to={`${base}/perizinan`} replace/>}/><Route path="pelaporan" element={<Navigate to={`${base}/tiket-perjalanan`} replace/>}/>
-  <Route path="pengajuan-akun-travel" element={gate('licenses',['admin','operator'].includes(role)?<TravelRequestAdmin base={base}/>:<Navigate to={base} replace/>)}/><Route path="perizinan" element={gate('licenses',<LicensingPage/>)}/><Route path="izin-ppiu" element={<Navigate to={`${base}/perizinan`} replace/>}/>
+  <Route path="pengajuan-akun-travel" element={gate('licenses',['admin','operator'].includes(role)?<TravelRequestAdmin base={base}/>:<Navigate to={base} replace/>)}/><Route path="perizinan" element={role==='travel'?<Navigate to={base} replace/>:gate('licenses',<LicensingPage view="form"/>)} /><Route path="status-perizinan" element={role==='travel'?<Navigate to={base} replace/>:gate('licenses',<LicensingPage view="status"/>)} /><Route path="izin-ppiu" element={<Navigate to={`${base}/perizinan`} replace/>}/>
   <Route path="manasik" element={gate('manasik',<ManasikPage/>)}/><Route path="jemaah" element={gate('manifests',<PilgrimDataPage/>)}/>
   <Route path="penugasan" element={gate('hajj_staff',role==='operator'?<RoleHome/>:<HajjStaffPage/>)}/><Route path="kondisi-jemaah" element={gate('hajj_staff',<HajjLiveOperations/>)}/>
   <Route path="data-travel" element={role==='admin'?gate('accounts',<TravelDirectoryAdmin/>):<RoleHome/>}/>
