@@ -26,6 +26,15 @@ async function scenario(role){const context=await browser.newContext({viewport:{
   d={request:intake};
  }
  else if(p==='/travel-requests')d={requests:[intake],total:1};
+ else if(p==='/travel-requests/'+id+'/approve-account'){
+  assert.equal(role,'admin');assert.equal(m,'POST');assert.equal(b.version,intake.version);
+  if(!b.verification_source)d={needs_verification_source:true};
+  else{
+   assert.equal(b.verification_source,'https://example.org/official-license');
+   intake={...intake,status:'ACCOUNT_CREATED',version:intake.version+1};
+   d={request:intake,credentials:{email:intake.contact_email,password:'synthetic-initial-password'}};
+  }
+ }
  else if(p==='/travel-requests/'+id&&m==='GET')d={request:intake};
  else if(p==='/travel-requests/'+id&&m==='PATCH'){assert.equal(b.version,intake.version);intake={...intake,status:b.action==='IN_REVIEW'?'IN_REVIEW':'VISIT_SCHEDULED',version:intake.version+1,review_notes:b.notes,visit_at:b.visit_at,visit_location:b.visit_location};d={request:intake}}
  else if(p==='/data/options')d={companies:[]};
@@ -98,5 +107,15 @@ async function scenario(role){const context=await browser.newContext({viewport:{
  assert.ok(message.includes('Masukkan email yang digunakan saat mengajukan akun'));
  assert.equal(message.includes('a'.repeat(64)),false);
  await o.page.getByLabel('Catatan pemeriksaan untuk pemohon *').fill('Testing berkas diterima');await o.page.getByRole('button',{name:'Simpan tindakan pengajuan akun'}).click();await o.page.getByText('Sedang diperiksa',{exact:true}).first().waitFor();await o.page.getByLabel('Tindakan pengajuan akun',{exact:true}).selectOption('SCHEDULE_VISIT');await o.page.getByLabel('Tanggal dan jam visitasi (WIB)',{exact:true}).fill('2026-12-01T10:00');await o.page.getByLabel('Lokasi visitasi',{exact:true}).fill('Testing kantor travel');await o.page.getByLabel('Catatan pemeriksaan untuk pemohon *').fill('Uji Coba visitasi dijadwalkan');await o.page.getByRole('button',{name:'Simpan tindakan pengajuan akun'}).click();await o.page.getByText('Visitasi dijadwalkan',{exact:true}).first().waitFor();
- await o.page.goto(base+'/operator/jemaah?tab=schedules');await o.page.getByRole('button',{name:'Tambah Jadwal',exact:true}).click();const editor=o.page.getByRole('dialog');await editor.getByLabel('Kloter',{exact:true}).fill('BTH-09');await editor.getByLabel('Tanggal keberangkatan',{exact:true}).fill('2026-12-10');await editor.getByLabel('Jam (WIB)',{exact:true}).fill('09:00');await editor.getByLabel('Publikasikan jadwal').check();await editor.getByRole('button',{name:'Simpan Jadwal',exact:true}).click();await o.page.getByText('Jadwal tersimpan dengan status Dipublikasikan.',{exact:true}).waitFor();assert.ok(o.calls.some(x=>x.p==='/data/schedules'&&x.m==='POST'));await o.context.close();const a=await scenario('admin');await a.page.goto(base+'/admin');await a.page.getByRole('heading',{name:'Pengajuan Pembuatan Akun Travel',exact:true}).waitFor();await a.page.getByText('1 pengajuan menunggu pemeriksaan',{exact:true}).waitFor();await a.page.getByRole('button',{name:/^Notifikasi/}).click();await a.page.getByRole('link',{name:'Buka layanan terkait',exact:true}).click();await a.page.getByRole('heading',{name:intake.reference,exact:true}).waitFor();assert.ok(a.page.url().includes('?request='+id));await a.context.close();console.log('PASS account notifications/deep links, public mobile intake, no-login tracking, operator review/visit and public schedule publishing');
+ await o.page.goto(base+'/operator/jemaah?tab=schedules');await o.page.getByRole('button',{name:'Tambah Jadwal',exact:true}).click();const editor=o.page.getByRole('dialog');await editor.getByLabel('Kloter',{exact:true}).fill('BTH-09');await editor.getByLabel('Tanggal keberangkatan',{exact:true}).fill('2026-12-10');await editor.getByLabel('Jam (WIB)',{exact:true}).fill('09:00');await editor.getByLabel('Publikasikan jadwal').check();await editor.getByRole('button',{name:'Simpan Jadwal',exact:true}).click();await o.page.getByText('Jadwal tersimpan dengan status Dipublikasikan.',{exact:true}).waitFor();assert.ok(o.calls.some(x=>x.p==='/data/schedules'&&x.m==='POST'));await o.context.close();const a=await scenario('admin');await a.page.goto(base+'/admin');await a.page.getByRole('heading',{name:'Pengajuan Pembuatan Akun Travel',exact:true}).waitFor();await a.page.getByText('1 pengajuan menunggu pemeriksaan',{exact:true}).waitFor();await a.page.getByRole('button',{name:/^Notifikasi/}).click();await a.page.getByRole('link',{name:'Buka layanan terkait',exact:true}).click();await a.page.getByRole('heading',{name:intake.reference,exact:true}).waitFor();assert.ok(a.page.url().includes('?request='+id));
+ intake={...intake,status:'SUBMITTED',path:'LICENSED'};
+ await a.page.reload();
+ await a.page.getByRole('button',{name:'Setujui dan buat akun',exact:true}).click();
+ await a.page.getByLabel('Tautan sumber resmi verifikasi izin *',{exact:true}).fill('https://example.org/official-license');
+ await a.page.getByRole('button',{name:'Setujui dan buat akun',exact:true}).click();
+ const account=a.page.getByRole('region',{name:'Informasi akun baru'});
+ await account.getByText('synthetic-initial-password',{exact:true}).waitFor();
+ await a.page.getByRole('button',{name:'Tutup rincian',exact:true}).click();
+ assert.equal(await account.count(),0);
+ await a.context.close();console.log('PASS account notifications/deep links, public mobile intake, no-login tracking, operator review/visit and public schedule publishing');
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(async()=>{await browser?.close();server.kill('SIGTERM')});
