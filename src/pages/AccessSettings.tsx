@@ -9,7 +9,7 @@ import {IconButton} from '../components/IconButton';
 type Contact={name:string;phone:string;email:string;hours:string;whatsapp_url?:string;configured?:boolean};
 type RoleSetting={role:string;modules:string[];version:number};
 type Grants={roles:RoleSetting[];bounds:Record<string,string[]>;labels:Record<string,string>;locked:Record<string,string[]>};
-const moduleLabels:Record<string,string>={overview:'Ringkasan',settings:'Pengaturan sistem',accounts:'Kelola akun dan organisasi',journeys:'Perjalanan jemaah',regular:'Pemulangan haji reguler',manifests:'Data jemaah dan manifest',manasik:'Pelaporan manasik',licenses:'Perizinan',materials:'Kelola materi',materials_publish:'Terbitkan materi',chat:'Chat jemaah',consultations:'Konsultasi / Video Call',supervision:'Pengawasan',complaints:'Pengaduan jemaah',hajj_staff:'Petugas haji dan kondisi jemaah'};
+const moduleLabels:Record<string,string>={overview:'Dashboard',settings:'Pengaturan sistem',accounts:'Kelola akun dan organisasi',journeys:'Perjalanan jemaah',regular:'Pemulangan haji reguler',manifests:'Data jemaah dan manifest',manasik:'Pelaporan manasik',licenses:'Perizinan',materials:'Kelola materi',materials_publish:'Terbitkan materi',chat:'Chat jemaah',consultations:'Konsultasi / Video Call',supervision:'Pengawasan',complaints:'Pengaduan jemaah',hajj_staff:'Petugas haji dan kondisi jemaah'};
 export function ContactAdminPage(){
  const [contact,setContact]=useState<Contact|null>(null),[error,setError]=useState('');
  useEffect(()=>{let alive=true;api<{contact:Contact}>('/settings/contact').then(d=>{if(alive)setContact(d.contact)}).catch(e=>{if(alive)setError(e.message)});return()=>{alive=false};},[]);

@@ -3,8 +3,8 @@ import type {ReactNode} from 'react';
 import {useNavigate} from 'react-router-dom';
 import {api,configureApiCache,resetApiCache,type CacheContext,getUser,getToken,setSession,clearSession,isAuthenticated,watchSessionExpiration,type AuthSession,type User} from '../lib/api';
 export type TravelRegistrationInput={email:string;password:string;name:string;company_name:string;nib:string;office_address:string;organization_type:string;phone:string;address:string;position:string;employee_number:string};
-type AuthContextValue={scopeKey?:string;user:User|null;isAuth:boolean;accessLoading:boolean;accessError:string;modules:string[];can:(module:string)=>boolean;refreshAccess:()=>Promise<void>;login:(email:string,password:string)=>Promise<void>;logout:()=>void;registerTravel:(input:TravelRegistrationInput)=>Promise<void>};
-export const AuthContext=createContext<AuthContextValue>({user:null,isAuth:false,accessLoading:true,accessError:'',modules:[],can:()=>false,refreshAccess:async()=>{},login:async()=>{},logout:()=>{},registerTravel:async()=>{throw Error('Hubungi admin untuk pembuatan akun.')}});
+type AuthContextValue={scopeKey?:string;user:User|null;isAuth:boolean;accessLoading:boolean;accessError:string;modules:string[];can:(module:string)=>boolean;refreshAccess:()=>Promise<void>;updateUser:(patch:Partial<User>)=>void;login:(email:string,password:string)=>Promise<void>;logout:()=>void;registerTravel:(input:TravelRegistrationInput)=>Promise<void>};
+export const AuthContext=createContext<AuthContextValue>({user:null,isAuth:false,accessLoading:true,accessError:'',modules:[],can:()=>false,refreshAccess:async()=>{},updateUser:()=>{},login:async()=>{},logout:()=>{},registerTravel:async()=>{throw Error('Hubungi admin untuk pembuatan akun.')}});
 export function AuthProvider({children}:{children:ReactNode}){
  const navigate=useNavigate();
  const [user,setUser]=useState<User|null>(()=>isAuthenticated()?getUser():null),[isAuth,setIsAuth]=useState(isAuthenticated),[modules,setModules]=useState<string[]>([]),[accessLoading,setLoading]=useState(()=>isAuthenticated()),[accessError,setError]=useState('');
@@ -27,6 +27,7 @@ export function AuthProvider({children}:{children:ReactNode}){
   })();pending.current={token,promise};return promise;
  },[]);
  const logout=useCallback(()=>{clearSession();setUser(null);setIsAuth(false);setModules([]);setLoading(false);setError('');},[]);
+ const updateUser=useCallback((patch:Partial<User>)=>{setUser(current=>{if(!current)return current;const next={...current,...patch};const token=getToken();if(token)setSession({token,user:next});return next;});},[]);
  const login=useCallback(async(email:string,password:string)=>{
   // Render Free may need roughly a minute to wake after inactivity. Keep this
   // request open long enough for startup plus the subsequent auth checks.
@@ -53,6 +54,6 @@ export function AuthProvider({children}:{children:ReactNode}){
   return()=>{window.clearInterval(timer);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};
  },[isAuth,refreshAccess]);
  const registerTravel=async(_input:TravelRegistrationInput)=>{throw Error('Pendaftaran mandiri ditutup. Hubungi admin untuk pembuatan akun.');};
- return <AuthContext.Provider value={{scopeKey,user,isAuth,modules,can:module=>modules.includes(module),accessLoading,accessError,refreshAccess,login,logout,registerTravel}}>{children}</AuthContext.Provider>;
+ return <AuthContext.Provider value={{scopeKey,user,isAuth,modules,can:module=>modules.includes(module),accessLoading,accessError,refreshAccess,updateUser,login,logout,registerTravel}}>{children}</AuthContext.Provider>;
 }
 export const useAuth=()=>useContext(AuthContext);

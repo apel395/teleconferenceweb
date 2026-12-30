@@ -1,21 +1,22 @@
 /* ===== KEMENHAJ Live Dashboard ===== */
 
 .dash-shell{display:flex;min-height:100vh;background:#f7f5f1}
-.dash-sidebar{width:250px;flex:0 0 250px;background:linear-gradient(180deg,#2d1d15,#3b271c);color:#e9dfd8;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
-.dash-side-top{padding:22px 20px 16px;border-bottom:1px solid rgba(255,255,255,.09)}
+.dash-sidebar{width:250px;flex:0 0 250px;background:linear-gradient(180deg,#2d1d15,#3b271c);color:#e9dfd8;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;height:100dvh;max-height:100dvh;overflow:hidden}
+.dash-side-top{flex:0 0 auto;padding:22px 20px 16px;border-bottom:1px solid rgba(255,255,255,.09)}
 .dash-brand{display:flex;align-items:center;gap:11px;color:#fff}
 .dash-brand .brand-logo{width:40px;height:40px;object-fit:contain;flex:0 0 auto}
 .dash-brand .brand-copy b{font:800 14px 'Manrope';letter-spacing:.04em;color:#fff}
 .dash-brand .brand-copy small{display:block;font-size:9px;color:#bfaea3;margin-top:2px}
 .dash-role{align-items:center;margin-top:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:8px 10px;display:flex;gap:8px;font-size:10px;font-weight:700;color:#e2c47e}
-.dash-nav{flex:1;padding:16px 12px;overflow-y:auto}
+.dash-nav{flex:1;min-height:0;padding:16px 12px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .dash-nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:9px;color:#cbbdb5;font-size:12px;font-weight:600;margin-bottom:3px;transition:.15s}
 .dash-nav a:hover{background:rgba(255,255,255,.06);color:#fff}
 .dash-nav a.active{background:rgba(226,196,126,.14);color:#e8cc8b}
 .dash-nav a svg{flex:0 0 auto}
-.dash-side-foot{padding:14px 18px;border-top:1px solid rgba(255,255,255,.09);display:flex;flex-direction:column;gap:8px}
+.dash-side-foot{flex:0 0 auto;padding:14px 18px;border-top:1px solid rgba(255,255,255,.09);display:flex;flex-direction:column;gap:8px}
 .dash-user{display:flex;align-items:center;gap:10px}
-.dash-user .avatar{width:34px;height:34px;border-radius:9px;background:#e2c47e;color:#2f2119;display:grid;place-items:center;font:800 12px 'Manrope'}
+.dash-user .avatar{width:34px;height:34px;border-radius:9px;background:#e2c47e;color:#2f2119;display:grid;place-items:center;font:800 12px 'Manrope';overflow:hidden;flex:0 0 auto}
+.dash-user .avatar img,.dash-avatar img{width:100%;height:100%;object-fit:cover;display:block}
 .dash-user b{display:block;font-size:11px;color:#fff}
 .dash-user span{display:block;font-size:9px;color:#b9a99f}
 .dash-logout{font-size:10px;font-weight:800;color:#d9b56f;background:none;border:0;text-align:left;padding:0;display:flex;align-items:center;gap:8px;cursor:pointer}
@@ -26,7 +27,7 @@
 .dash-topbar h1{font:800 20px 'Manrope';margin:0;color:#33251d}
 .dash-topbar p{margin:2px 0 0;font-size:11px;color:#8a7e76}
 .dash-topbar .dash-top-actions{margin-left:auto;display:flex;align-items:center;gap:12px}
-.dash-avatar{width:36px;height:36px;border-radius:10px;background:var(--brown);color:#e8cc8b;display:grid;place-items:center;font:800 12px 'Manrope'}
+.dash-avatar{width:36px;height:36px;border-radius:10px;background:var(--brown);color:#e8cc8b;display:grid;place-items:center;font:800 12px 'Manrope';overflow:hidden;flex:0 0 auto}
 .dash-date{font-size:11px;color:#8a7e76;font-weight:600}
 
 .dash-content{padding:28px 26px 60px;flex:1}
@@ -627,6 +628,7 @@
 
 /* Account menu at bottom-left and compact mobile dashboard chrome. */
 .dash-role svg{flex:0 0 auto}
+.dash-role-label{min-width:0;overflow-wrap:anywhere}
 .dash-side-foot{position:relative}
 .dash-account{position:relative;min-width:0}
 .dash-account-toggle{width:100%;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
@@ -634,7 +636,7 @@
 .dash-account-toggle>div{min-width:0}
 .dash-account-toggle b,.dash-account-toggle span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dash-account-chevron{margin-left:auto;flex:0 0 auto;color:#bfaea3}
-.dash-account-menu{position:absolute;left:0;right:0;bottom:calc(100% + 10px);z-index:75;display:grid;gap:2px;padding:8px;background:#281a12;border:1px solid rgba(226,196,126,.24);border-radius:12px;box-shadow:0 18px 36px rgba(0,0,0,.32);min-width:210px}
+.dash-account-menu{position:absolute;left:0;right:0;bottom:calc(100% + 10px);z-index:75;display:grid;gap:2px;padding:8px;background:#281a12;border:1px solid rgba(226,196,126,.24);border-radius:12px;box-shadow:0 18px 36px rgba(0,0,0,.32);min-width:210px;max-height:min(60dvh,calc(100dvh - 130px));overflow-y:auto;overscroll-behavior:contain}
 .dash-account-menu[hidden]{display:none}
 .dash-account-menu-title{margin:3px 8px 7px;font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#d9b56f}
 .dash-account-menu a,.dash-account-logout{display:flex;align-items:center;gap:9px;width:100%;min-height:38px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:#e9dfd8;font:600 12px 'DM Sans',sans-serif;text-align:left;cursor:pointer}
@@ -650,10 +652,8 @@
  .sidebar-collapsed .dash-account-toggle{justify-content:center}
 }
 @media(max-width:980px){
- .dash-role{justify-content:center;width:36px;height:36px;padding:0;margin-top:12px;border-radius:9px}
- .dash-role-label{display:none}
-}
-@media(max-width:760px){
+ .dash-sidebar{height:100dvh;max-height:100dvh;width:min(280px,86vw);padding-bottom:env(safe-area-inset-bottom)}
+ .dash-side-foot{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
  .dash-date{display:none}
 }
 @media(max-width:600px){
