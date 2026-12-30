@@ -55,7 +55,9 @@ test('dashboard mobile sidebar stays inside the viewport, keeps role text visibl
 test('mobile public header and footer keep labels readable without horizontal overflow',()=>{
  assert.match(styleCss,/@media\(max-width:700px\)\{[\s\S]*?\.header-register \.header-action-label\{display:none\}/);
  assert.match(styleCss,/\.main-nav\{position:fixed;left:12px;right:12px;top:76px;/);
- assert.match(styleCss,/\.site-footer\{padding:36px 20px 22px\}/);
+ assert.match(styleCss,/\.site-footer\{padding:36px 20px calc\(26px \+ env\(safe-area-inset-bottom,0px\)\)\}/);
+ assert.match(styleCss,/\.public-main\{padding-bottom:calc\(28px \+ env\(safe-area-inset-bottom,0px\)\)\}/);
+ assert.match(styleCss,/@media\(max-width:700px\)\{[\s\S]*?\.public-main\{padding-bottom:calc\(42px \+ env\(safe-area-inset-bottom,0px\)\)\}/);
  assert.match(styleCss,/\.footer-grid\{grid-template-columns:1fr;gap:26px\}/);
  assert.match(styleCss,/\.footer-grid>div\{min-width:0\}/);
  assert.match(styleCss,/\.site-footer \.brand\{min-width:0;max-width:100%\}/);
