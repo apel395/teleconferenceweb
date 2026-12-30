@@ -51,8 +51,23 @@ async function scenario(role){const context=await browser.newContext({viewport:{
  await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(d)});
  });return {context,page,calls};}
 (async()=>{for(let i=0;i<80;i++){try{if((await fetch(base)).ok)break}catch{}await new Promise(r=>setTimeout(r,250))}browser=await chromium.launch({headless:true});
- const g=await scenario(null);await g.page.goto(base+'/hubungi-admin');await g.page.getByRole('link',{name:'Ajukan Pembuatan Akun Travel',exact:true}).click();await g.page.getByLabel('Kepemilikan izin',{exact:true}).selectOption('UNLICENSED');assert.equal(await g.page.getByLabel('Nomor izin terbit *',{exact:true}).count(),0);
- for(const [label,value] of [['Nama perusahaan *','Testing Travel'],['NIB (13 digit) *','0123456789012'],['Alamat kantor *','Uji Coba Riau'],['Kabupaten / kota *','Pekanbaru'],['Nama pimpinan *','Testing Direktur'],['Nama penanggung jawab akun *','Testing Kontak'],['No. HP / WhatsApp *','081234567890'],['Email calon akun admin travel *','testing@example.org'],['NPWP *','Testing NPWP'],['Nomor akta pendirian *','Testing Akta'],['Nama notaris *','Testing Notaris'],['Nomor pengesahan badan hukum *','Testing AHU'],['Link folder Google Drive seluruh berkas *','https://drive.google.com/drive/folders/testing']])await g.page.getByLabel(label,{exact:true}).fill(value);
+ const g=await scenario(null);
+ const driveLink='https://drive.google.com/drive/folders/testing';
+ await g.context.addInitScript(value=>{
+  Object.defineProperty(navigator,'clipboard',{configurable:true,value:{readText:async()=>value}});
+ },driveLink);
+ await g.page.goto(base+'/hubungi-admin');await g.page.getByRole('link',{name:'Ajukan Pembuatan Akun Travel',exact:true}).click();await g.page.getByLabel('Kepemilikan izin',{exact:true}).selectOption('UNLICENSED');assert.equal(await g.page.getByLabel('Nomor izin terbit *',{exact:true}).count(),0);
+ for(const [label,value] of [['Nama perusahaan *','Testing Travel'],['NIB (13 digit) *','0123456789012'],['Alamat kantor *','Uji Coba Riau'],['Kabupaten / kota *','Pekanbaru'],['Nama pimpinan *','Testing Direktur'],['Nama penanggung jawab akun *','Testing Kontak'],['No. HP / WhatsApp *','081234567890'],['Email calon akun admin travel *','testing@example.org'],['NPWP *','Testing NPWP'],['Nomor akta pendirian *','Testing Akta'],['Nama notaris *','Testing Notaris'],['Nomor pengesahan badan hukum *','Testing AHU']])await g.page.getByLabel(label,{exact:true}).fill(value);
+ const loginLink=g.page.getByRole('link',{name:'Kembali ke halaman login',exact:true});
+ assert.equal(await loginLink.getAttribute('href'),'/masuk');
+ const driveInput=g.page.getByLabel('Link folder Google Drive seluruh berkas *',{exact:true});
+ const pasteButton=g.page.getByRole('button',{name:'Tempel tautan',exact:true});
+ const {inputBox,buttonBox}=await driveInput.evaluate(input=>{const button=input.parentElement.querySelector('button');return {inputBox:input.getBoundingClientRect().toJSON(),buttonBox:button.getBoundingClientRect().toJSON()}});
+ assert.ok(buttonBox.x>inputBox.x+inputBox.width/2);
+ assert.ok(buttonBox.x+buttonBox.width<=inputBox.x+inputBox.width);
+ assert.ok(buttonBox.y>=inputBox.y&&buttonBox.y+buttonBox.height<=inputBox.y+inputBox.height);
+ await pasteButton.click();
+ assert.equal(await driveInput.inputValue(),driveLink);
  await g.page.getByRole('checkbox').check();await g.page.getByRole('button',{name:'Kirim pengajuan',exact:true}).click();await g.page.getByRole('heading',{name:'Pengajuan tersimpan'}).waitFor();await g.page.getByRole('link',{name:'Buka Cek Status pengajuan'}).click();await g.page.getByRole('heading',{name:'Lacak Pengajuan Akun Travel',exact:true}).waitFor();await g.page.getByLabel('Email pengajuan',{exact:true}).fill(intake.contact_email);await g.page.getByRole('button',{name:'Cek pengajuan akun',exact:true}).click();await g.page.getByRole('heading',{name:'Menunggu pemeriksaan',exact:true}).waitFor();assert.equal(await g.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);await g.context.close();
  const legacy=await scenario(null);
  await legacy.page.goto(base+'/cek-status');
@@ -61,6 +76,7 @@ async function scenario(role){const context=await browser.newContext({viewport:{
  await legacy.page.getByRole('link',{name:'Lacak Pengajuan Akun Travel',exact:true}).click();
  await legacy.page.getByRole('heading',{name:'Lacak Pengajuan Akun Travel',exact:true}).waitFor();
  assert.equal(await legacy.page.getByLabel('Nomor referensi',{exact:true}).inputValue(),intake.reference);
+ assert.equal(await legacy.page.getByRole('link',{name:'Kembali ke halaman login',exact:true}).getAttribute('href'),'/masuk');
  assert.equal(await legacy.page.getByRole('button',{name:'Kirim pengajuan',exact:true}).count(),0);
  assert.equal(await legacy.page.getByLabel('Kunci pelacakan',{exact:true}).count(),0);
  await legacy.page.getByLabel('Email pengajuan',{exact:true}).fill('wrong@example.org');
