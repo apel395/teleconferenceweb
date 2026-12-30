@@ -19,11 +19,12 @@ test('login remains loading without exposing hosting information',()=>{
 
 test('travel applicant form has clear stages and private tracking receipt',()=>{
  const file=read('src/pages/TravelAccountRequest.tsx');
- for(const label of ['1. Identitas travel','2. Penanggung jawab akun','3. Legalitas dan berkas','Nomor pengajuan','Kunci pelacakan','Cek status / perbaiki pengajuan']){
+ for(const label of ['Identitas travel','Penanggung jawab akun','Legalitas dan berkas','Nomor pengajuan','Kunci pelacakan','Cek status / perbaiki pengajuan']){
   assert.ok(file.includes(label),label);
  }
  assert.match(file,/navigator\.clipboard\.writeText/);
  assert.match(file,/const \[form,setForm\]/);
  assert.match(file,/path:'LICENSED'/);
- assert.match(file,/required=\{!\['postal_code','deed_date'\]\.includes\(k\)\}/);
+ assert.match(file,/const optional=key==='postal_code'\|\|key==='deed_date'/);
+ assert.match(file,/required=\{!optional\}/);
 });

@@ -1,3 +1,5 @@
+import {ArrowLeft,ClipboardPaste} from 'lucide-react';
+import './travel-account-request.css';
 import {normalizeTravelReference,travelTrackingPath,travelTrackingRoute} from '../lib/travelTracking';
 import {kanwilWhatsAppUrl,kanwilReceiptMessage} from '../lib/kanwilWhatsApp';
 import {useState,useEffect} from 'react';
@@ -13,10 +15,23 @@ export function AccountRequestSummary({base}:{base:string}){
 }
 export const intakeFields:[string,string,string?][]=[['company_name','Nama perusahaan'],['nib','NIB (13 digit)'],['office_address','Alamat kantor','textarea'],['district','Kabupaten / kota'],['postal_code','Kode pos'],['director_name','Nama pimpinan'],['contact_name','Nama penanggung jawab akun'],['contact_phone','No. HP / WhatsApp','tel'],['contact_email','Email calon akun admin travel','email'],['npwp','NPWP'],['deed_number','Nomor akta pendirian'],['deed_date','Tanggal akta','date'],['notary_name','Nama notaris'],['legal_entity_number','Nomor pengesahan badan hukum'],['license_number','Nomor izin terbit'],['drive_url','Link folder Google Drive seluruh berkas','url']];
 const intakeSections = [
- {title:'1. Identitas travel',description:'Data perusahaan dan kantor yang akan diverifikasi.',keys:['company_name','nib','office_address','district','postal_code']},
- {title:'2. Penanggung jawab akun',description:'Kontak yang dapat dihubungi petugas selama pemeriksaan.',keys:['director_name','contact_name','contact_phone','contact_email']},
- {title:'3. Legalitas dan berkas',description:'Dokumen administrasi serta satu tautan folder Google Drive dengan akses lihat untuk petugas.',keys:['npwp','deed_number','deed_date','notary_name','legal_entity_number','license_number','drive_url']}
+ {title:'Identitas travel',keys:['company_name','nib','office_address','district','postal_code']},
+ {title:'Penanggung jawab akun',keys:['director_name','contact_name','contact_phone','contact_email']},
+ {title:'Legalitas dan berkas',keys:['npwp','deed_number','deed_date','notary_name','legal_entity_number','license_number','drive_url']}
 ] as const;
+const intakeFieldSizes:Record<string,string>={
+ company_name:'travel-request-span-7',
+ nib:'travel-request-span-5',
+ office_address:'travel-request-span-7',
+ district:'travel-request-span-3',
+ postal_code:'travel-request-span-2',
+ npwp:'travel-request-span-4',
+ deed_number:'travel-request-span-4',
+ deed_date:'travel-request-span-4',
+ notary_name:'travel-request-span-4',
+ legal_entity_number:'travel-request-span-4',
+ license_number:'travel-request-span-4',
+};
 export const requestStatuses:Record<string,string>={SUBMITTED:'Menunggu pemeriksaan',IN_REVIEW:'Sedang diperiksa',NEEDS_REVISION:'Perlu perbaikan',VISIT_SCHEDULED:'Visitasi dijadwalkan',VISIT_COMPLETED:'Visitasi selesai',APPROVED:'Disetujui untuk proses akun',REJECTED:'Ditolak',ACCOUNT_CREATED:'Akun telah dibuat'};
 const nextStatusSteps:Record<string,string>={
  SUBMITTED:'Pengajuan sudah diterima. Tunggu pemeriksaan berkas oleh Kanwil.',
@@ -37,8 +52,18 @@ export default function TravelAccountRequest({trackingOnly=false}:{trackingOnly?
  const [publicStatus,setPublicStatus]=useState<PublicStatus|null>(null);
  const [showDetails,setShowDetails]=useState(false);
  const [key,setKey]=useState('');
+ const [driveError,setDriveError]=useState('');
  const set=(k:string,v:string)=>setForm(f=>({...f,[k]:v}));
- async function pasteDrive(){try{if(!navigator.clipboard?.readText)throw Error('unsupported');const value=(await navigator.clipboard.readText()).trim();if(!/^https:\/\/(drive|docs)\.google\.com\//i.test(value))throw Error('invalid');set('drive_url',value);setError('');}catch{setError('Tautan tidak tersedia di clipboard atau akses ditolak. Tempel tautan Google Drive secara manual.');}}
+ async function pasteDrive(){
+  try{
+   const value=(await navigator.clipboard?.readText())?.trim();
+   if(!value||!safeDrive(value))throw Error('invalid Drive link');
+   set('drive_url',value);
+   setDriveError('');
+  }catch{
+   setDriveError('Tautan tidak tersedia di clipboard atau akses ditolak. Tempel tautan Google Drive secara manual.');
+  }
+ }
  async function copyReceipt(){
   if(!receipt)return;
   try{await navigator.clipboard.writeText('Nomor pengajuan: '+receipt.request.reference+'\nKunci pelacakan: '+receipt.tracking_token);setCopied(true);}
@@ -79,41 +104,126 @@ export default function TravelAccountRequest({trackingOnly=false}:{trackingOnly?
   }catch(e){setError((e as Error).message)}
   finally{setBusy(false)}
  }
- return <div className="container managed-form"><Link to="/layanan">← Semua layanan publik</Link><h1>{trackingOnly?'Lacak Pengajuan Akun Travel':'Pengajuan Akun Travel'}</h1>{trackingOnly?<p>Masukkan nomor referensi dan email yang digunakan saat mengajukan akun.</p>:<><p>Untuk PPIU dan PIHK di Riau. Akun dibuat setelah pengajuan disetujui Admin Kanwil. Pengajuan akun tidak menerbitkan izin.</p><p>Alur pengajuan: isi data dan tautan berkas, kirim pengajuan, simpan nomor serta kunci pelacakan, lalu tunggu pemeriksaan Kanwil. Admin Kanwil akan memeriksa persyaratan sebelum menyetujui pengajuan.</p></>}{error&&<p role="alert" className="form-error">{error}</p>}{((!trackingOnly&&!receipt)||revision)&&<form className="dash-panel" onSubmit={submit}><fieldset disabled={busy}><label>Jenis travel<select aria-label="Jenis travel" disabled={revision} value={form.organization_type} onChange={e=>set('organization_type',e.target.value)}><option value="PPIU">PPIU — Umrah</option><option value="PIHK">PIHK — Haji khusus</option></select></label><label>Kepemilikan izin<select aria-label="Kepemilikan izin" disabled={revision} value={form.path} onChange={e=>set('path',e.target.value)}><option value="LICENSED">Sudah memiliki izin</option><option value="UNLICENSED">Belum memiliki izin</option></select></label><p>{form.path==='LICENSED'?'Sertakan izin terbit dalam folder berkas. Operator memeriksa sebelum proses pembuatan akun.':'Sertakan seluruh persyaratan pengajuan izin. Setelah lengkap, operator menjadwalkan visitasi.'}</p>{intakeSections.map(section=><section className="spaced-panel" key={section.title} aria-label={section.title}><h2>{section.title}</h2><p>{section.description}</p><div className="form-grid">{intakeFields.filter(([key])=>section.keys.some(k=>k===key)&&(key!=='license_number'||form.path==='LICENSED')).map(([k,label,type])=>{
- const field=<label key={k}>{label}{['postal_code','deed_date'].includes(k)?' (opsional)':' *'}{type==='textarea'?<textarea required rows={3} maxLength={2000} value={form[k]||''} onChange={e=>set(k,e.target.value)}/>:<input type={type||'text'} aria-label={k==='drive_url'?label+' *':undefined} required={!['postal_code','deed_date'].includes(k)} readOnly={revision&&['nib','contact_email'].includes(k)} autoComplete={k==='contact_email'?'email':k==='contact_phone'?'tel':k==='contact_name'?'name':k==='office_address'?'street-address':undefined} inputMode={k==='nib'?'numeric':undefined} pattern={k==='nib'?'[0-9]{13}':undefined} maxLength={k==='nib'?13:k==='drive_url'?2000:300} value={form[k]||''} onChange={e=>set(k,e.target.value)}/>}</label>;
- return k==='drive_url'?<div key={k}>{field}<button type="button" className="btn light sm" onClick={()=>void pasteDrive()}>Tempel tautan</button></div>:field;
- })}</div></section>)}<p>Unggah berkas legalitas dan persyaratan travel ke satu folder Google Drive. Berikan akses lihat kepada petugas Kanwil, lalu isi tautan folder di atas.</p><label><input required type="checkbox" checked={declaration} onChange={e=>setDeclaration(e.target.checked)}/> Saya menyatakan data dan berkas benar serta dapat diperiksa Kanwil.</label><button className="btn primary">{busy?'Mengirim…':revision?'Kirim perbaikan':'Kirim pengajuan'}</button><p className="ticket-share-note">Kanwil dapat menghubungi nomor WhatsApp yang terdaftar untuk tindak lanjut. Simpan nomor dan kunci pelacakan Anda.</p></fieldset></form>}{receipt&&<section className="dash-panel spaced-panel" role="status"><h2>Pengajuan tersimpan</h2><p>Simpan nomor referensi untuk mengecek status. Simpan juga kunci pelacakan untuk membuka rincian atau mengirim perbaikan. Kunci hanya ditampilkan saat pengajuan.</p><label>Nomor pengajuan<input readOnly value={receipt.request.reference}/></label><label>Kunci pelacakan<input readOnly value={receipt.tracking_token}/></label><button type="button" className="btn primary" onClick={()=>void copyReceipt()}>{copied?'Tersalin — simpan di tempat aman':'Salin nomor dan kunci pelacakan'}</button><p><Link className="btn light" to={travelTrackingPath(receipt.request.reference)}>Buka Cek Status pengajuan</Link></p><p>Selanjutnya, tunggu pemeriksaan petugas. Gunakan halaman Cek Status terpisah untuk memeriksa pengajuan dan mengirim perbaikan.</p></section>}{trackingOnly&&<section className="dash-panel spaced-panel">
-  <h2>Cek status / perbaiki pengajuan</h2>
-  <form onSubmit={checkStatus}>
-   <fieldset disabled={busy||revision}>
-    <label>Nomor referensi<input required value={lookup.reference} onChange={e=>updateLookup('reference',e.target.value)}/></label>
-    <label>Email pengajuan<input required type="email" autoComplete="email" maxLength={300} value={lookup.email} onChange={e=>updateLookup('email',e.target.value)}/></label>
-    <button className="btn light">Cek pengajuan akun</button>
-   </fieldset>
-  </form>
-  {publicStatus&&<article aria-labelledby="travel-request-status">
-   <h3 id="travel-request-status">{requestStatuses[publicStatus.status]}</h3>
-   <p>{nextStatusSteps[publicStatus.status]}</p>
-   {publicStatus.status==='ACCOUNT_CREATED'&&<Link className="btn primary" to="/masuk">Masuk ke aplikasi</Link>}
-   <p><Link to="/hubungi-admin" style={{textDecoration:'underline'}}>Hubungi Admin Kanwil</Link> jika Anda memerlukan bantuan dengan pengajuan ini.</p>
-   {!showDetails&&!tracked&&<button type="button" className="btn light" onClick={()=>{setKey(receipt?.request.reference===publicStatus.reference?receipt.tracking_token:'');setShowDetails(true)}}>{publicStatus.status==='NEEDS_REVISION'?'Buka rincian dan perbaikan':'Buka rincian pengajuan (opsional)'}</button>}
-   {showDetails&&!tracked&&<form onSubmit={openDetails}>
-    <fieldset disabled={busy}>
-     <legend>Rincian pengajuan</legend>
-     <label>Kunci pelacakan<input required type="password" autoComplete="off" value={key} onChange={e=>setKey(e.target.value)}/></label>
-     <p>Gunakan kunci dari bukti pengajuan untuk melihat catatan atau jadwal visitasi.</p>
-     <button className="btn light">Buka rincian</button>{' '}
-     <button className="btn light" type="button" onClick={()=>{setShowDetails(false);setKey('');setError('')}}>Kembali ke status</button>
+ const showForm=(!trackingOnly&&!receipt)||revision;
+ return <section className="travel-request-page">
+  <div className={'travel-request-card'+(trackingOnly&&!revision?' travel-request-card--tracking':'')}>
+   <header className="travel-request-heading">
+    <Link to="/masuk" className="travel-request-back">
+     <ArrowLeft size={15} aria-hidden="true"/> Kembali ke halaman login
+    </Link>
+    <h1>{trackingOnly?'Lacak Pengajuan Akun Travel':'Pengajuan Akun Travel'}</h1>
+    <p>{trackingOnly
+     ?'Masukkan nomor referensi dan email yang digunakan saat mengajukan akun.'
+     :'Untuk PPIU dan PIHK di Riau. Admin Kanwil membuat akun setelah menyetujui pengajuan. Pengajuan akun tidak menerbitkan izin.'}</p>
+   </header>
+   {error&&<p role="alert" className="form-error">{error}</p>}
+   {showForm&&<form onSubmit={submit}>
+    <fieldset className="travel-request-fields" disabled={busy}>
+     {revision&&<legend>Perbaiki berkas pengajuan</legend>}
+     <div className="travel-request-options">
+      <label>Jenis travel
+       <select aria-label="Jenis travel" disabled={revision} value={form.organization_type} onChange={e=>set('organization_type',e.target.value)}>
+        <option value="PPIU">PPIU — Umrah</option>
+        <option value="PIHK">PIHK — Haji khusus</option>
+       </select>
+      </label>
+      <label>Kepemilikan izin
+       <select aria-label="Kepemilikan izin" disabled={revision} value={form.path} onChange={e=>set('path',e.target.value)}>
+        <option value="LICENSED">Sudah memiliki izin</option>
+        <option value="UNLICENSED">Belum memiliki izin</option>
+       </select>
+      </label>
+     </div>
+     <p className="travel-request-note">{form.path==='LICENSED'
+      ?'Sertakan izin terbit dalam folder berkas untuk diperiksa Kanwil.'
+      :'Sertakan seluruh persyaratan izin. Operator akan menjadwalkan visitasi setelah berkas lengkap.'}</p>
+     {intakeSections.map(section=><section className="travel-request-section" key={section.title} aria-label={section.title}>
+      <h2>{section.title}</h2>
+      <div className="travel-request-grid">
+       {intakeFields.filter(([key])=>section.keys.some(field=>field===key)&&(key!=='license_number'||form.path==='LICENSED')).map(([key,label,type])=>{
+        const optional=key==='postal_code'||key==='deed_date';
+        const labelText=label+(optional?' (opsional)':' *');
+        if(key==='drive_url')return <div className="travel-request-drive" key={key}>
+         <label htmlFor="travel-request-drive-url">{labelText}</label>
+         <div className="travel-request-drive-control">
+          <input id="travel-request-drive-url" type="url" required maxLength={2000}
+           placeholder="https://drive.google.com/…" value={form.drive_url||''}
+           onChange={e=>{set('drive_url',e.target.value);setDriveError('')}}
+           aria-describedby={driveError?'travel-request-drive-help travel-request-drive-error':'travel-request-drive-help'}/>
+          <button type="button" aria-label="Tempel tautan" title="Tempel tautan" onClick={()=>void pasteDrive()}>
+           <ClipboardPaste size={17} aria-hidden="true"/>
+          </button>
+         </div>
+         <p id="travel-request-drive-help" className="travel-request-note">Gunakan satu folder dan berikan akses lihat kepada petugas Kanwil.</p>
+         {driveError&&<p id="travel-request-drive-error" className="form-error" role="alert">{driveError}</p>}
+        </div>;
+        return <label key={key} className={intakeFieldSizes[key]}>
+         {labelText}
+         {type==='textarea'
+          ?<textarea required rows={2} maxLength={2000} value={form[key]||''} onChange={e=>set(key,e.target.value)}/>
+          :<input type={type||'text'} required={!optional} readOnly={revision&&['nib','contact_email'].includes(key)}
+           autoComplete={key==='contact_email'?'email':key==='contact_phone'?'tel':key==='contact_name'?'name':undefined}
+           inputMode={key==='nib'||key==='postal_code'?'numeric':undefined} pattern={key==='nib'?'[0-9]{13}':undefined}
+           maxLength={key==='nib'?13:300} value={form[key]||''} onChange={e=>set(key,e.target.value)}/>}
+        </label>;
+       })}
+      </div>
+     </section>)}
+     <label className="travel-request-declaration">
+      <input required type="checkbox" checked={declaration} onChange={e=>setDeclaration(e.target.checked)}/>
+      <span>Saya menyatakan data dan berkas benar serta dapat diperiksa Kanwil.</span>
+     </label>
+     <div className="travel-request-actions">
+      {!trackingOnly&&<p>Sudah mengajukan? <Link to={travelTrackingRoute}>Cek status pengajuan</Link></p>}
+      <button className="btn primary">{busy?'Mengirim…':revision?'Kirim perbaikan':'Kirim pengajuan'}</button>
+     </div>
     </fieldset>
    </form>}
-   {tracked&&<>
-    {tracked.review_notes&&<p>{tracked.review_notes}</p>}
-    {tracked.visit_at&&<p>Visitasi: {displayTime(tracked.visit_at)} · {tracked.visit_location}</p>}
-    {tracked.grade&&<p>Hasil akreditasi dari Kanwil: {tracked.grade}</p>}
-    {tracked.status==='NEEDS_REVISION'&&!revision&&<button type="button" className="btn primary" onClick={()=>{setForm(tracked.form_data);setRevision(true);setDeclaration(false);window.scrollTo({top:0,behavior:'smooth'})}}>Perbaiki berkas pengajuan</button>}
-   </>}
-  </article>}
- </section>}{!trackingOnly&&!receipt&&<p className="ticket-share-note">Sudah mengajukan? <Link to={travelTrackingRoute}>Buka halaman Cek Status pengajuan akun Travel</Link>.</p>}</div>;
+   {receipt&&<section className="travel-request-section travel-request-receipt" role="status">
+    <h2>Pengajuan tersimpan</h2>
+    <p>Simpan nomor referensi untuk mengecek status. Kunci pelacakan hanya ditampilkan saat pengajuan dan digunakan untuk membuka rincian atau mengirim perbaikan.</p>
+    <label>Nomor pengajuan<input readOnly value={receipt.request.reference}/></label>
+    <label>Kunci pelacakan<input readOnly value={receipt.tracking_token}/></label>
+    <div className="travel-request-actions">
+     <button type="button" className="btn primary" onClick={()=>void copyReceipt()}>{copied?'Tersalin — simpan di tempat aman':'Salin nomor dan kunci pelacakan'}</button>
+     <Link className="btn light" to={travelTrackingPath(receipt.request.reference)}>Buka Cek Status pengajuan</Link>
+    </div>
+    <p>Selanjutnya, tunggu pemeriksaan petugas Kanwil.</p>
+   </section>}
+   {trackingOnly&&<section className="travel-request-section travel-request-tracking">
+     <h2>Cek status / perbaiki pengajuan</h2>
+     <form onSubmit={checkStatus}>
+      <fieldset disabled={busy||revision}>
+       <label>Nomor referensi<input required value={lookup.reference} onChange={e=>updateLookup('reference',e.target.value)}/></label>
+       <label>Email pengajuan<input required type="email" autoComplete="email" maxLength={300} value={lookup.email} onChange={e=>updateLookup('email',e.target.value)}/></label>
+       <button className="btn primary">Cek pengajuan akun</button>
+      </fieldset>
+     </form>
+     {publicStatus&&<article aria-labelledby="travel-request-status">
+      <h3 id="travel-request-status">{requestStatuses[publicStatus.status]}</h3>
+      <p>{nextStatusSteps[publicStatus.status]}</p>
+      {publicStatus.status==='ACCOUNT_CREATED'&&<Link className="btn primary" to="/masuk">Masuk ke aplikasi</Link>}
+      <p><Link to="/hubungi-admin" style={{textDecoration:'underline'}}>Hubungi Admin Kanwil</Link> jika Anda memerlukan bantuan dengan pengajuan ini.</p>
+      {!showDetails&&!tracked&&<button type="button" className="btn light" onClick={()=>{setKey(receipt?.request.reference===publicStatus.reference?receipt.tracking_token:'');setShowDetails(true)}}>{publicStatus.status==='NEEDS_REVISION'?'Buka rincian dan perbaikan':'Buka rincian pengajuan (opsional)'}</button>}
+      {showDetails&&!tracked&&<form onSubmit={openDetails}>
+       <fieldset disabled={busy}>
+        <legend>Rincian pengajuan</legend>
+        <label>Kunci pelacakan<input required type="password" autoComplete="off" value={key} onChange={e=>setKey(e.target.value)}/></label>
+        <p>Gunakan kunci dari bukti pengajuan untuk melihat catatan atau jadwal visitasi.</p>
+        <button className="btn light">Buka rincian</button>{' '}
+        <button className="btn light" type="button" onClick={()=>{setShowDetails(false);setKey('');setError('')}}>Kembali ke status</button>
+       </fieldset>
+      </form>}
+      {tracked&&<>
+       {tracked.review_notes&&<p>{tracked.review_notes}</p>}
+       {tracked.visit_at&&<p>Visitasi: {displayTime(tracked.visit_at)} · {tracked.visit_location}</p>}
+       {tracked.grade&&<p>Hasil akreditasi dari Kanwil: {tracked.grade}</p>}
+       {tracked.status==='NEEDS_REVISION'&&!revision&&<button type="button" className="btn primary" onClick={()=>{setForm(tracked.form_data);setDriveError('');setRevision(true);setDeclaration(false);window.scrollTo({top:0})}}>Perbaiki berkas pengajuan</button>}
+      </>}
+     </article>}
+   </section>}
+  </div>
+ </section>;
 }
 function canApproveAccount(request:Request){
  return request.status==='APPROVED'
