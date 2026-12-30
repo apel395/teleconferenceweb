@@ -47,7 +47,28 @@ else{status=404;data={error:'Unexpected contract '+method+' '+path}}
 await route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});});return {page,context,calls,errors};}
 async function finish(s){assert.deepEqual(s.errors,[]);await s.context.close()}
 async function run(){for(let i=0;i<100;i++){try{if((await fetch(base)).ok)break}catch{}await new Promise(r=>setTimeout(r,100))}browser=await chromium.launch({headless:true,args:['--no-sandbox']});
-const pub=await scenario(null,true);await pub.page.goto(base);await pub.page.getByRole('heading',{name:/Layanan.*Haji.*Umrah.*dalam satu pintu/}).waitFor();assert.equal(await pub.page.locator('.hero-panel').count(),1);assert.equal(await pub.page.getByRole('link',{name:'Minta Video Call',exact:true}).isVisible(),true);await pub.page.goto(base+'/layanan');await pub.page.locator('.service-grid .service-card').first().waitFor();assert.equal(await pub.page.locator('.service-grid .service-card').count(),9);assert.equal(await pub.page.locator('.main-nav').getByRole('link',{name:'Edukasi Jemaah',exact:true}).count(),0);assert.equal(await pub.page.locator('.main-nav').getByRole('link',{name:'Direktori Travel',exact:true}).count(),0);assert.equal(await pub.page.getByRole('heading',{name:'Layanan Haji & Umrah'}).isVisible(),true);assert.equal(await pub.page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),true);
+const desktopHome=await scenario(null);
+await desktopHome.page.goto(base);
+const transformation=desktopHome.page.getByRole('region',{name:'10 Langkah Transformasi Haji'});
+await transformation.waitFor();
+assert.equal(await transformation.getByRole('listitem').count(),10);
+assert.match(await transformation.getByRole('link',{name:'Baca publikasi Kemenhaj RI'}).getAttribute('href'),/^https:\/\/haji\.go\.id\/berita\//);
+assert.equal(await desktopHome.page.locator('.site-header a[href="/request-video-call"]').count(),0);
+assert.equal(await desktopHome.page.getByRole('main').getByRole('link',{name:'Konsultasi Petugas'}).getAttribute('href'),'/request-video-call');
+assert.equal(await desktopHome.page.getByRole('heading',{name:'Kantor Wilayah Kementerian Haji dan Umrah Provinsi Riau'}).isVisible(),true);
+await finish(desktopHome);
+
+const pub=await scenario(null,true);
+await pub.page.goto(base);
+await pub.page.getByRole('heading',{name:/Layanan.*Haji.*Umrah.*dalam satu pintu/}).waitFor();
+assert.equal(await pub.page.getByRole('heading',{name:'10 Langkah Transformasi Haji'}).isVisible(),true);
+assert.equal(await pub.page.getByText('Layanan untuk masyarakat',{exact:true}).count(),0);
+assert.equal(await pub.page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),true);
+await pub.page.getByRole('button',{name:'Buka menu'}).click();
+assert.equal(await pub.page.locator('.main-nav').getByRole('link',{name:'Minta Video Call',exact:true}).count(),0);
+await pub.page.getByRole('button',{name:'Tutup menu'}).click();
+await pub.page.getByRole('link',{name:'Lihat Semua Layanan',exact:true}).click();
+await pub.page.locator('.service-grid .service-card').first().waitFor();assert.equal(await pub.page.locator('.service-grid .service-card').count(),9);assert.equal(await pub.page.locator('.main-nav').getByRole('link',{name:'Edukasi Jemaah',exact:true}).count(),0);assert.equal(await pub.page.locator('.main-nav').getByRole('link',{name:'Direktori Travel',exact:true}).count(),0);assert.equal(await pub.page.getByRole('heading',{name:'Layanan Haji & Umrah'}).isVisible(),true);assert.equal(await pub.page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),true);
 await pub.page.goto(base+'/layanan/cek-data-jemaah');await pub.page.getByLabel('Nomor porsi *').fill('00001234');await pub.page.getByRole('button',{name:'Lihat jadwal keberangkatan'}).click();await pub.page.getByText('BTH-09',{exact:true}).waitFor();assert.equal(await pub.page.getByText('Testing Jemaah Rahasia',{exact:true}).count(),0);assert.equal(await pub.page.getByLabel('Kode akses dari petugas').count(),0);await finish(pub);
 const a=await scenario('admin');await a.page.goto(base+'/admin/materi');await a.page.getByLabel('Kategori materi',{exact:true}).selectOption('FAQ');await a.page.getByLabel('Pertanyaan *',{exact:true}).fill('Testing bagaimana meminta bantuan?');await a.page.getByLabel('Jawaban',{exact:true}).fill('Testing gunakan chat petugas.');await a.page.getByRole('checkbox',{name:'Terbitkan untuk masyarakat'}).check();await a.page.getByRole('button',{name:'Simpan materi',exact:true}).click();await a.page.getByText('Materi disimpan.',{exact:true}).waitFor();await a.page.getByRole('button',{name:'Edit materi',exact:true}).last().click();await a.page.getByLabel('Jawaban',{exact:true}).fill('Uji coba jawaban terbaru.');await a.page.getByRole('button',{name:'Simpan materi',exact:true}).click();await a.page.getByText('Materi disimpan.',{exact:true}).waitFor();assert.ok(a.calls.some(c=>c.method==='PATCH'&&c.path==='/portal/admin/materials/'+id(2)));await a.page.goto(base+'/admin/jemaah?year=2027');await a.page.getByRole('button',{name:'Rincian',exact:true}).click();assert.equal(await a.page.getByText('Kode akses cek data jemaah',{exact:true}).count(),0);await finish(a);
 const guest=await scenario(null,true);await guest.page.goto(base+'/layanan/tanya-jawab-fikih-haji');await guest.page.getByText('Testing bagaimana meminta bantuan?',{exact:true}).click();await guest.page.getByText('Uji coba jawaban terbaru.',{exact:true}).waitFor();await guest.page.getByLabel('Nama Anda *',{exact:true}).fill('Testing Jemaah');await guest.page.getByLabel('Pertanyaan pertama *').fill('Testing pertanyaan pertama');await guest.page.getByRole('button',{name:'Mulai chat dengan petugas'}).click();await guest.page.getByText('Testing pertanyaan pertama',{exact:true}).waitFor();

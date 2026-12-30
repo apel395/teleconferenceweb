@@ -4,11 +4,12 @@ const {readFileSync,existsSync}=require('node:fs');
 const {join}=require('node:path');
 const read=path=>readFileSync(join(__dirname,'..',path),'utf8');
 
-test('public header exposes one video-call entry and authenticated dashboard entry',()=>{
+test('public header keeps the account entry and removes video call from navigation',()=>{
  const app=read('src/App.tsx');
- assert.match(app,/to=\{isAuth\?home:'\/masuk'\}/);
- assert.match(app,/Minta Video Call<\/Link>/);
- assert.doesNotMatch(app,/className="btn primary header-video"/);
+ const header=app.slice(app.indexOf('function Header()'),app.indexOf('function Footer()'));
+ assert.match(header,/to=\{isAuth\?home:'\/masuk'\}/);
+ assert.doesNotMatch(header,/request-video-call/);
+ assert.match(app,/className="btn light">Konsultasi Petugas<\/Link>/);
 });
 test('public home and about highlight Kemenhaj and pilgrims',()=>{
  const app=read('src/App.tsx');

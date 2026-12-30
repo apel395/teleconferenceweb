@@ -3,10 +3,10 @@ import {HelpPage,PilgrimLookupPage} from './pages/ServiceHelpPages';
 import { useMemo, useState, useRef,Suspense } from 'react';
 import {
   AlertTriangle, ArrowRight, BookOpenText, Building2, CalendarDays,
-  CheckCircle2, ChevronRight, ClipboardCheck, ClipboardList, FileCheck2,
+  CheckCircle2, ClipboardCheck, ClipboardList, FileCheck2,
   FilePlus2, FileText, GraduationCap, Home, Landmark, ListChecks,
   LogIn, MapPinned, Menu, MessageCircleQuestion, MoonStar, Plane,
-  Search, ShieldCheck, Users, X, Phone, Globe, Mail, Video
+  Search, Users, X, Phone, Globe, Mail, Video
 } from 'lucide-react';
 import { BrowserRouter, Link, Navigate, Route, Routes, useParams, useSearchParams, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './hooks/useAuth';
@@ -21,6 +21,7 @@ import ComplaintForm from './pages/ComplaintPages';
 import {DirectoryPage,KnowledgePage,dashboardFor} from './pages/PortalPages';
 import {DashboardEntry as LiveDashboard,preloadDashboard} from './components/DashboardEntry'; 
 import { googleMeetUrl, legacyJitsiUrl } from './lib/meeting';
+import { HajjTransformation } from './components/HajjTransformation';
 import './dashboard.css';
 
 type Category = 'Pelaporan' | 'Perizinan & Travel' | 'Edukasi' | 'Konsultasi' | 'Informasi';
@@ -72,21 +73,70 @@ function useVisibleServices(){return services.filter(s=>s.status==='public')}
 function ServiceAccess({children,slug:fixed}:{children:React.ReactNode;slug?:string}){const {slug:routeSlug}=useParams();const slug=fixed||routeSlug||'';const {user,isAuth}=useAuth();if(slug==='permasalahan-umrah-haji-khusus')return <>{children}</>;if(!services.some(s=>s.slug===slug))return <Navigate to="/layanan" replace/>;if(!isAuth||!user)return <Navigate to="/masuk" replace/>;if(!serviceRoles(slug).includes(user.role))return <Navigate to={dashboardFor(user.role)} replace/>;const path=slug==='pelaporan-travel-umrah'?'tiket-perjalanan':slug==='pemulangan-haji-reguler'?'laporan-kloter':slug==='manasik-kabupaten-kota'?'manasik':'perizinan';return <Navigate to={`${dashboardFor(user.role)}/${path}`} replace/>}
 
 function Brand({light}:{light?:boolean}){
-  return <Link to="/" className={'brand'+(light?' light':'')} aria-label={ORG_OFFICE}><img className="brand-logo" src="/logo-kemenhaj.png" alt="Logo Kemenhaj Riau"/><span className="brand-copy"><b>KEMENHAJ&nbsp;Riau</b><small>{light?ORG_OFFICE:'Kantor Wilayah Provinsi Riau'}</small></span></Link>;
+  return <Link to="/" className={'brand'+(light?' light':'')} aria-label={ORG_OFFICE}><img className="brand-logo" src="/logo-kemenhaj.png" alt="Logo Kemenhaj Riau"/><span className="brand-copy"><b>{light?'KEMENHAJ Riau':'Kementerian Haji dan Umrah'}</b><small>{light?ORG_OFFICE:'Kantor Wilayah Provinsi Riau'}</small></span></Link>;
 }
 
 function Header(){
   const [open,setOpen]=useState(false);
   const {isAuth,user}=useAuth();
   const home=dashboardFor(user?.role);
-  return <header className="site-header"><div className="header-inner"><Brand/><nav className={open?'main-nav open':'main-nav'}><Link to="/" onClick={()=>setOpen(false)}>Beranda</Link><Link to="/layanan" onClick={()=>setOpen(false)}>Layanan</Link><Link to="/bantuan" onClick={()=>setOpen(false)}>Bantuan</Link><Link className="mobile-nav-account" to={isAuth?home:'/masuk'} onClick={()=>setOpen(false)}>{isAuth?'Dashboard':'Masuk'}</Link><Link className="mobile-nav-account" to="/hubungi-admin" onClick={()=>setOpen(false)}>Hubungi Admin</Link><Link to="/tentang" onClick={()=>setOpen(false)}>Tentang</Link><Link className="nav-video" to="/request-video-call" onClick={()=>setOpen(false)}><Video size={17}/> Minta Video Call</Link></nav><div className="header-actions"> <Link to={isAuth?home:'/masuk'} className="btn ghost header-login"><LogIn size={16}/> {isAuth?'Dashboard':'Masuk'}</Link><Link to="/hubungi-admin" className="btn gold header-register">Hubungi Admin</Link></div><button className="mobile-menu" onClick={()=>setOpen(!open)} aria-label={open?'Tutup menu':'Buka menu'} aria-expanded={open}>{open?<X/>:<Menu/>}</button></div></header>
+  return <header className="site-header"><div className="header-inner"><Brand/><nav className={open?'main-nav open':'main-nav'}><Link to="/" onClick={()=>setOpen(false)}>Beranda</Link><Link to="/layanan" onClick={()=>setOpen(false)}>Layanan</Link><Link to="/bantuan" onClick={()=>setOpen(false)}>Bantuan</Link><Link className="mobile-nav-account" to={isAuth?home:'/masuk'} onClick={()=>setOpen(false)}>{isAuth?'Dashboard':'Masuk'}</Link><Link className="mobile-nav-account" to="/hubungi-admin" onClick={()=>setOpen(false)}>Hubungi Admin</Link><Link to="/tentang" onClick={()=>setOpen(false)}>Tentang</Link></nav><div className="header-actions"> <Link to={isAuth?home:'/masuk'} className="btn ghost header-login"><LogIn size={16}/> {isAuth?'Dashboard':'Masuk'}</Link><Link to="/hubungi-admin" className="btn gold header-register">Hubungi Admin</Link></div><button className="mobile-menu" onClick={()=>setOpen(!open)} aria-label={open?'Tutup menu':'Buka menu'} aria-expanded={open}>{open?<X/>:<Menu/>}</button></div></header>
 }
 
 function Footer(){return <footer className="site-footer"><div className="footer-grid"><div className="footer-brand"><Brand light/><p>Portal layanan digital untuk pelaporan, administrasi penyelenggara, dan edukasi haji & umrah di Provinsi Riau.</p><div className="footer-contact"><span><strong>{ORG_NAME}</strong></span><span>{ORG_OFFICE}</span><span>{ORG_ADDRESS}, Pekanbaru, Riau</span><span>Telp: {ORG_PHONE}</span><span><a href={ORG_WEB} target="_blank" rel="noreferrer">{ORG_WEB}</a> · <a href={'mailto:'+ORG_EMAIL}>{ORG_EMAIL}</a></span></div></div><div><b>Layanan</b><Link to="/layanan">Semua layanan</Link><Link to="/direktori-travel">Direktori travel</Link><Link to="/bantuan">Bantuan penggunaan</Link><Link to="/layanan/cek-data-jemaah">Cek Data Jemaah</Link></div><div><b>Informasi</b><Link to="/tentang">Tentang layanan</Link><Link to="/cek-status">Cek status pengajuan</Link><Link to="/layanan/permasalahan-umrah-haji-khusus">Laporkan masalah</Link><Link to="/masuk">Area petugas</Link></div><div><b>Prinsip layanan</b><p>Data terstruktur, status dapat ditelusuri, dan proses administrasi tetap mengikuti ketentuan serta verifikasi petugas.</p></div></div><div className="footer-bottom"><span>© 2026 {ORG_OFFICE}</span><span>Portal Layanan Haji & Umrah · {ORG_WEB}</span></div></footer>}
 
 function Layout({children}:{children:React.ReactNode}){ return <><Header/><main>{children}</main><Footer/></> }
 
-function HomePage(){return <Layout><section className="hero"><div className="hero-content"><span className="eyebrow"><ShieldCheck size={15}/> Portal layanan wilayah Riau</span><h1>Layanan <em>Haji & Umrah</em> dalam satu pintu.</h1><p>Sampaikan pengaduan, pelajari materi ibadah, cek data jemaah, atau berbicara dengan petugas. Pilih layanan yang Anda perlukan.</p><div className="hero-actions"><Link to="/layanan/permasalahan-umrah-haji-khusus" className="btn primary large">Pengaduan Jemaah</Link><Link to="/request-video-call" className="btn gold large"><Video size={21}/> Minta Video Call</Link></div><p><Link to="/bantuan">Pertama kali menggunakan aplikasi? Baca panduan layanan</Link></p></div><div className="hero-panel"><h2>Layanan untuk masyarakat</h2><p>Layanan publik dapat diakses tanpa membuat akun.</p><Link className="summary-row" to="/layanan/cek-data-jemaah"><Users/><span><b>Cek Data Jemaah</b><small>Nomor porsi untuk kloter dan jadwal keberangkatan</small></span><ChevronRight/></Link><Link className="summary-row" to="/layanan/tanya-jawab-fikih-haji"><BookOpenText/><span><b>Tanya Jawab Fikih Haji</b><small>Materi, FAQ dan chat dengan petugas</small></span><ChevronRight/></Link><Link className="summary-row" to="/bantuan"><MessageCircleQuestion/><span><b>Bantuan Penggunaan</b><small>Langkah menggunakan setiap layanan</small></span><ChevronRight/></Link></div></section><section className="section soft public-profile"><div className="section-heading"><div><span className="kicker">Mengenal Kemenhaj</span><h2>Kantor Wilayah Kementerian Haji dan Umrah Provinsi Riau</h2></div><p>Informasi kelembagaan, pendampingan jemaah, dan layanan yang dapat diakses masyarakat.</p></div><div className="public-profile-grid"><div className="dash-panel public-profile-description"><img src="/logo-kemenhaj.png" alt="Lambang Kementerian Haji dan Umrah" className="public-profile-logo"/><h3>Pelayanan haji dan umrah di Provinsi Riau</h3><p>Portal ini mendukung layanan informasi jemaah, konsultasi, pengawasan penyelenggara, dan administrasi pelaporan sesuai kewenangan petugas Kanwil.</p><p>Informasi resmi mengenai organisasi dan pejabat dapat diperiksa melalui situs Kanwil.</p><div className="public-profile-actions"><Link className="btn primary" to="/tentang">Profil Kemenhaj Riau</Link><Link className="btn light" to="/layanan">Lihat semua layanan</Link></div></div><div className="dash-panel public-pilgrim-visual"><div className="pilgrim-visual-art"><img src="/ilustrasi-jemaah.svg" alt="Ilustrasi jemaah haji dan umrah menuju masjid" loading="lazy"/><div><strong>Mendampingi perjalanan ibadah jemaah</strong><span>Informasi keberangkatan, layanan, dan kepulangan</span></div></div><div className="public-profile-actions"><Link to="/layanan/cek-data-jemaah" className="btn light">Cek data jemaah</Link><Link to="/request-video-call" className="btn light">Konsultasi petugas</Link></div></div></div></section><section className="travel-banner"><div><span className="kicker light">Untuk lembaga dan petugas</span><h2>Pelaporan dan administrasi sesuai kewenangan.</h2><p>Travel PPIU/PIHK, KBIHU, Kemenhaj kabupaten/kota, serta petugas dapat masuk ke dashboard masing-masing.</p></div><Link className="btn gold" to="/masuk">Masuk ke dashboard <ArrowRight size={16}/></Link></section></Layout>}
+function HomePage(){
+  return <Layout>
+    <section className="hero public-home-hero">
+      <div className="hero-content">
+        <h1>Layanan <em>Haji & Umrah</em> dalam satu pintu.</h1>
+        <p>Sampaikan pengaduan, pelajari materi ibadah, cek data jemaah, atau berbicara dengan petugas.</p>
+        <div className="hero-actions">
+          <Link to="/layanan" className="btn primary large">Lihat Semua Layanan <ArrowRight size={17} aria-hidden="true"/></Link>
+          <Link to="/layanan/permasalahan-umrah-haji-khusus" className="btn light large">Pengaduan Jemaah</Link>
+        </div>
+        <p className="home-help"><Link to="/bantuan">Baca panduan layanan</Link></p>
+      </div>
+      <HajjTransformation/>
+    </section>
+    <section className="section soft public-profile">
+      <div className="section-heading">
+        <div><span className="kicker">Mengenal Kemenhaj</span><h2>{ORG_OFFICE}</h2></div>
+      </div>
+      <div className="public-profile-grid">
+        <div className="dash-panel public-profile-description">
+          <img src="/logo-kemenhaj.png" alt="Lambang Kementerian Haji dan Umrah" className="public-profile-logo"/>
+          <h3>Pelayanan haji dan umrah di Provinsi Riau</h3>
+          <p>Portal ini mendukung layanan informasi jemaah, konsultasi, pengawasan penyelenggara, dan administrasi pelaporan sesuai kewenangan petugas Kanwil.</p>
+          <p>Informasi resmi mengenai organisasi dan pejabat dapat diperiksa melalui situs Kanwil.</p>
+          <div className="public-profile-actions">
+            <Link className="btn primary" to="/tentang">Profil Kemenhaj Riau</Link>
+          </div>
+        </div>
+        <div className="dash-panel public-pilgrim-visual">
+          <div className="pilgrim-visual-art">
+            <img src="/ilustrasi-jemaah.svg" alt="Ilustrasi jemaah haji dan umrah menuju masjid" loading="lazy"/>
+            <div><strong>Mendampingi perjalanan ibadah jemaah</strong><span>Informasi keberangkatan, layanan, dan kepulangan</span></div>
+          </div>
+          <div className="public-profile-actions">
+            <Link to="/layanan/cek-data-jemaah" className="btn light">Cek Data Jemaah</Link>
+            <Link to="/request-video-call" className="btn light">Konsultasi Petugas</Link>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section className="travel-banner public-home-banner">
+      <div>
+        <span className="kicker light">Untuk lembaga dan petugas</span>
+        <h2>Pelaporan dan administrasi sesuai kewenangan.</h2>
+        <p>Travel PPIU/PIHK, KBIHU, Kemenhaj kabupaten/kota, serta petugas dapat masuk ke dashboard masing-masing.</p>
+      </div>
+      <Link className="btn gold" to="/masuk">Masuk ke dashboard <ArrowRight size={16} aria-hidden="true"/></Link>
+    </section>
+  </Layout>
+}
 
 function ServiceCard({service}:{service:Service}){const I=service.icon;return <Link to={service.slug==='video-call'?'/request-video-call':`/layanan/${service.slug}`} className="service-card"><div className="service-card-top"><span className="service-icon"><I size={21}/></span>{service.status==='public'&&<span className="public-badge">Publik</span>}</div><h3>{service.title}</h3><p>{service.description}</p><div className="service-meta"><span>{service.audience}</span><ArrowRight size={16}/></div></Link>}
 
