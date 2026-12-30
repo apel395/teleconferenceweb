@@ -48,7 +48,7 @@ type PublicStatus={reference:string;status:string};
 type Request={id:string;reference:string;path:string;organization_type:string;company_name:string;nib:string;contact_email:string;status:string;version:number;form_data:Data;review_notes:string;visit_at:string|null;visit_location:string;grade:string|null;assessment:{label:string;score:number;max:number}[];assessment_reference:string;account_id:string|null};
 export default function TravelAccountRequest({trackingOnly=false}:{trackingOnly?:boolean}){
  const [params]=useSearchParams();
- const [form,setForm]=useState<Data>({organization_type:'PPIU',path:'LICENSED'}),[copied,setCopied]=useState(false),[declaration,setDeclaration]=useState(false),[receipt,setReceipt]=useState<{request:PublicStatus;tracking_token:string}|null>(null),[lookup,setLookup]=useState({reference:trackingOnly?normalizeTravelReference(params.get('ref')||''):'',email:''}),[tracked,setTracked]=useState<Request|null>(null),[revision,setRevision]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const [form,setForm]=useState<Data>({path:'LICENSED'}),[copied,setCopied]=useState(false),[declaration,setDeclaration]=useState(false),[receipt,setReceipt]=useState<{request:PublicStatus;tracking_token:string}|null>(null),[lookup,setLookup]=useState({reference:trackingOnly?normalizeTravelReference(params.get('ref')||''):'',email:''}),[tracked,setTracked]=useState<Request|null>(null),[revision,setRevision]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [publicStatus,setPublicStatus]=useState<PublicStatus|null>(null);
  const [showDetails,setShowDetails]=useState(false);
  const [key,setKey]=useState('');
@@ -76,7 +76,7 @@ export default function TravelAccountRequest({trackingOnly=false}:{trackingOnly?
     const {request}=await api<{request:PublicStatus}>('/travel-requests/resubmit',{method:'PATCH',body:{tracking_token:key.trim(),reference:tracked.reference,version:tracked.version,data:{...form,declaration}}});
     setPublicStatus(request);setRevision(false);setTracked(null);setShowDetails(false);setKey('');setDeclaration(false);
    }else{
-    const d=await api<{request:PublicStatus;tracking_token:string}>('/travel-requests/public',{method:'POST',body:{...form,declaration}});
+    const d=await api<{request:PublicStatus;tracking_token:string}>('/travel-requests/public',{method:'POST',body:{...form,organization_type:'PPIU',declaration}});
     setReceipt(d);setCopied(false);setLookup({reference:d.request.reference,email:form.contact_email||''});setPublicStatus(null);setTracked(null);setShowDetails(false);setKey('');
    }
   }catch(e){setError((e as Error).message)}
@@ -114,28 +114,20 @@ export default function TravelAccountRequest({trackingOnly=false}:{trackingOnly?
     <h1>{trackingOnly?'Lacak Pengajuan Akun Travel':'Pengajuan Akun Travel'}</h1>
     <p>{trackingOnly
      ?'Masukkan nomor referensi dan email yang digunakan saat mengajukan akun.'
-     :'Untuk PPIU dan PIHK di Riau. Admin Kanwil membuat akun setelah menyetujui pengajuan. Pengajuan akun tidak menerbitkan izin.'}</p>
+     :'Pengajuan akun baru khusus PPIU. Setelah akun aktif, travel yang sudah memiliki izin PIHK dapat mengajukan klaim melalui profil.'}</p>
    </header>
    {error&&<p role="alert" className="form-error">{error}</p>}
    {showForm&&<form onSubmit={submit}>
     <fieldset className="travel-request-fields" disabled={busy}>
      {revision&&<legend>Perbaiki berkas pengajuan</legend>}
-     <div className="travel-request-options">
-      <label>Jenis travel
-       <select aria-label="Jenis travel" disabled={revision} value={form.organization_type} onChange={e=>set('organization_type',e.target.value)}>
-        <option value="PPIU">PPIU — Umrah</option>
-        <option value="PIHK">PIHK — Haji khusus</option>
-       </select>
-      </label>
-      <label>Kepemilikan izin
-       <select aria-label="Kepemilikan izin" disabled={revision} value={form.path} onChange={e=>set('path',e.target.value)}>
-        <option value="LICENSED">Sudah memiliki izin</option>
-        <option value="UNLICENSED">Belum memiliki izin</option>
-       </select>
-      </label>
-     </div>
+     <label className="travel-request-license">Kepemilikan izin
+      <select aria-label="Kepemilikan izin" disabled={revision} value={form.path} onChange={e=>set('path',e.target.value)}>
+       <option value="LICENSED">Sudah memiliki izin</option>
+       <option value="UNLICENSED">Belum memiliki izin</option>
+      </select>
+     </label>
      <p className="travel-request-note">{form.path==='LICENSED'
-      ?'Sertakan izin terbit dalam folder berkas untuk diperiksa Kanwil.'
+      ?'Sertakan izin PPIU yang sudah terbit dalam folder berkas untuk diperiksa Kanwil.'
       :'Sertakan seluruh persyaratan izin. Operator akan menjadwalkan visitasi setelah berkas lengkap.'}</p>
      {intakeSections.map(section=><section className="travel-request-section" key={section.title} aria-label={section.title}>
       <h2>{section.title}</h2>
