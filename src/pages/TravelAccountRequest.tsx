@@ -18,6 +18,16 @@ const intakeSections = [
  {title:'3. Legalitas dan berkas',description:'Dokumen administrasi serta satu tautan folder Google Drive dengan akses lihat untuk petugas.',keys:['npwp','deed_number','deed_date','notary_name','legal_entity_number','license_number','drive_url']}
 ] as const;
 export const requestStatuses:Record<string,string>={SUBMITTED:'Menunggu pemeriksaan',IN_REVIEW:'Sedang diperiksa',NEEDS_REVISION:'Perlu perbaikan',VISIT_SCHEDULED:'Visitasi dijadwalkan',VISIT_COMPLETED:'Visitasi selesai',APPROVED:'Disetujui untuk proses akun',REJECTED:'Ditolak',ACCOUNT_CREATED:'Akun telah dibuat'};
+const nextStatusSteps:Record<string,string>={
+ SUBMITTED:'Pengajuan sudah diterima. Tunggu pemeriksaan berkas oleh Kanwil.',
+ IN_REVIEW:'Kanwil sedang memeriksa berkas. Pantau halaman ini untuk mengetahui hasilnya.',
+ NEEDS_REVISION:'Kanwil meminta perbaikan berkas. Buka rincian untuk melihat catatan pemeriksaan.',
+ VISIT_SCHEDULED:'Visitasi sudah dijadwalkan. Buka rincian untuk melihat waktu dan lokasi, atau hubungi Admin Kanwil.',
+ VISIT_COMPLETED:'Visitasi selesai. Tunggu keputusan Kanwil.',
+ APPROVED:'Pengajuan disetujui. Admin Kanwil akan membuat akun dan menghubungi Anda melalui kontak pengajuan.',
+ REJECTED:'Pengajuan ditolak. Buka rincian untuk membaca catatan pemeriksaan atau hubungi Admin Kanwil.',
+ ACCOUNT_CREATED:'Akun sudah dibuat. Masuk setelah Anda menerima informasi akun dari Kanwil.',
+};
 type Data=Record<string,string>;
 type PublicStatus={reference:string;status:string};
 type Request={id:string;reference:string;path:string;organization_type:string;company_name:string;nib:string;contact_email:string;status:string;version:number;form_data:Data;review_notes:string;visit_at:string|null;visit_location:string;grade:string|null;assessment:{label:string;score:number;max:number}[];assessment_reference:string;account_id:string|null};
@@ -77,15 +87,19 @@ export default function TravelAccountRequest({trackingOnly=false}:{trackingOnly?
     <button className="btn light">Cek pengajuan akun</button>
    </fieldset>
   </form>
-  {publicStatus&&<article>
-   <h3>{requestStatuses[publicStatus.status]}</h3>
-   {publicStatus.status==='ACCOUNT_CREATED'&&<Link to="/masuk">Masuk ke aplikasi setelah menerima informasi akun dari Kanwil</Link>}
-   {!showDetails&&!tracked&&<button type="button" className="btn light" onClick={()=>{setKey(receipt?.request.reference===publicStatus.reference?receipt.tracking_token:'');setShowDetails(true)}}>{publicStatus.status==='NEEDS_REVISION'?'Buka rincian dan perbaikan':'Buka rincian pengajuan'}</button>}
+  {publicStatus&&<article aria-labelledby="travel-request-status">
+   <h3 id="travel-request-status">{requestStatuses[publicStatus.status]}</h3>
+   <p>{nextStatusSteps[publicStatus.status]}</p>
+   {publicStatus.status==='ACCOUNT_CREATED'&&<Link className="btn primary" to="/masuk">Masuk ke aplikasi</Link>}
+   <p><Link to="/hubungi-admin" style={{textDecoration:'underline'}}>Hubungi Admin Kanwil</Link> jika Anda memerlukan bantuan dengan pengajuan ini.</p>
+   {!showDetails&&!tracked&&<button type="button" className="btn light" onClick={()=>{setKey(receipt?.request.reference===publicStatus.reference?receipt.tracking_token:'');setShowDetails(true)}}>{publicStatus.status==='NEEDS_REVISION'?'Buka rincian dan perbaikan':'Buka rincian pengajuan (opsional)'}</button>}
    {showDetails&&!tracked&&<form onSubmit={openDetails}>
     <fieldset disabled={busy}>
+     <legend>Rincian pengajuan</legend>
      <label>Kunci pelacakan<input required type="password" autoComplete="off" value={key} onChange={e=>setKey(e.target.value)}/></label>
-     <p>Gunakan kunci dari bukti pengajuan. Jika kunci tidak tersimpan, <Link to="/hubungi-admin">hubungi Admin Kanwil</Link>.</p>
-     <button className="btn light">Buka rincian</button>
+     <p>Gunakan kunci dari bukti pengajuan untuk melihat catatan atau jadwal visitasi.</p>
+     <button className="btn light">Buka rincian</button>{' '}
+     <button className="btn light" type="button" onClick={()=>{setShowDetails(false);setKey('');setError('')}}>Kembali ke status</button>
     </fieldset>
    </form>}
    {tracked&&<>
