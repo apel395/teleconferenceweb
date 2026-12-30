@@ -32,7 +32,7 @@ export default function RoleDashboard({base}:{base:string}){
  const years=Array.from({length:Math.max(Number(year),Number(currentYear)+1)-1999},(_,i)=>2000+i).reverse();
  const [data,setData]=useState<Dashboard|null>(null),[error,setError]=useState(''),[loading,setLoading]=useState(true),[reload,setReload]=useState(0),[advanced,setAdvanced]=useState(false);
  const travel=user?.role==='travel';
- const allowed=(module:string)=>can(module)&&!(travel&&module==='licenses');
+ const allowed=(module:string)=>can(module)&&!(travel&&['licenses','consultations'].includes(module));
  const kanwil=user?.role==='admin'||user?.role==='operator';
  const showJourneys=(travel||kanwil)&&can('journeys');
  const showSchedules=kanwil&&can('manifests');

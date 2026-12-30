@@ -299,3 +299,41 @@ td b{font:700 11px 'Manrope'}
 .signup-callout h2{margin:0;font-size:16px;color:var(--brown)}
 .signup-callout p{font-size:13px;line-height:1.5;margin:8px 0 14px;color:#65503b}
 .signup-callout .btn{min-height:46px;font-size:14px;border:1px solid #ac853b}
+
+/* Mobile public navigation, header and footer readability. */
+@media(max-width:700px){
+ .site-header{height:68px}
+ .header-inner{gap:8px;padding:0 14px}
+ .site-header .brand{gap:8px;min-width:0;flex:1}
+ .site-header .brand-logo{width:36px;height:36px}
+ .site-header .brand-copy{min-width:0}
+ .site-header .brand-copy b{font-size:.8125rem;white-space:nowrap;letter-spacing:0}
+ .site-header .brand-copy small{font-size:.625rem;white-space:nowrap;margin-top:1px}
+ .header-actions{gap:6px;flex:0 0 auto}
+ .header-register{width:42px;height:42px;min-height:42px;padding:0;gap:0;border-radius:10px}
+ .header-register .header-action-label{display:none}
+ .mobile-menu{width:42px;height:42px;margin-left:0;flex:0 0 42px}
+ .main-nav{position:fixed;left:12px;right:12px;top:76px;padding:8px;border-radius:14px;max-height:calc(100dvh - 92px);overflow-y:auto;box-shadow:0 18px 44px rgba(53,33,22,.18)}
+ .main-nav.open{display:flex;flex-direction:column;align-items:stretch;gap:2px}
+ .main-nav a{padding:12px 14px;min-height:44px;display:flex;align-items:center;border-radius:9px;font-size:.875rem}
+ .main-nav a:hover{background:#f8f4ee}
+ .site-footer{padding:36px 20px 22px}
+ .footer-grid{grid-template-columns:1fr;gap:26px}
+ .footer-grid>div{min-width:0}
+ .site-footer .brand{min-width:0;max-width:100%}
+ .site-footer .brand-copy{min-width:0}
+ .footer-grid>div:last-child{grid-column:auto}
+ .site-footer .brand-copy b{font-size:1rem}
+ .site-footer .brand-copy small{font-size:.75rem}
+ .footer-brand>p{font-size:.8125rem!important;line-height:1.65!important;max-width:none!important}
+ .footer-contact{margin-top:14px;gap:5px;font-size:.75rem;line-height:1.55}
+ .footer-contact strong{font-size:.8125rem}
+ .footer-contact span,.footer-contact a{overflow-wrap:anywhere}
+ .footer-grid>div>b{font-size:.875rem;margin-bottom:10px}
+ .footer-grid>div>a{font-size:.8125rem;margin:0;padding:7px 0;min-height:34px;display:flex;align-items:center}
+ .footer-bottom{flex-direction:column;gap:6px;margin-top:26px;padding-top:16px;font-size:.6875rem;line-height:1.5}
+}
+@media(max-width:360px){
+ .site-header .brand-copy b{font-size:.75rem}
+ .site-header .brand-copy small{font-size:.5625rem}
+}

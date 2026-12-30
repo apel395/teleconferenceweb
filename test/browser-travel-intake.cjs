@@ -86,8 +86,10 @@ await g.page.getByLabel('Kepemilikan izin',{exact:true}).selectOption('UNLICENSE
  await legacy.page.goto(base+'/cek-status');
  await legacy.page.getByLabel('Nomor referensi',{exact:true}).fill(' '+intake.reference.toLowerCase()+' ');
  assert.equal(await legacy.page.getByLabel('Email pengajuan',{exact:true}).count(),0);
+ await legacy.page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
  await legacy.page.getByRole('link',{name:'Lacak Pengajuan Akun Travel',exact:true}).click();
  await legacy.page.getByRole('heading',{name:'Lacak Pengajuan Akun Travel',exact:true}).waitFor();
+ assert.equal(await legacy.page.evaluate(()=>window.scrollY),0);
  assert.equal(await legacy.page.getByLabel('Nomor referensi',{exact:true}).inputValue(),intake.reference);
  assert.equal(await legacy.page.getByRole('link',{name:'Kembali ke halaman login',exact:true}).getAttribute('href'),'/masuk');
  assert.equal(await legacy.page.getByRole('button',{name:'Kirim pengajuan',exact:true}).count(),0);
