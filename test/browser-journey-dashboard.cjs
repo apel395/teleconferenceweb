@@ -60,7 +60,7 @@ async function run() {
     }
     browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--no-sandbox']});
     const desktop = await open(browser,'admin',1440);
-    await desktop.page.getByRole('heading',{name:'Ringkasan Kanwil'}).waitFor();
+    await desktop.page.getByRole('heading',{name:'Dashboard Kanwil'}).waitFor();
     const region = desktop.page.getByRole('region',{name:'Perjalanan PPIU / PIHK'});
     await region.getByRole('link',{name:'Menunggu pemeriksaan: 8 laporan'}).waitFor();
     await region.getByText('8 Desember 2026 · 09:30').waitFor();
@@ -85,7 +85,7 @@ async function run() {
     assert.ok(rect && rect.x>=0 && rect.x+rect.width<=390);
 
     const restricted = await open(browser,'travel',390,false);
-    await restricted.page.getByRole('heading',{name:'Ringkasan Travel'}).waitFor();
+    await restricted.page.getByRole('heading',{name:'Dashboard Travel'}).waitFor();
     assert.equal(await restricted.page.getByRole('region',{name:'Perlu tindakan'}).count(), 0);
     assert.ok(!restricted.calls.some(url=>url.pathname.endsWith('/umrah-travel/overview')));
     console.log('Journey dashboard desktop, mobile, year navigation and access scenarios passed.');

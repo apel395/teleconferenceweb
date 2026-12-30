@@ -7,7 +7,7 @@ export type User = {
   role: 'admin' | 'operator' | 'petugas_haji' | 'kabkota' | 'kbihu' | 'staff' | 'travel' | 'konsultan' | 'pengguna' | 'pengawas';
   company_id?: string | null;
   access_version?:number; account_provisioned?:boolean;
-  phone?:string;address?:string;position?:string;employee_number?:string;
+  phone?:string;address?:string;position?:string;employee_number?:string;avatar_url?:string|null;
 };
 
 export type AuthSession = {

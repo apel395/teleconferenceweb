@@ -32,7 +32,7 @@ export default function RoleDashboard({base}:{base:string}){
  const years=Array.from({length:Math.max(Number(year),Number(currentYear)+1)-1999},(_,i)=>2000+i).reverse();
  const [data,setData]=useState<Dashboard|null>(null),[error,setError]=useState(''),[loading,setLoading]=useState(true),[reload,setReload]=useState(0),[advanced,setAdvanced]=useState(false);
  const travel=user?.role==='travel';
- const allowed=(module:string)=>can(module)&&!(travel&&['licenses','consultations'].includes(module));
+ const allowed=(module:string)=>can(module)&&!(travel&&module==='licenses')&&!(module==='consultations'&&!['admin','operator','konsultan','pengguna'].includes(user?.role||''));
  const kanwil=user?.role==='admin'||user?.role==='operator';
  const showJourneys=(travel||kanwil)&&can('journeys');
  const showSchedules=kanwil&&can('manifests');
@@ -53,7 +53,7 @@ export default function RoleDashboard({base}:{base:string}){
 
  return <div className="managed-form role-dashboard">
   <header className="dash-page-head summary-page-head">
-   <h1>{kanwil?'Ringkasan Kanwil':travel?'Ringkasan Travel':`Ringkasan ${roleNames[user?.role||'']||''}`}</h1>
+   <h1>{kanwil?'Dashboard Kanwil':travel?'Dashboard Travel':`Dashboard ${roleNames[user?.role||'']||''}`}</h1>
    <div className="summary-header-actions">
     <label htmlFor="dashboard-report-year">Tahun</label><select id="dashboard-report-year" value={year} onChange={event=>setParams(previous=>{
      const next=new URLSearchParams(previous);
@@ -61,7 +61,7 @@ export default function RoleDashboard({base}:{base:string}){
      next.delete('start');next.delete('end');
      return next;
     })}>{years.map(value=><option key={value}>{value}</option>)}</select>
-    <button className="btn light" type="button" aria-label="Muat ulang ringkasan" title="Muat ulang ringkasan" disabled={loading} onClick={()=>{invalidateApiCache();setReload(value=>value+1);}}><RefreshCw size={16} aria-hidden="true"/></button>
+    <button className="btn light" type="button" aria-label="Muat ulang dashboard" title="Muat ulang dashboard" disabled={loading} onClick={()=>{invalidateApiCache();setReload(value=>value+1);}}><RefreshCw size={16} aria-hidden="true"/></button>
    </div>
   </header>
 
@@ -80,7 +80,7 @@ export default function RoleDashboard({base}:{base:string}){
    {advanced&&<MonitoringDashboard base={base}/>}
   </section>}
 
-  {error?<p role="alert" className="form-error">{error}</p>:loading?<p role="status">Memuat ringkasan layanan…</p>:data&&<RoleDashboardPanels summary={data.summary} base={base} can={allowed}/>}
+  {error?<p role="alert" className="form-error">{error}</p>:loading?<p role="status">Memuat dashboard…</p>:data&&<RoleDashboardPanels summary={data.summary} base={base} can={allowed}/>}
   {kanwil&&can('licenses')&&<AccountRequestSummary base={base}/>}
   <section className="dash-panel spaced-panel role-information-panel">
    <h2>Informasi Kemenhaj Riau</h2>

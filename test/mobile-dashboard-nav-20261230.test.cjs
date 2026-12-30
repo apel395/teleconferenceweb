@@ -27,12 +27,13 @@ test('administration links live in the bottom-left account menu with accessible 
  assert.match(dashboardCss,/\.dash-account-menu\{position:absolute;left:0;right:0;bottom:calc\(100% \+ 10px\)/);
 });
 
-test('travel accounts no longer expose consultation or video-call navigation and routes',()=>{
- assert.match(shell,/if\(can\('consultations'\)&&\(isAdmin\|\|isCons\|\|role==='pengguna'\)\)add\('layanan-konsultasi'/);
- assert.match(shell,/const consultationGate=\(element:React\.ReactNode\)=>role==='travel'\?<Navigate to=\{base\} replace\/>:gate\('consultations',element\)/);
+test('organization user roles no longer expose consultation or video-call navigation and routes',()=>{
+ assert.match(shell,/export const consultationRoles=\['admin','operator','konsultan','pengguna'\]/);
+ assert.match(shell,/if\(can\('consultations'\)&&consultationRoles\.includes\(role\)\)add\('layanan-konsultasi'/);
+ assert.match(shell,/const consultationGate=\(element:React\.ReactNode\)=>consultationRoles\.includes\(role\)\?gate\('consultations',element\):<Navigate to=\{base\} replace\/>/);
  assert.match(shell,/path="layanan-konsultasi" element=\{consultationGate\(<ConsultationHub base=\{base\}\/>\)\}/);
- assert.match(shell,/\(isOperationsStaff\|\|isSupervisor\)&&<Link to="\/request-video-call"/);
- assert.match(roleDashboard,/allowed=\(module:string\)=>can\(module\)&&!\(travel&&\['licenses','consultations'\]\.includes\(module\)\)/);
+ assert.doesNotMatch(shell,/\(isOperationsStaff\|\|isSupervisor\)&&<Link to="\/request-video-call"/);
+ assert.ok(roleDashboard.includes("['admin','operator','konsultan','pengguna'].includes(user?.role||'')"));
 });
 
 test('the travel-account request menu path is not rewritten as a licensing path',()=>{
@@ -40,11 +41,15 @@ test('the travel-account request menu path is not rewritten as a licensing path'
  assert.doesNotMatch(shell,/\.replace\(`\$\{base\}\/pengajuan`,`\$\{base\}\/perizinan`\)/);
 });
 
-test('dashboard role text hides on mobile while the icon remains, and titles stay on one line',()=>{
- assert.match(dashboardCss,/@media\(max-width:980px\)\{[\s\S]*?\.dash-role-label\{display:none\}/);
+test('dashboard mobile sidebar stays inside the viewport, keeps role text visible, and hides only the topbar role text',()=>{
+ assert.match(dashboardCss,/\.dash-sidebar\{[^}]*height:100vh;height:100dvh;max-height:100dvh;overflow:hidden/);
+ assert.match(dashboardCss,/\.dash-nav\{flex:1;min-height:0;padding:16px 12px;overflow-y:auto/);
+ assert.match(dashboardCss,/\.dash-role-label\{min-width:0;overflow-wrap:anywhere\}/);
+ assert.doesNotMatch(dashboardCss,/\.dash-role-label\{display:none\}/);
+ assert.match(dashboardCss,/@media\(max-width:980px\)\{[\s\S]*?\.dash-sidebar\{height:100dvh;max-height:100dvh;width:min\(280px,86vw\)/);
+ assert.match(dashboardCss,/@media\(max-width:980px\)\{[\s\S]*?\.dash-date\{display:none\}/);
  assert.match(dashboardCss,/\.dash-topbar h1\{font-size:clamp\(15px,4\.2vw,19px\);line-height:1\.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\}/);
  assert.match(dashboardCss,/\.dash-content > \.managed-form > h1,\.dash-content > h1,\.dash-page-head h1\{font-size:clamp\(16px,4\.8vw,26px\);line-height:1\.22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\}/);
- assert.match(dashboardCss,/\.dash-date\{display:none\}/);
 });
 
 test('mobile public header and footer keep labels readable without horizontal overflow',()=>{
