@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Pause, Play } from 'lucide-react';
 
 const newsSite = 'https://riau.haji.go.id';
 const publication = 'https://haji.go.id/berita/dua-tahun-pemerintahan-prabowo-gibran-kemenhaj-benahi-tata-kelola-dan-perkuat-layanan-jemaah-1792484128681';
@@ -43,7 +43,7 @@ export function KanwilNewsCarousel() {
   const [paused, setPaused] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [hovered, setHovered] = useState(false);
   const slides = [feature, ...news];
-  const slide = slides[index] ?? feature;
+  const touchStart = useRef<{x:number;y:number}|null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -72,9 +72,9 @@ export function KanwilNewsCarousel() {
     return () => window.clearInterval(interval);
   }, [paused, hovered, slides.length]);
 
-  function move(offset: number) {
+  function selectSlide(next:number) {
     setPaused(true);
-    setIndex(current => (current + offset + slides.length) % slides.length);
+    setIndex(next);
   }
 
   return <section className="section portal-transformation" aria-labelledby="kanwil-news-title">
@@ -87,24 +87,44 @@ export function KanwilNewsCarousel() {
       onFocusCapture={event => {
         if (event.target instanceof HTMLElement && event.target.matches(':focus-visible')) setPaused(true);
       }}>
-      <article className="portal-news-slide" aria-live={paused ? 'polite' : 'off'}>
-        <div className="portal-news-copy">
-          <span className="kicker">{slide.label}</span>
-          <h3>{slide.title}</h3>
-          {index === 0 && <p>Ringkasan pembenahan penyelenggaraan haji dan umrah dari Kemenhaj RI.</p>}
-          <a href={slide.href} className="btn primary">Baca selengkapnya <ArrowUpRight size={16} aria-hidden="true"/></a>
+      <div className="portal-news-viewport"
+        onTouchStart={event => {
+          const touch=event.touches[0];
+          touchStart.current=touch?{x:touch.clientX,y:touch.clientY}:null;
+        }}
+        onTouchCancel={() => {touchStart.current=null}}
+        onTouchEnd={event => {
+          const start=touchStart.current;
+          touchStart.current=null;
+          const touch=event.changedTouches[0];
+          if (!start||!touch||slides.length<2) return;
+          const distance=touch.clientX-start.x;
+          if (Math.abs(distance)>42&&Math.abs(distance)>Math.abs(touch.clientY-start.y)) {
+            selectSlide((index+(distance<0?1:-1)+slides.length)%slides.length);
+          }
+        }}>
+        <div className="portal-news-track" style={{transform:`translateX(-${index*100}%)`}} aria-live={paused?'polite':'off'}>
+          {slides.map((slide,position)=><article key={slide.href} className="portal-news-slide" aria-hidden={position!==index}>
+            <div className="portal-news-copy">
+              <span className="kicker">{slide.label}</span>
+              <h3>{slide.title}</h3>
+              {position===0&&<p>Ringkasan pembenahan penyelenggaraan haji dan umrah dari Kemenhaj RI.</p>}
+              <a href={slide.href} className="btn primary" tabIndex={position===index?0:-1}>Baca selengkapnya <ArrowUpRight size={16} aria-hidden="true"/></a>
+            </div>
+            <div className="portal-news-visual" aria-hidden="true">
+              {slide.image&&<img src={slide.image} alt="" loading="lazy" onError={event => {event.currentTarget.hidden=true}}/>}
+            </div>
+          </article>)}
         </div>
-        <div className="portal-news-visual" aria-hidden="true">
-          {slide.image && <img key={slide.image} src={slide.image} alt="" loading="lazy" onError={event => {event.currentTarget.hidden = true;}}/>}
+      </div>
+      {slides.length>1&&<div className="portal-news-controls">
+        <div className="portal-news-dots" role="group" aria-label="Pilih sorotan">
+          {slides.map((entry,position)=><button type="button" key={entry.href} className="portal-news-dot"
+            onClick={() => selectSlide(position)} aria-current={position===index?'true':undefined}
+            aria-label={`Sorotan ${position+1}: ${entry.title}`}/>)}
         </div>
-      </article>
-      {slides.length > 1 && <div className="portal-news-controls">
-        <button type="button" onClick={() => move(-1)} aria-label="Berita sebelumnya"><ArrowLeft size={18}/></button>
-        <span aria-label="Urutan sorotan">{index + 1} / {slides.length}</span>
-        <button type="button" onClick={() => move(1)} aria-label="Berita berikutnya"><ArrowRight size={18}/></button>
-        <button type="button" onClick={() => setPaused(value => !value)} aria-label={paused ? 'Putar otomatis' : 'Jeda putar otomatis'}>
-          {paused ? <Play size={16}/> : <Pause size={16}/>}
-        </button>
+        <button type="button" className="portal-news-play" onClick={() => setPaused(value=>!value)}
+          aria-label={paused?'Putar otomatis':'Jeda putar otomatis'}>{paused?<Play size={15}/>:<Pause size={15}/>}</button>
       </div>}
     </div>
   </section>;
