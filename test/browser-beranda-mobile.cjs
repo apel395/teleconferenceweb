@@ -75,6 +75,9 @@ async function run() {
       await page.getByRole('button', { name: 'Buka menu' }).click();
       await page.locator('.home-header nav').getByRole('link', { name: 'Layanan', exact: true }).waitFor();
       await page.getByRole('button', { name: 'Tutup menu' }).click();
+      const footer = page.locator('.site-footer');
+      assert.equal(await footer.getByRole('link', { name: 'Cek status pengajuan' }).getAttribute('href'), '/cek-status');
+      assert.equal(await footer.locator('a[href^="tel:"]').count(), 1);
     }
     console.log('Beranda mobile: long titles, full photos, missing images and navigation fit at 320–720px.');
   } finally {
