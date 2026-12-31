@@ -69,6 +69,9 @@ async function run() {
         };
       });
       assert.deepEqual(result, { naturalImage: true, naturalHero: true, fullTitle: true, imageAboveText: true, fits: true }, `viewport ${width}px`);
+      const header = page.locator('.home-header');
+      assert.equal(await header.getByRole('link', { name: 'Masuk', exact: true }).getAttribute('href'), '/masuk');
+      assert.equal(await header.getByRole('link', { name: 'Hubungi Admin', exact: true }).getAttribute('href'), '/hubungi-admin');
       await page.getByRole('button', { name: 'Buka menu' }).click();
       await page.locator('.home-header nav').getByRole('link', { name: 'Layanan', exact: true }).waitFor();
       await page.getByRole('button', { name: 'Tutup menu' }).click();

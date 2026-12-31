@@ -41,8 +41,13 @@ function parseNews(payload: unknown): News[] {
 
 function NewsImage({ src }: { src: string }) {
   const [failed, setFailed] = useState(false);
+  const [portrait, setPortrait] = useState(false);
   return src && !failed
-    ? <div className="portal-news-visual"><img src={src} alt="" loading="lazy" onError={() => setFailed(true)}/></div>
+    ? <div className="portal-news-visual" data-portrait={portrait || undefined}>
+      <img src={src} alt="" loading="lazy"
+        onLoad={({currentTarget: image}) => setPortrait(image.naturalHeight > image.naturalWidth)}
+        onError={() => setFailed(true)}/>
+    </div>
     : null;
 }
 

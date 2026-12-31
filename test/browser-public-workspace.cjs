@@ -49,8 +49,9 @@ async function finish(s){assert.deepEqual(s.errors,[]);await s.context.close()}
 async function run(){for(let i=0;i<100;i++){try{if((await fetch(base)).ok)break}catch{}await new Promise(r=>setTimeout(r,100))}browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 const desktopHome=await scenario(null);
 await desktopHome.page.clock.install();
+await desktopHome.page.route('https://riau.haji.go.id/uploads/portrait.webp',route=>route.fulfill({path:'public/hero-beranda-mockup.webp'}));
 await desktopHome.page.route('**/public-feed/kanwil-news',route=>route.fulfill({json:{data:{news:[
- {title:'Berita lebih lama',slug:'berita-lama',publishDate:'2026-12-25',status:'published'},
+ {title:'Berita lebih lama',slug:'berita-lama',publishDate:'2026-12-25',status:'published',thumbnail:'/uploads/portrait.webp'},
  {title:'Berita draf',slug:'berita-draf',publishDate:'2026-12-31',status:'draft'},
  {title:'Berita Kanwil terbaru',slug:'berita-terbaru',publishDate:'2026-12-30',status:'published'},
 ]}}}));
@@ -65,6 +66,10 @@ assert.equal(await transformation.getByRole('link',{name:'Baca selengkapnya'}).g
 assert.equal(await transformation.getByRole('button',{name:/Berita sebelumnya|Berita berikutnya/}).count(),0);
 await transformation.getByRole('button',{name:'Sorotan 3: Berita lebih lama',exact:true}).click();
 await transformation.getByRole('heading',{name:'Berita lebih lama'}).waitFor();
+const portrait=transformation.locator('article[aria-hidden="false"] .portal-news-visual[data-portrait]');
+await portrait.waitFor();
+assert.match(await portrait.evaluate(element=>getComputedStyle(element).clipPath),/^polygon/);
+assert.equal(await portrait.locator('img').evaluate(element=>getComputedStyle(element).objectFit),'contain');
 assert.equal(await transformation.getByRole('heading',{name:'Berita draf'}).count(),0);
 assert.equal(await transformation.getByRole('button',{name:'Jeda putar otomatis'}).isVisible(),true);
 await desktopHome.page.clock.runFor(7600);

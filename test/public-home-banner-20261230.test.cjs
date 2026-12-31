@@ -49,7 +49,7 @@ test('beranda keeps automatic rotation on desktop and uses article cards on mobi
 });
 
 test('beranda hero and profile photos are optimized WebP assets',()=>{
-  for(const name of ['hero-sambutan-kanwil','profil-kemenhaj-riau','beranda-transformasi-kaaba']){
+  for(const name of ['hero-sambutan-kanwil','gedung-kanwil-riau','beranda-transformasi-kaaba']){
     const bytes=readFileSync(join(root,'public',name+'.webp'));
     assert.equal(bytes.toString('ascii',0,4),'RIFF');
     assert.equal(bytes.toString('ascii',8,12),'WEBP');

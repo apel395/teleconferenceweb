@@ -4,7 +4,7 @@ import {HelpPage,PilgrimLookupPage} from './pages/ServiceHelpPages';
 import { useEffect, useLayoutEffect, useMemo, useState, useRef,Suspense } from 'react';
 import {
   AlertTriangle, ArrowRight, BarChart3, BookOpenText, Building2, CalendarDays,
-  CheckCircle2, CircleHelp, ClipboardCheck, ClipboardList, FileCheck2,
+  CheckCircle2, ClipboardCheck, ClipboardList, FileCheck2,
   FilePlus2, FileText, GraduationCap, Headphones, Home, Landmark, LayoutGrid, ListChecks,
   LogIn, Mail, MapPin, MapPinned, Megaphone, Menu, MessageCircleQuestion, MoonStar, Plane,
   Search, Users, X, Phone, Globe, Video
@@ -88,9 +88,14 @@ function Header(){
       <div className="header-inner">
         <Brand/>
         <div className="home-header-actions">
-          <Link to="/layanan" aria-label="Cari layanan"><Search size={19} aria-hidden="true"/></Link>
+          <Link to={isAuth?home:'/masuk'} className="btn ghost home-account" aria-label={isAuth?'Dashboard':'Masuk'}>
+            <LogIn size={17} aria-hidden="true"/><span>{isAuth?'Dashboard':'Masuk'}</span>
+          </Link>
+          <Link to="/hubungi-admin" className="btn gold home-contact" aria-label="Hubungi Admin">
+            <MessageCircleQuestion size={17} aria-hidden="true"/><span>Hubungi Admin</span>
+          </Link>
           <button type="button" onClick={()=>setOpen(!open)} aria-label={open?'Tutup menu':'Buka menu'} aria-expanded={open} aria-controls="home-navigation">
-            {open?<X size={19} aria-hidden="true"/>:<CircleHelp size={19} aria-hidden="true"/>}
+            {open?<X size={19} aria-hidden="true"/>:<Menu size={19} aria-hidden="true"/>}
           </button>
         </div>
         <nav id="home-navigation" className="home-navigation" aria-label="Navigasi Beranda" hidden={!open}>
@@ -99,8 +104,6 @@ function Header(){
           <Link to="/direktori-travel" onClick={close}>Direktori Travel</Link>
           <Link to="/tentang" onClick={close}>Profil Kemenhaj Riau</Link>
           <Link to="/bantuan" onClick={close}>Panduan Layanan</Link>
-          <Link to="/hubungi-admin" onClick={close}>Hubungi Admin</Link>
-          <Link to={isAuth?home:'/masuk'} onClick={close}>{isAuth?'Dashboard':'Masuk'}</Link>
         </nav>
       </div>
     </header>;
@@ -188,7 +191,7 @@ function HomePage(){
         <Link className="btn gold large" to="/tentang">Profil Kemenhaj Riau <ArrowRight size={16} aria-hidden="true"/></Link>
       </div>
       <figure className="portal-kanwil-photo">
-        <img src="/profil-kemenhaj-riau.webp" alt="Ilustrasi gedung Kantor Wilayah Kementerian Haji dan Umrah Provinsi Riau" loading="lazy" width={1024} height={512}/>
+        <img src="/gedung-kanwil-riau.webp" alt="Gedung Kantor Wilayah Kementerian Haji dan Umrah Provinsi Riau" loading="lazy" width={1448} height={1086}/>
       </figure>
     </section>
   </Layout>
