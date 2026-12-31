@@ -22,7 +22,7 @@ import ComplaintForm from './pages/ComplaintPages';
 import {DirectoryPage,KnowledgePage,dashboardFor} from './pages/PortalPages';
 import {DashboardEntry as LiveDashboard,preloadDashboard} from './components/DashboardEntry'; 
 import { googleMeetUrl, legacyJitsiUrl } from './lib/meeting';
-import { HajjTransformation } from './components/HajjTransformation';
+import { KanwilNewsCarousel } from './components/KanwilNewsCarousel';
 import './dashboard.css';
 
 type Category = 'Pelaporan' | 'Perizinan & Travel' | 'Edukasi' | 'Konsultasi' | 'Informasi';
@@ -101,6 +101,17 @@ function ScrollToTop(){
   return null;
 }
 
+const homeServices = [
+  {title:'Cek Data Jemaah',path:'/layanan/cek-data-jemaah',icon:Users},
+  {title:'Direktori Travel',path:'/direktori-travel',icon:Building2},
+  {title:'Pengajuan Akun Travel',path:'/pengajuan-akun-travel',icon:FilePlus2},
+  {title:'Cek Status Pengajuan',path:'/cek-status',icon:ClipboardCheck},
+  {title:'Tutorial Manasik',path:'/layanan/tutorial-manasik',icon:GraduationCap},
+  {title:'Tanya Jawab Fikih Haji',path:'/layanan/tanya-jawab-fikih-haji',icon:BookOpenText},
+  {title:'Konsultasi Petugas',path:'/request-video-call',icon:Video},
+  {title:'Pengaduan Jemaah',path:'/layanan/pengaduan-jemaah',icon:MessageCircleQuestion},
+];
+
 function HomePage(){
   return <Layout footer>
     <section className="portal-hero" aria-labelledby="portal-hero-title">
@@ -118,7 +129,15 @@ function HomePage(){
         <p className="home-help"><Link to="/bantuan">Baca panduan layanan</Link></p>
       </div>
     </section>
-    <section className="section portal-transformation"><HajjTransformation/></section>
+    <KanwilNewsCarousel/>
+    <section className="section portal-home-services" aria-labelledby="portal-home-services-title">
+      <h2 id="portal-home-services-title">Fitur Layanan</h2>
+      <div className="portal-home-service-grid">
+        {homeServices.map(({title,path,icon:Icon})=><Link key={path} to={path} className="portal-home-service">
+          <Icon size={23} aria-hidden="true"/><span>{title}</span><ArrowRight size={16} aria-hidden="true"/>
+        </Link>)}
+      </div>
+    </section>
     <section className="section soft public-profile">
       <div className="section-heading">
         <div><span className="kicker">Mengenal Kemenhaj</span><h2>{ORG_OFFICE}</h2></div>
