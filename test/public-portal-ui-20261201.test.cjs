@@ -14,8 +14,8 @@ test('public header keeps the account entry and removes video call from navigati
 test('public home and about highlight Kemenhaj and pilgrims',()=>{
  const app=read('src/App.tsx');
  assert.ok(app.includes('Mengenal Kemenhaj'));
- assert.ok(app.includes('/profil-kemenhaj-riau.webp'));
- assert.ok(existsSync(join(__dirname,'..','public','profil-kemenhaj-riau.webp')));
+ assert.ok(app.includes('/gedung-kanwil-riau.webp'));
+ assert.ok(existsSync(join(__dirname,'..','public','gedung-kanwil-riau.webp')));
  assert.ok(app.includes('Mengenal Kemenhaj Riau'));
 });
 test('public help and directory offer clear navigation and cards',()=>{

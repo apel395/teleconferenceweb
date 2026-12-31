@@ -665,12 +665,19 @@ td b{font:700 11px 'Manrope'}
 }
 .home-header .brand-copy{min-width:0}
 .home-header .brand-copy b,.home-header .brand-copy small{white-space:normal}
-.home-header-actions{display:flex;align-items:center;flex:none}
-.home-header-actions :is(a,button){
+.home-header-actions{display:flex;align-items:center;gap:4px;flex:none}
+.home-header-actions .btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;white-space:nowrap}
+.home-header-actions button{
  display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:8px;
  background:transparent;color:#654a26
 }
-.home-header-actions :is(a,button):hover,.home-navigation a:hover{background:#f4ead7}
+.home-header-actions button:hover,.home-navigation a:hover{background:#f4ead7}
+@media(max-width:620px){
+ .home-header .header-inner{padding-inline:10px;gap:6px}
+ .home-header-actions{gap:1px}
+ .home-header-actions .btn{display:grid;place-items:center;width:44px;height:44px;padding:0}
+ .home-header-actions .btn span{display:none}
+}
 .home-navigation{
  position:absolute;z-index:2;right:12px;top:100%;width:min(275px,calc(100% - 24px));
  max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow:auto;
