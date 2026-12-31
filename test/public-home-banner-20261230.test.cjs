@@ -37,9 +37,17 @@ test('public home uses the portrait panel and Layanan Satu Pintu wording',()=>{
   assert.match(app,/Portal Layanan Satu Pintu · \{ORG_WEB\}/);
   assert.doesNotMatch(app,/Portal Layanan Haji & Umrah/);
   assert.match(style,/\.portal-hero-inner\{[^}]*display:grid;/);
-  assert.match(style,/\.portal-hero-art\{[^}]*aspect-ratio:3\/2;object-fit:cover;/);
+  assert.match(style,/\.portal-hero-art\{[^}]*aspect-ratio:auto;object-fit:cover;/);
   assert.match(style,/@media\(max-width:700px\)\{[\s\S]*?\.public-main\{padding-bottom:calc\(42px \+ env\(safe-area-inset-bottom,0px\)\)\}/);
   assert.match(style,/\.site-footer\{padding:36px 20px calc\(26px \+ env\(safe-area-inset-bottom,0px\)\)\}/);
+});
+
+test('beranda carousel advances automatically and keeps running after a manual slide choice',()=>{
+  const carousel=read('src/components/KanwilNewsCarousel.tsx');
+  assert.match(carousel,/window\.setInterval\(/);
+  assert.match(carousel,/setIndex\(current => \(current \+ 1\) % slides\.length\)/);
+  assert.doesNotMatch(carousel,/onMouseEnter|setHovered|setPaused\(true\)/);
+  assert.match(carousel,/function selectSlide\(next:number\) \{\s*setIndex\(next\);/);
 });
 
 test('beranda hero and profile photos are optimized WebP assets',()=>{

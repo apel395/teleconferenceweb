@@ -41,7 +41,6 @@ export function KanwilNewsCarousel() {
   const [news, setNews] = useState<Slide[]>([]);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const [hovered, setHovered] = useState(false);
   const slides = [feature, ...news];
   const touchStart = useRef<{x:number;y:number}|null>(null);
 
@@ -65,24 +64,19 @@ export function KanwilNewsCarousel() {
   }, []);
 
   useEffect(() => {
-    if (paused || hovered || slides.length < 2) return;
+    if (paused || slides.length < 2) return;
     const interval = window.setInterval(() => {
       if (!document.hidden) setIndex(current => (current + 1) % slides.length);
     }, 7500);
     return () => window.clearInterval(interval);
-  }, [paused, hovered, slides.length]);
+  }, [paused, slides.length]);
 
   function selectSlide(next:number) {
-    setPaused(true);
     setIndex(next);
   }
 
   return <section className="section portal-transformation" aria-label="Transformasi Haji & Berita Terkini">
-    <div className="portal-news-carousel" aria-label="Sorotan Kanwil Riau"
-      onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
-      onFocusCapture={event => {
-        if (event.target instanceof HTMLElement && event.target.matches(':focus-visible')) setPaused(true);
-      }}>
+    <div className="portal-news-carousel" aria-label="Sorotan Kanwil Riau">
       <div className="portal-news-viewport"
         onTouchStart={event => {
           const touch=event.touches[0];
@@ -106,7 +100,7 @@ export function KanwilNewsCarousel() {
               {featured?<div className="portal-news-copy portal-news-feature-copy">
                 <span className="portal-news-number" aria-hidden="true">10</span>
                 <div className="portal-news-feature-text">
-                  <h3>{slide.title}</h3>
+                  <h3>{featured?<>Transformasi<br/>Haji di Era Prabowo</>:slide.title}</h3>
                   <p>Arah baru penyelenggaraan haji dan umrah yang lebih adil, transparan, modern, dan berorientasi pada pelayanan jemaah.</p>
                   <a href={slide.href} className="btn gold" tabIndex={position===index?0:-1}>Lihat Selengkapnya <ArrowRight size={16} aria-hidden="true"/></a>
                 </div>
