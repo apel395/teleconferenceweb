@@ -6,7 +6,7 @@ import {
   AlertTriangle, ArrowRight, BarChart3, BookOpenText, Building2, CalendarDays,
   CheckCircle2, ClipboardCheck, ClipboardList, FileCheck2,
   FilePlus2, FileText, GraduationCap, Headphones, Home, Landmark, LayoutGrid, ListChecks,
-  LogIn, Mail, MapPin, MapPinned, Megaphone, Menu, MessageCircleQuestion, MoonStar, Plane,
+  LogIn, Mail, MapPinned, Megaphone, Menu, MessageCircleQuestion, MoonStar, Plane,
   Search, Users, X, Phone, Globe, Video
 } from 'lucide-react';
 import { BrowserRouter, Link, Navigate, Route, Routes, useParams, useSearchParams, useLocation } from 'react-router-dom';
@@ -111,19 +111,42 @@ function Header(){
   return <header className="site-header"><div className="header-inner"><Brand/><nav className={open?'main-nav open':'main-nav'}><Link to="/" onClick={()=>setOpen(false)}>Beranda</Link><Link to="/layanan" onClick={()=>setOpen(false)}>Layanan</Link><Link to="/bantuan" onClick={()=>setOpen(false)}>Bantuan</Link><Link className="mobile-nav-account" to={isAuth?home:'/masuk'} onClick={()=>setOpen(false)}>{isAuth?'Dashboard':'Masuk'}</Link><Link className="mobile-nav-account" to="/hubungi-admin" onClick={()=>setOpen(false)}>Hubungi Admin</Link><Link to="/tentang" onClick={()=>setOpen(false)}>Tentang</Link></nav><div className="header-actions"> <Link to={isAuth?home:'/masuk'} className="btn ghost header-login"><LogIn size={16}/> {isAuth?'Dashboard':'Masuk'}</Link><Link to="/hubungi-admin" className="btn gold header-register" aria-label="Hubungi Admin" title="Hubungi Admin"><MessageCircleQuestion size={16} aria-hidden="true"/><span className="header-action-label">Hubungi Admin</span></Link></div><button className="mobile-menu" onClick={()=>setOpen(!open)} aria-label={open?'Tutup menu':'Buka menu'} aria-expanded={open}>{open?<X/>:<Menu/>}</button></div></header>;
 }
 
-const socialLinks=[
-  {label:'Instagram Kemenhaj Riau',href:'https://www.instagram.com/kemenhajriau',icon:'instagram'},
-  {label:'YouTube Kemenhaj Riau',href:'https://www.youtube.com/@kemenhajriau',icon:'youtube'},
-  {label:'TikTok Kemenhaj Riau',href:'https://www.tiktok.com/@kemenhajriau',icon:'tiktok'},
-  {label:'Facebook Kemenhaj Riau',href:'https://www.facebook.com/kemenhajriau',icon:'facebook'},
-];
-function SocialIcon({name}:{name:string}){
-  if(name==='instagram')return <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>;
-  if(name==='youtube')return <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/></svg>;
-  if(name==='tiktok')return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4c.5 2.2 2 3.4 4 3.6v3c-1.6 0-2.9-.4-4-1.2v5.1a5.5 5.5 0 1 1-4.8-5.4v3.1a2.5 2.5 0 1 0 1.8 2.4V4z" fill="currentColor" stroke="none"/></svg>;
-  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-2.2 0-4 1.8-4 4v2H7v4h3v6h4v-6h3l1-4h-4V8c0-.6.4-1 1-1z" fill="currentColor" stroke="none"/></svg>;
+function Footer(){
+  return <footer className="site-footer">
+    <div className="footer-grid">
+      <div className="footer-brand">
+        <Brand light/>
+        <p>Portal layanan digital untuk pelaporan, administrasi penyelenggara, dan edukasi masyarakat di Provinsi Riau.</p>
+        <div className="footer-contact">
+          <span><strong>{ORG_NAME}</strong></span>
+          <span>{ORG_OFFICE}</span>
+          <span>{ORG_ADDRESS}, Pekanbaru, Riau</span>
+          <span>Telp: <a href={'tel:'+ORG_PHONE.replace(/[^0-9+]/g,'')}>{ORG_PHONE}</a></span>
+          <span><a href={ORG_WEB} target="_blank" rel="noreferrer">{ORG_WEB}</a> · <a href={'mailto:'+ORG_EMAIL}>{ORG_EMAIL}</a></span>
+        </div>
+      </div>
+      <div>
+        <b>Layanan</b>
+        <Link to="/layanan">Semua layanan</Link>
+        <Link to="/direktori-travel">Direktori travel</Link>
+        <Link to="/bantuan">Bantuan penggunaan</Link>
+        <Link to="/layanan/cek-data-jemaah">Cek Data Jemaah</Link>
+      </div>
+      <div>
+        <b>Informasi</b>
+        <Link to="/tentang">Tentang layanan</Link>
+        <Link to="/cek-status">Cek status pengajuan</Link>
+        <Link to="/layanan/permasalahan-umrah-haji-khusus">Laporkan masalah</Link>
+        <Link to="/masuk">Area petugas</Link>
+      </div>
+      <div>
+        <b>Prinsip layanan</b>
+        <p>Data terstruktur, status dapat ditelusuri, dan proses administrasi tetap mengikuti ketentuan serta verifikasi petugas.</p>
+      </div>
+    </div>
+    <div className="footer-bottom"><span>© 2026 {ORG_OFFICE}</span><span>Portal Layanan Satu Pintu · {ORG_WEB}</span></div>
+  </footer>;
 }
-function Footer(){return <footer className="site-footer home-footer"><div className="footer-main"><div className="footer-top"><Brand/><div className="footer-social-wrap"><span className="footer-divider" aria-hidden="true"/><div className="footer-social" aria-label="Media sosial Kemenhaj Riau">{socialLinks.map(item=><a key={item.label} href={item.href} target="_blank" rel="noreferrer" aria-label={item.label} title={item.label}><SocialIcon name={item.icon}/></a>)}</div><span className="footer-handle">@kemenhajriau</span></div></div><div className="footer-contact-row"><div className="footer-contact-item"><MapPin size={17} aria-hidden="true"/><span>{ORG_ADDRESS}, Pekanbaru, Provinsi Riau</span></div><div className="footer-contact-item"><Phone size={17} aria-hidden="true"/><a href={'tel:'+ORG_PHONE.replace(/[^\d+]/g,'')}>{ORG_PHONE}</a></div><div className="footer-contact-item"><Mail size={17} aria-hidden="true"/><a href={'mailto:'+ORG_EMAIL}>{ORG_EMAIL}</a></div></div><div className="footer-bottom"><span>© 2026 {ORG_OFFICE}</span><span>Portal Layanan Satu Pintu · {ORG_WEB}</span></div></div></footer>}
 
 function Layout({children,footer=false}:{children:React.ReactNode;footer?:boolean}){ return <><Header/><main className={footer?undefined:'public-main'}>{children}</main>{footer&&<Footer/>}</> }
 function ScrollToTop(){
