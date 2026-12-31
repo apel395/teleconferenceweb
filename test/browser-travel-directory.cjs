@@ -4,7 +4,7 @@ const base='http://127.0.0.1:4177',server=spawn(process.execPath,['node_modules/
 const id='00000000-0000-0000-0000-000000000123';let browser,companies=[];
 async function scenario(role=null,mobile=false){
  const user=role?{id:'00000000-0000-0000-0000-000000000001',email:'testing@example.org',name:'Testing Admin',role,company_id:null,account_provisioned:true}:null;
- const context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1440,height:1000}}),page=await context.newPage(),calls=[],errors=[];
+ const context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1440,height:1000}}),page=await context.newPage(),calls=[],errors=[];let blockDelete=true;
  page.on('pageerror',e=>errors.push(e.message));
  if(user)await context.addInitScript(user=>{localStorage.setItem('kemenhaj-token','e30.'+btoa(JSON.stringify({exp:Math.floor(Date.now()/1000)+3600}))+'.testing');localStorage.setItem('kemenhaj-user',JSON.stringify(user));},user);
  await context.route('**/api/**',async route=>{
@@ -20,6 +20,10 @@ async function scenario(role=null,mobile=false){
   else if(path===`/users/companies/${id}`&&method==='PATCH'){
    assert.equal(role,'admin');assert.equal(body.license_status,'VERIFIED');assert.ok(body.license_number);assert.ok(body.license_source.startsWith('https://'));
    companies[0]={...companies[0],...body};data={company:companies[0]};
+  }else if(path===`/users/companies/${id}`&&method==='DELETE'){
+   assert.equal(role,'admin');assert.equal(companies.length,1);
+   if(blockDelete){blockDelete=false;status=409;data={error:'Travel tidak dapat dihapus karena masih memiliki data terkait: Akun pengguna (1).'};}
+   else{const name=companies[0].name;companies=[];data={deleted:true,id,name};}
   }else if(path==='/portal/directory')data={companies:companies.filter(c=>c.license_status==='VERIFIED')};
   else{status=404;data={error:`Unexpected contract ${method} ${path}`};}
   await route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});
@@ -47,6 +51,11 @@ async function run(){
  await a.page.goto(base+'/direktori-travel');await a.page.getByRole('link',{name:'Tambah / Kelola Travel',exact:true}).click();await a.page.getByRole('heading',{name:'Data Travel PPIU/PIHK',exact:true}).last().waitFor();assert.equal(a.calls.some(c=>c.path==='/users'),false);await finish(a);
  const guest=await scenario(null,true);await guest.page.goto(base+'/direktori-travel');await guest.page.getByRole('cell',{name:'Uji coba Travel Riau',exact:true}).waitFor();await guest.page.getByRole('button',{name:'Lihat detail Uji coba Travel Riau',exact:true}).click();await guest.page.getByRole('dialog').getByText('Uji coba Travel Riau',{exact:true}).waitFor();assert.equal(await guest.page.getByRole('link',{name:'Tambah / Kelola Travel',exact:true}).count(),0);assert.equal(guest.calls.some(c=>c.path==='/users/companies'),false);await finish(guest);
  for(const role of ['travel','operator']){const other=await scenario(role);await other.page.goto(base+`/${role}/data-travel`);assert.equal(await other.page.getByRole('button',{name:'Tambah Travel',exact:true}).count(),0);assert.equal(other.calls.some(c=>c.path==='/users/companies'),false);await finish(other);}
- console.log('PASS travel entry: mobile create/NIB validation, identity edit, explicit license verification, table filters, admin shortcut, guest directory and non-admin guards.');
+ companies=[{id,name:'Uji coba Travel Riau',organization_type:'PIHK',nib:'1234567890123',office_address:'Uji coba Pekanbaru',region:'Riau',public_phone:'',license_status:'VERIFIED',license_number:'TESTING-PIHK-123',license_source:'https://drive.google.com/testing-license',license_valid_until:null,created_at:''}];
+ const del=await scenario('admin',true);await del.page.goto(base+'/admin/data-travel');await del.page.getByRole('button',{name:'Hapus travel Uji coba Travel Riau',exact:true}).click();
+ const dialog=del.page.getByRole('dialog');await dialog.getByText('Uji coba Travel Riau',{exact:true}).waitFor();await dialog.getByRole('button',{name:'Batal',exact:true}).click();await dialog.waitFor({state:'detached'});
+ await del.page.getByRole('button',{name:'Hapus travel Uji coba Travel Riau',exact:true}).click();await del.page.getByRole('dialog').getByRole('button',{name:'Hapus travel',exact:true}).click();await del.page.getByRole('alert').filter({hasText:'masih memiliki data terkait'}).waitFor();await del.page.getByRole('button',{name:'Hapus travel Uji coba Travel Riau',exact:true}).waitFor();
+ await del.page.getByRole('dialog').getByRole('button',{name:'Hapus travel',exact:true}).click();await del.page.getByText('Data travel Uji coba Travel Riau telah dihapus.',{exact:true}).waitFor();await del.page.getByText('Belum ada data travel. Klik Tambah Travel untuk mengisi data.',{exact:true}).waitFor();assert.equal(del.calls.filter(c=>c.method==='DELETE').length,2);await del.page.getByRole('dialog').waitFor({state:'detached'});await finish(del);
+ console.log('PASS travel entry: mobile create/NIB validation, identity edit, explicit license verification, table filters, admin shortcut, guest directory, non-admin guards, and dependency-aware delete confirmation.');
 }
 run().catch(async e=>{console.error(e);if(browser)for(const c of browser.contexts())for(const p of c.pages())console.error('FAIL PAGE',p.url(),await p.locator('body').innerText().catch(()=>''));process.exitCode=1;}).finally(async()=>{await browser?.close();server.kill('SIGTERM');});
