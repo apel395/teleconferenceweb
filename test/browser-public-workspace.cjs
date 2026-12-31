@@ -66,9 +66,11 @@ assert.equal(await transformation.getByRole('button',{name:/Berita sebelumnya|Be
 await transformation.getByRole('button',{name:'Sorotan 3: Berita lebih lama',exact:true}).click();
 await transformation.getByRole('heading',{name:'Berita lebih lama'}).waitFor();
 assert.equal(await transformation.getByRole('heading',{name:'Berita draf'}).count(),0);
-assert.equal(await transformation.getByRole('button',{name:'Putar otomatis'}).isVisible(),true);
+assert.equal(await transformation.getByRole('button',{name:'Jeda putar otomatis'}).isVisible(),true);
 await desktopHome.page.clock.runFor(7600);
-assert.equal(await transformation.getByRole('heading',{name:'Berita lebih lama'}).isVisible(),true);
+await transformation.getByRole('heading',{name:'Transformasi Haji di Era Prabowo'}).waitFor();
+await desktopHome.page.clock.runFor(7600);
+await transformation.getByRole('heading',{name:'Berita Kanwil terbaru'}).waitFor();
 assert.equal(await desktopHome.page.getByRole('region',{name:'Fitur Layanan'}).getByRole('link').count(),8);
 assert.equal(await desktopHome.page.locator('.site-header a[href="/request-video-call"]').count(),0);
 assert.equal(await desktopHome.page.getByRole('region',{name:'Fitur Layanan'}).getByRole('link',{name:'Layanan Konsultasi'}).getAttribute('href'),'/request-video-call');
