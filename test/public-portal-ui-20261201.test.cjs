@@ -9,7 +9,7 @@ test('public header keeps the account entry and removes video call from navigati
  const header=app.slice(app.indexOf('function Header()'),app.indexOf('function Footer()'));
  assert.match(header,/to=\{isAuth\?home:'\/masuk'\}/);
  assert.doesNotMatch(header,/request-video-call/);
- assert.match(app,/title:'Konsultasi Petugas',path:'\/request-video-call'/);
+ assert.match(app,/title:'Layanan Konsultasi',path:'\/request-video-call'/);
 });
 test('public home and about highlight Kemenhaj and pilgrims',()=>{
  const app=read('src/App.tsx');

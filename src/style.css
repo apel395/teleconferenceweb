@@ -404,3 +404,144 @@ td b{font:700 11px 'Manrope'}
  .portal-home-service{min-height:68px;font-size:.875rem}
  .portal-home-service svg:last-child{display:none}
 }
+
+/* Beranda mockup refresh */
+.site-header{background:rgba(255,251,243,.96);border-bottom-color:#f0e3cc}
+.header-inner{max-width:1280px;gap:20px}
+.main-nav{gap:6px}
+.main-nav a{padding:9px 15px;border:0;border-radius:999px;color:#4b382b;font-size:.875rem;white-space:nowrap}
+.main-nav a:hover{background:#f6ead3;border-color:transparent;color:#3b2417}
+.main-nav a.nav-current{background:linear-gradient(135deg,#e8b84f,#cc942c);color:#382211;box-shadow:0 5px 12px rgba(177,127,38,.28)}
+.nav-dropdown{position:relative}
+.nav-dropdown summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:4px;padding:9px 14px;border-radius:999px;font-size:.875rem;font-weight:700;color:#4b382b;white-space:nowrap}
+.nav-dropdown summary::-webkit-details-marker{display:none}
+.nav-dropdown summary:hover,.nav-dropdown[open] summary{background:#f6ead3;color:#3b2417}
+.nav-dropdown-menu{position:absolute;top:calc(100% + 10px);left:0;z-index:70;min-width:225px;display:flex;flex-direction:column;gap:2px;padding:8px;border:1px solid #ead9bb;border-radius:14px;background:#fffdf8;box-shadow:0 18px 40px rgba(70,45,18,.16)}
+.nav-dropdown-menu a{padding:9px 12px!important;border-radius:9px;font-size:.82rem!important;font-weight:600!important;color:#4b382b!important}
+.nav-dropdown-menu a:hover{background:#f8eedb}
+.header-search{width:40px;height:40px;display:grid;place-items:center;border-radius:999px;border:1px solid #e6d4b4;background:#fffdf8;color:#6a4a24}
+.header-search:hover{background:#f7e6c4}
+.header-actions{gap:8px}
+
+.portal-hero{position:relative;overflow:hidden;background:radial-gradient(circle at 0 0,rgba(214,171,86,.18),transparent 32%),radial-gradient(circle at 100% 0,rgba(214,171,86,.2),transparent 34%),linear-gradient(180deg,#fffdf8 0%,#f8efd9 100%);border-radius:0 0 44px 44px}
+.portal-hero-inner{width:min(1280px,100%);padding:10px 24px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:16px;align-items:stretch;min-height:500px}
+.portal-hero-content{align-self:center;padding:20px 0 44px;min-width:0}
+.portal-hero-kicker{display:inline-flex;padding:7px 17px;border:1px solid #d4a650;border-radius:999px;background:rgba(255,255,255,.55);color:#996921;font-size:.76rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.portal-hero h1{margin:18px 0 12px;font:800 clamp(2.5rem,4.6vw,4.35rem)/1.03 'Manrope',sans-serif;letter-spacing:-.045em;color:#3b2417}
+.portal-hero-line{display:block}
+.portal-hero h1 em{display:inline-block;margin-top:9px;padding:3px 26px 7px 18px;font-style:normal;color:#fff;background:linear-gradient(105deg,#cf932b 0%,#b9791c 55%,#dda942 100%);border-radius:8px 28px 28px 8px;box-shadow:0 10px 20px rgba(150,100,24,.24);letter-spacing:-.03em}
+.portal-hero-office{margin:0;font:700 1.05rem 'Manrope',sans-serif;color:#3b2417}
+.portal-hero-copy{max-width:43ch;margin:10px 0 0;color:#5f4c3e;font-size:.98rem;line-height:1.65}
+.portal-hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.portal-hero .btn{min-height:46px;font-size:.875rem;border-radius:999px;padding:12px 20px}
+.portal-hero .btn.gold{background:linear-gradient(135deg,#e6b64c,#c58b25);border:1px solid #b67e20;color:#372210;box-shadow:0 8px 18px rgba(170,120,35,.25)}
+.portal-hero .btn.light{border-color:#e6d6b6;background:#fffdf8}
+.portal-hero .home-help{display:flex;align-items:center;gap:6px;margin:14px 0 0;font-size:.875rem}
+.portal-hero .home-help a{color:#65451d;text-decoration:underline;text-underline-offset:3px}
+.portal-hero .home-help svg{color:#6c4d25}
+.portal-hero-portrait{min-width:0;margin:0;overflow:hidden;background:transparent;border:0;border-radius:0;box-shadow:none;display:flex;align-items:stretch}
+.portal-hero-art{display:block;width:100%;height:100%;min-height:480px;aspect-ratio:auto;object-fit:cover;object-position:center bottom;border-radius:0 0 0 46px}
+
+.portal-transformation{max-width:1180px;padding-top:16px;padding-bottom:12px}
+.portal-news-carousel{border:2px solid #f0dfbd;border-radius:30px;background:linear-gradient(115deg,#fffdf8 0%,#f8ecd5 100%);box-shadow:0 16px 34px rgba(101,70,24,.12)}
+.portal-news-slide{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);min-height:310px}
+.portal-news-copy{padding:clamp(22px,4vw,44px)}
+.portal-news-copy h3{font-size:clamp(1.55rem,3.2vw,2.55rem);margin:0 0 12px}
+.portal-news-copy p{margin:0 0 18px;color:#5f4c3e;font-size:.95rem;line-height:1.65}
+.portal-news-feature-copy{display:flex;align-items:center;gap:clamp(8px,2vw,20px);padding-right:8px}
+.portal-news-number{flex:0 0 auto;font:800 clamp(4.2rem,8vw,6.8rem)/.8 'Manrope',sans-serif;letter-spacing:-.07em;color:#c5881f;background:linear-gradient(180deg,#5e3b13 0%,#c48925 55%,#e3b357 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.portal-news-feature-text h3{margin:0 0 8px;font-style:italic}
+.portal-news-feature-text .btn{margin-top:2px;min-height:42px;border-radius:999px;background:linear-gradient(135deg,#dfae48,#bd8120);border:1px solid #b3791d}
+.portal-news-visual{border-radius:0 28px 28px 0}
+.portal-news-visual img{object-position:center}
+.portal-news-controls{border-top:0;min-height:34px;margin-top:8px;gap:2px}
+.portal-news-dot::before{background:#d6c29b}
+.portal-news-dot[aria-current="true"]::before{background:#b57b1f}
+.portal-news-play{min-width:36px;color:#8a6427;opacity:.75}
+
+.portal-home-services{max-width:1180px;padding-top:24px;padding-bottom:46px}
+.portal-section-heading{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:24px}
+.portal-section-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#f4e3bd;color:#9a6418}
+.portal-section-heading h2{font:800 clamp(1.8rem,3.4vw,2.6rem)/1.15 'Manrope',sans-serif;margin:0;color:#3b2417}
+.portal-section-heading p{margin:0;max-width:62ch;color:#6e5a4c;line-height:1.65;font-size:.96rem}
+.portal-home-service-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.portal-home-service{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;min-height:218px;padding:22px 16px 44px;border:1px solid #efe1c8;border-radius:18px;background:linear-gradient(180deg,#fffdf8,#fbf4e5);color:#3b2417;font-weight:400;box-shadow:0 8px 24px rgba(100,70,25,.05);transition:.18s ease}
+.portal-home-service:hover{transform:translateY(-3px);border-color:#d9b97f;background:#fffdf8;box-shadow:0 16px 34px rgba(100,70,25,.12)}
+.portal-home-service-icon{width:52px;height:52px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#e8b955,#c78923);color:#fff;box-shadow:0 8px 16px rgba(165,115,30,.25)}
+.portal-home-service h3{font:800 1rem/1.3 'Manrope',sans-serif;margin:4px 0 0;color:#3b2417}
+.portal-home-service p{margin:0;font-size:.82rem;line-height:1.55;color:#7b6759}
+.portal-home-service-arrow{position:absolute;right:16px;bottom:14px;width:26px;height:26px;display:grid;place-items:center;border-radius:999px;background:#e6b34a;color:#3b2417}
+
+.portal-kanwil-profile{max-width:1180px;padding-top:30px;padding-bottom:56px}
+.portal-kanwil-photo{border:4px solid #f2e0bc;border-radius:130px 18px 50px 18px;box-shadow:0 18px 38px rgba(100,70,25,.12);background:#f5e5c8}
+.portal-kanwil-photo img{border-radius:126px 14px 46px 14px}
+
+.site-footer{background:linear-gradient(180deg,#fffaf1,#f8eedb);color:#4d3a2d;border-top:1px solid #efe0c6;padding:34px 24px 22px}
+.footer-main{max-width:1180px;margin:auto}
+.footer-top{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.site-footer .brand{align-items:center}
+.site-footer .brand-copy b{color:#3b2417}
+.site-footer .brand-copy small{color:#7d6858}
+.footer-social-wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.footer-social{display:flex;align-items:center;gap:10px}
+.footer-social a{width:36px;height:36px;display:grid;place-items:center;border:1px solid #dcc9a6;border-radius:999px;background:#fffdf8;color:#6a4a24}
+.footer-social a:hover{background:#f3dfb5}
+.footer-social svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.footer-handle{font-size:.82rem;font-weight:700;color:#4b382b}
+.footer-contact-row{display:grid;grid-template-columns:1.35fr 1fr 1.2fr;gap:18px;margin-top:22px;padding-top:18px;border-top:1px solid #eadbc0}
+.footer-contact-item{display:flex;align-items:flex-start;gap:9px;font-size:.82rem;line-height:1.5;color:#5a4638}
+.footer-contact-item svg{flex:none;color:#a56d18;margin-top:2px}
+.footer-contact-item a{color:#5a4638}
+.footer-contact-item a:hover{color:#8d5d1a}
+.site-footer .footer-bottom{margin-top:22px;padding-top:14px;border-top:1px solid #eadbc0;color:#8c7764;font-size:.72rem}
+
+@media(max-width:980px){
+ .main-nav{gap:0}
+ .main-nav a,.nav-dropdown summary{padding:11px;border-radius:9px}
+ .nav-dropdown-menu{position:static;min-width:0;border:0;box-shadow:none;background:transparent;padding:0 0 0 12px;margin:0}
+ .nav-dropdown-menu a{padding:9px 12px!important}
+ .portal-home-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:900px){
+ .portal-hero-inner{grid-template-columns:minmax(0,1fr);gap:0;padding:8px 18px 0;min-height:0}
+ .portal-hero-content{padding:24px 0 12px}
+ .portal-hero-art{min-height:0;height:auto;aspect-ratio:2/1;border-radius:0 0 28px 28px}
+}
+@media(max-width:700px){
+ .site-header .mobile-menu{order:-1}
+ .site-header .brand{order:0}
+ .site-header .header-actions{order:2;margin-left:0}
+ .header-register{display:none}
+ .header-search{width:42px;height:42px}
+ .portal-hero{border-radius:0 0 28px 28px}
+ .portal-hero h1{font-size:clamp(2.25rem,10vw,3.1rem)}
+ .portal-hero .btn{width:100%;justify-content:center}
+ .portal-hero-actions{gap:8px}
+ .portal-transformation{padding-left:14px;padding-right:14px}
+ .portal-news-carousel{border-radius:22px}
+ .portal-news-feature-copy{gap:10px;padding:18px}
+ .portal-news-number{font-size:4rem}
+ .portal-news-feature-text h3{font-size:1.45rem}
+ .portal-section-heading{padding:0 6px}
+ .portal-home-service{min-height:200px;padding:18px 12px 40px}
+ .portal-home-service h3{font-size:.95rem}
+ .portal-home-service p{font-size:.78rem}
+ .portal-kanwil-photo img{border-radius:96px 12px 36px 12px}
+ .footer-contact-row{grid-template-columns:1fr;gap:12px}
+ .footer-top{align-items:flex-start;flex-direction:column}
+}
+@media(min-width:901px){.portal-hero-art{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 7%);mask-image:linear-gradient(to right,transparent 0,#000 7%)}}
+@media(max-width:460px){
+ .portal-home-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .portal-home-service{min-height:0;padding:16px 10px 40px}
+ .portal-home-service h3{font-size:.86rem}
+ .portal-home-service p{font-size:.72rem;line-height:1.45}
+ .portal-home-service-icon{width:44px;height:44px}
+}
+@media(max-width:350px){
+ .portal-home-service-grid{grid-template-columns:1fr}
+ .portal-home-service{padding:18px 14px 40px}
+}
+@media(prefers-reduced-motion:reduce){
+ .portal-home-service,.portal-hero .btn{transition:none}
+}
