@@ -6,6 +6,7 @@ let intake={id,reference:'AKT-0123456789ABCDEF',path:'LICENSED',organization_typ
 async function scenario(role){const context=await browser.newContext({viewport:{width:390,height:844}}),page=await context.newPage(),calls=[];page.on('pageerror',e=>{throw e});const user={id:'90000000-0000-0000-0000-000000000002',name:'Testing operator',email:'testing-operator@example.org',role,account_provisioned:true,access_version:1};if(role)await context.addInitScript(user=>{localStorage.setItem('kemenhaj-token','e30.'+btoa(JSON.stringify({exp:Math.floor(Date.now()/1000)+86400}))+'.testing');localStorage.setItem('kemenhaj-user',JSON.stringify(user))},user);
  await context.route('**/api/**',async route=>{const req=route.request(),u=new URL(req.url()),p=u.pathname.slice(4),m=req.method();let b;try{b=req.postDataJSON()}catch{}calls.push({p,m,b});let d={};
  if(p==='/settings/access/me')d={user,modules:['overview','licenses','manifests'],role,cache:{scope_key:'testing',revision:1,max_age_seconds:30,server_time:new Date().toISOString()}};
+ else if(p==='/travel-requests/match'){assert.equal(m,'POST');assert.equal(b.nib,'0123456789012');d={travel:{name:'Testing Travel',organization_type:'PPIU',region:'Riau',license_status:'UNVERIFIED'},ambiguous:false}}
  else if(p==='/travel-requests/public'){assert.equal(b.nib,'0123456789012');assert.equal(b.organization_type,'PPIU');assert.ok(b.drive_url.startsWith('https://drive.google.com/'));assert.equal(b.password,undefined);intake={...intake,form_data:b,path:b.path};d={request:{reference:intake.reference,status:'SUBMITTED'},tracking_token:'a'.repeat(64)}}
  else if(p==='/travel-requests/status'){
   assert.equal(m,'POST');
@@ -71,6 +72,7 @@ async function scenario(role){const context=await browser.newContext({viewport:{
  assert.equal(await g.page.locator('.travel-request-page').evaluate(page=>page.getBoundingClientRect().width===document.documentElement.clientWidth),true);
 await g.page.getByLabel('Kepemilikan izin',{exact:true}).selectOption('UNLICENSED');assert.equal(await g.page.getByLabel('Nomor izin terbit *',{exact:true}).count(),0);
  for(const [label,value] of [['Nama perusahaan *','Testing Travel'],['NIB (13 digit) *','0123456789012'],['Alamat kantor *','Uji Coba Riau'],['Kabupaten / kota *','Pekanbaru'],['Nama pimpinan *','Testing Direktur'],['Nama penanggung jawab akun *','Testing Kontak'],['No. HP / WhatsApp *','081234567890'],['Email calon akun admin travel *','testing@example.org'],['NPWP *','Testing NPWP'],['Nomor akta pendirian *','Testing Akta'],['Nama notaris *','Testing Notaris'],['Nomor pengesahan badan hukum *','Testing AHU']])await g.page.getByLabel(label,{exact:true}).fill(value);
+ await g.page.getByText(/NIB terdaftar pada direktori: Testing Travel/).waitFor();
  const loginLink=g.page.getByRole('link',{name:'Kembali ke halaman login',exact:true});
  assert.equal(await loginLink.getAttribute('href'),'/masuk');
  const driveInput=g.page.getByLabel('Link folder Google Drive seluruh berkas *',{exact:true});

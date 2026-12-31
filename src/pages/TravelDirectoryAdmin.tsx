@@ -6,7 +6,8 @@ import type {Organization} from './PortalPages';
 import {LicenseEditor} from './OrganizationAccounts';
 import {ActionFeedback} from './UmrahTravelPages';
 import {IconButton} from '../components/IconButton';
-import {Pencil,X} from 'lucide-react';
+import {Modal} from '../components/ui';
+import {Pencil,Trash2,X} from 'lucide-react';
 
 const statusNames:Record<string,string>={UNVERIFIED:'Belum diverifikasi',VERIFIED:'Terverifikasi',SUSPENDED:'Ditangguhkan',EXPIRED:'Kedaluwarsa'};
 const emptyTravel=()=>({name:'',organization_type:'PPIU',nib:'',office_address:'',region:'Riau',public_phone:''});
@@ -16,21 +17,24 @@ export default function TravelDirectoryAdmin(){
  const [rows,setRows]=useState<Organization[]>([]),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('');
  const [q,setQ]=useState(''),[type,setType]=useState(''),[status,setStatus]=useState(''),[creating,setCreating]=useState(false),[form,setForm]=useState(emptyTravel),[selected,setSelected]=useState<Organization|null>(null);
  const [identity,setIdentity]=useState({name:'',nib:'',office_address:'',public_phone:''});
+ const [deleting,setDeleting]=useState<Organization|null>(null);
  const saving=useRef(false),editor=useRef<HTMLElement>(null);
+ async function refreshRows(){const d=await api<{companies:Organization[]}>('/users/companies');setRows(d.companies.filter(o=>['PPIU','PIHK'].includes(o.organization_type)));}
  useEffect(()=>{let active=true;api<{companies:Organization[]}>('/users/companies').then(d=>{if(active)setRows(d.companies.filter(o=>['PPIU','PIHK'].includes(o.organization_type)));}).catch(e=>{if(active)setError((e as Error).message);}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;};},[]);
  useEffect(()=>{if(selected||creating)editor.current?.focus();},[selected?.id,creating]);
  function select(org:Organization){setSelected(org);setCreating(false);setIdentity({name:org.name,nib:org.nib||'',office_address:org.office_address||'',public_phone:org.public_phone||''});setError('');setMessage('');}
  function remember(org:Organization){setRows(current=>[...current.filter(o=>o.id!==org.id),org]);setSelected(org);setIdentity({name:org.name,nib:org.nib||'',office_address:org.office_address||'',public_phone:org.public_phone||''});}
  async function save(operation:()=>Promise<void>){if(saving.current)return;saving.current=true;setBusy(true);setError('');setMessage('');try{await operation();}catch(e){setError((e as Error).message);}finally{saving.current=false;setBusy(false);}}
+ async function confirmDelete(){if(!deleting||saving.current)return;saving.current=true;setBusy(true);setError('');setMessage('');try{const d=await api<{deleted:boolean;name:string}>(`/users/companies/${deleting.id}`,{method:'DELETE'});await refreshRows();if(selected?.id===deleting.id){setSelected(null);setCreating(false);}setMessage(`Data travel ${d.name||deleting.name} telah dihapus.`);setDeleting(null);}catch(e){setError((e as Error).message);}finally{saving.current=false;setBusy(false);}}
  const filtered=rows.filter(o=>(!type||o.organization_type===type)&&(!status||o.license_status===status)&&`${o.name} ${o.nib||''} ${o.license_number||''} ${o.office_address||''}`.toLowerCase().includes(q.trim().toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name,'id'));
  return <div className="managed-form">
   <h1>Data Travel PPIU/PIHK</h1>
   <p>Tambahkan identitas travel, lalu periksa dan verifikasi dokumen izinnya. Travel Riau dengan izin terverifikasi yang masih berlaku akan tampil pada direktori publik dan pilihan travel pengaduan.</p>
-  <ActionFeedback error={error} message={message}/>
+  <ActionFeedback error={deleting?'':error} message={message}/>
   <div className="airport-actions"><button className="btn primary" disabled={busy||loading} onClick={()=>{setSelected(null);setCreating(true);setForm(emptyTravel());setMessage('');setError('');}}>Tambah Travel</button><Link className="btn light" to="/direktori-travel" target="_blank" rel="noopener noreferrer">Lihat direktori publik</Link><Link className="btn light" to="/admin/akun">Kelola akun admin travel</Link></div>
   <section className="dash-panel spaced-panel"><h2>Daftar travel</h2>
    <div className="form-grid"><label>Cari travel<input type="search" value={q} onChange={e=>setQ(e.target.value)} placeholder="Nama, NIB, nomor izin atau alamat"/></label><label>Jenis travel<select aria-label="Jenis travel" value={type} onChange={e=>setType(e.target.value)}><option value="">Semua jenis</option><option>PPIU</option><option>PIHK</option></select></label><label>Status izin travel<select aria-label="Status izin travel" value={status} onChange={e=>setStatus(e.target.value)}><option value="">Semua status</option>{Object.entries(statusNames).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label></div>
-   {loading?<p role="status">Memuat data travel…</p>:<><p>{filtered.length} dari {rows.length} travel</p><div className="table-wrap-live"><table className="table-live"><thead><tr><th>Travel / jenis</th><th>NIB / nomor izin</th><th>Status izin</th><th>Direktori publik</th><th>Tindakan</th></tr></thead><tbody>{filtered.map(org=><tr key={org.id}><td><strong>{org.name}</strong><br/>{org.organization_type} · {org.region}</td><td>{org.nib||'—'}<br/>{org.license_number||'Belum ada nomor izin'}</td><td>{statusNames[org.license_status]||org.license_status}{org.license_valid_until&&<><br/>Berlaku sampai {org.license_valid_until}</>}</td><td>{publicVisible(org)?'Tampil':'Belum tampil'}</td><td><IconButton label={`Kelola travel ${org.name}`} className="btn light sm" disabled={busy} onClick={()=>select(org)}><Pencil size={15} aria-hidden="true"/></IconButton></td></tr>)}{!filtered.length&&<tr><td colSpan={5}>{rows.length?'Tidak ada travel yang sesuai filter.':'Belum ada data travel. Klik Tambah Travel untuk mengisi data.'}</td></tr>}</tbody></table></div></>}
+   {loading?<p role="status">Memuat data travel…</p>:<><p>{filtered.length} dari {rows.length} travel</p><div className="table-wrap-live"><table className="table-live"><thead><tr><th>Travel / jenis</th><th>NIB / nomor izin</th><th>Status izin</th><th>Direktori publik</th><th>Tindakan</th></tr></thead><tbody>{filtered.map(org=><tr key={org.id}><td><strong>{org.name}</strong><br/>{org.organization_type} · {org.region}</td><td>{org.nib||'—'}<br/>{org.license_number||'Belum ada nomor izin'}</td><td>{statusNames[org.license_status]||org.license_status}{org.license_valid_until&&<><br/>Berlaku sampai {org.license_valid_until}</>}</td><td>{publicVisible(org)?'Tampil':'Belum tampil'}</td><td><div className="row-actions"><IconButton label={`Kelola travel ${org.name}`} className="btn light sm" disabled={busy} onClick={()=>select(org)}><Pencil size={15} aria-hidden="true"/></IconButton><IconButton label={`Hapus travel ${org.name}`} className="btn light sm" disabled={busy} onClick={()=>{setError('');setMessage('');setDeleting(org);}}><Trash2 size={15} aria-hidden="true"/></IconButton></div></td></tr>)}{!filtered.length&&<tr><td colSpan={5}>{rows.length?'Tidak ada travel yang sesuai filter.':'Belum ada data travel. Klik Tambah Travel untuk mengisi data.'}</td></tr>}</tbody></table></div></>}
   </section>
   {(creating||selected)&&<section ref={editor} tabIndex={-1} className="dash-panel spaced-panel" aria-label={creating?'Form tambah travel':'Detail travel'}>
    <div className="airport-actions"><h2>{creating?'Tambah Travel':selected?.name}</h2><IconButton label="Tutup" disabled={busy} onClick={()=>{setCreating(false);setSelected(null);}}><X size={16} aria-hidden="true"/></IconButton></div>
@@ -39,5 +43,10 @@ export default function TravelDirectoryAdmin(){
     <h3>Verifikasi izin travel</h3><p>Periksa dokumen resmi sebelum memilih Terverifikasi / aktif. Nomor izin dan tautan HTTPS dokumen/sumber verifikasi wajib diisi. Status penangguhan atau izin kedaluwarsa tidak ditampilkan pada direktori publik.</p><fieldset disabled={busy}><LicenseEditor key={JSON.stringify(selected)} org={selected} save={async(id,data)=>{await save(async()=>{const d=await api<{company:Organization}>(`/users/companies/${id}`,{method:'PATCH',body:data});remember(d.company);setMessage('Verifikasi izin travel disimpan.');});}}/></fieldset>
    </>}
   </section>}
+  <Modal open={!!deleting} onClose={()=>{if(!busy)setDeleting(null);}} title="Hapus data travel?">
+   {deleting&&<><p>Data travel berikut akan dihapus permanen dari direktori Kanwil:</p><p><strong>{deleting.name}</strong> · {deleting.organization_type}</p><p>Penghapusan hanya dapat dilakukan bila tidak ada akun, laporan, jadwal, pengajuan, atau data lain yang terkait dengan travel ini.</p></>}
+   {error&&<p role="alert" className="form-error">{error}</p>}
+   <div className="modal-actions"><button type="button" className="btn light" disabled={busy} onClick={()=>setDeleting(null)}>Batal</button><button type="button" className="btn danger" disabled={busy} onClick={()=>void confirmDelete()}>{busy?'Menghapus…':'Hapus travel'}</button></div>
+  </Modal>
  </div>;
 }

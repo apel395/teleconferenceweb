@@ -689,3 +689,15 @@
  .account-directory-table [data-account-field]::before{content:attr(data-account-field) ' · ';font-weight:700}
  .account-directory-table .account-role-description{display:none}
 }
+
+/* Travel directory delete confirmation and row actions. */
+.row-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.modal-backdrop{position:fixed;inset:0;z-index:140;display:grid;place-items:center;padding:20px;background:rgba(45,29,21,.5);backdrop-filter:blur(2px)}
+.modal{position:relative;width:min(100%,440px);max-height:calc(100dvh - 40px);overflow:auto;border-radius:16px;border:1px solid var(--line);background:#fff;padding:22px;box-shadow:0 24px 60px rgba(45,29,21,.28)}
+.modal h2{margin:0 36px 12px 0;font:800 19px 'Manrope';color:#33251d}
+.modal p{margin:8px 0;font-size:12px;line-height:1.55;color:#5f534b;overflow-wrap:anywhere}
+.modal .form-error{margin:10px 0}
+.modal-close{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--brown);cursor:pointer}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
+.btn.danger{background:#b42318;color:#fff;box-shadow:0 7px 16px rgba(180,35,24,.18)}
+@media(max-width:480px){.modal{padding:18px}.modal-actions .btn{flex:1 1 auto}}

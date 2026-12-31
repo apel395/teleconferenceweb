@@ -54,7 +54,21 @@ export default function TravelAccountRequest({trackingOnly=false}:{trackingOnly?
  const [showDetails,setShowDetails]=useState(false);
  const [key,setKey]=useState('');
  const [driveError,setDriveError]=useState('');
+ const [travelMatch,setTravelMatch]=useState<{name:string;organization_type:string;region:string;license_status:string;license_number?:string}|null>(null);
+ const [matchChecked,setMatchChecked]=useState(false);
+ const [matchAmbiguous,setMatchAmbiguous]=useState(false);
  const set=(k:string,v:string)=>setForm(f=>({...f,[k]:v}));
+ useEffect(()=>{
+  const nib=(form.nib||'').trim();
+  setTravelMatch(null);setMatchChecked(false);setMatchAmbiguous(false);
+  if(!/^\d{13}$/.test(nib))return;
+  let active=true;
+  const timer=window.setTimeout(async()=>{try{
+   const d=await api<{travel:{name:string;organization_type:string;region:string;license_status:string;license_number?:string}|null;ambiguous:boolean}>('/travel-requests/match',{method:'POST',body:{nib}});
+   if(active){setTravelMatch(d.travel);setMatchAmbiguous(!!d.ambiguous);setMatchChecked(true);}
+  }catch{if(active){setTravelMatch(null);setMatchAmbiguous(false);setMatchChecked(false);}}},250);
+  return()=>{active=false;window.clearTimeout(timer);};
+ },[form.nib]);
  async function pasteDrive(){
   try{
    const value=(await navigator.clipboard?.readText())?.trim();
@@ -161,6 +175,11 @@ export default function TravelAccountRequest({trackingOnly=false}:{trackingOnly?
         </label>;
        })}
       </div>
+      {section.title==='Identitas travel'&&matchChecked&&<p className="travel-request-note" role="status">{matchAmbiguous
+       ?'NIB ini tercatat pada lebih dari satu data travel. Hubungi Admin Kanwil untuk merapikan direktori sebelum mengirim pengajuan.'
+       :travelMatch
+        ?<>NIB terdaftar pada direktori: <strong>{travelMatch.name}</strong> ({travelMatch.organization_type}, {travelMatch.region}). Akun baru akan ditautkan ke data travel tersebut tanpa membuat data ganda.</>
+        :'NIB belum ada di direktori. Data travel baru akan dibuat saat pengajuan disetujui.'}</p>}
      </section>)}
      <label className="travel-request-declaration">
       <input required type="checkbox" checked={declaration} onChange={e=>setDeclaration(e.target.checked)}/>
