@@ -188,7 +188,7 @@ function HomePage(){
         <Link className="btn gold large" to="/tentang">Profil Kemenhaj Riau <ArrowRight size={16} aria-hidden="true"/></Link>
       </div>
       <figure className="portal-kanwil-photo">
-        <img src="/profil-kemenhaj-riau.webp" alt="Ilustrasi gedung Kantor Wilayah Kementerian Haji dan Umrah Provinsi Riau" loading="lazy" width={1024} height={512}/>
+        <img src="/gedung-kanwil-riau.webp" alt="Gedung Kantor Wilayah Kementerian Haji dan Umrah Provinsi Riau" loading="lazy" width={1448} height={1086}/>
       </figure>
     </section>
   </Layout>
