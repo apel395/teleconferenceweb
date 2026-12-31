@@ -26,19 +26,17 @@ test('only the public beranda renders the footer',()=>{
   assert.doesNotMatch(routes,/<Layout footer>/);
 });
 
-test('public home uses the portrait panel and Layanan Satu Pintu wording',()=>{
+test('public home uses the Kanwil welcome banner and Layanan Satu Pintu wording',()=>{
   const home=homePageSource();
   assert.match(home,/<section className="portal-hero"/);
-  assert.match(home,/src="\/hero-beranda-mockup\.webp"/);
-  assert.match(home,/srcSet="\/hero-beranda-kanwil\.webp"/);
-  assert.match(home,/Layanan<\/span>.*Haji dan Umrah<\/span>.*<em>Satu Pintu<\/em>/);
-  assert.doesNotMatch(home,/Haji & Umrah<\/em>|Layanan <em>Haji/);
+  assert.match(home,/src="\/hero-sambutan-kanwil\.webp"/);
+  assert.match(home,/Selamat Datang di Portal<\/span>.*<strong>Layanan Haji dan Umrah Satu Pintu<\/strong>/);
   assert.match(app,/title="Layanan Satu Pintu"/);
   assert.doesNotMatch(app,/title="Layanan Haji & Umrah"/);
   assert.match(app,/Portal Layanan Satu Pintu · \{ORG_WEB\}/);
   assert.doesNotMatch(app,/Portal Layanan Haji & Umrah/);
-  assert.match(style,/\.portal-hero-inner\{[^}]*display:grid;/);
-  assert.match(style,/\.portal-hero-art\{[^}]*aspect-ratio:auto;object-fit:cover;/);
+  assert.match(style,/\.portal-hero\{[^}]*display:grid;/);
+  assert.match(style,/\.portal-hero-art\{[^}]*object-fit:cover;/);
   assert.match(style,/@media\(max-width:700px\)\{[\s\S]*?\.public-main\{padding-bottom:calc\(42px \+ env\(safe-area-inset-bottom,0px\)\)\}/);
   assert.match(style,/\.site-footer\{padding:36px 20px calc\(26px \+ env\(safe-area-inset-bottom,0px\)\)\}/);
 });
@@ -51,7 +49,7 @@ test('beranda keeps automatic rotation on desktop and uses article cards on mobi
 });
 
 test('beranda hero and profile photos are optimized WebP assets',()=>{
-  for(const name of ['hero-beranda-kanwil','hero-beranda-mockup','profil-kemenhaj-riau','beranda-transformasi-kaaba']){
+  for(const name of ['hero-sambutan-kanwil','profil-kemenhaj-riau','beranda-transformasi-kaaba']){
     const bytes=readFileSync(join(root,'public',name+'.webp'));
     assert.equal(bytes.toString('ascii',0,4),'RIFF');
     assert.equal(bytes.toString('ascii',8,12),'WEBP');

@@ -4,7 +4,7 @@ import {HelpPage,PilgrimLookupPage} from './pages/ServiceHelpPages';
 import { useEffect, useLayoutEffect, useMemo, useState, useRef,Suspense } from 'react';
 import {
   AlertTriangle, ArrowRight, BarChart3, BookOpenText, Building2, CalendarDays,
-  CheckCircle2, ChevronDown, ClipboardCheck, ClipboardList, FileCheck2,
+  CheckCircle2, CircleHelp, ClipboardCheck, ClipboardList, FileCheck2,
   FilePlus2, FileText, GraduationCap, Headphones, Home, Landmark, LayoutGrid, ListChecks,
   LogIn, Mail, MapPin, MapPinned, Megaphone, Menu, MessageCircleQuestion, MoonStar, Plane,
   Search, Users, X, Phone, Globe, Video
@@ -84,7 +84,26 @@ function Header(){
   const home=dashboardFor(user?.role);
   const close=()=>setOpen(false);
   if(pathname==='/'){
-    return <header className="site-header home-header"><div className="header-inner"><Brand/><nav className={open?'main-nav open':'main-nav'}><Link className="nav-current" to="/" onClick={close}>Beranda</Link><Link to="/layanan" onClick={close}>Layanan</Link><details className="nav-dropdown"><summary>Informasi <ChevronDown size={14} aria-hidden="true"/></summary><div className="nav-dropdown-menu"><Link to="/layanan/cek-data-jemaah" onClick={close}>Cek Data Jemaah</Link><Link to="/direktori-travel" onClick={close}>Direktori Travel</Link><Link to="/layanan/tutorial-manasik" onClick={close}>Tutorial Manasik</Link><Link to="/layanan/tanya-jawab-fikih-haji" onClick={close}>Tanya Jawab Fikih Haji</Link><Link to="/bantuan" onClick={close}>Panduan Layanan</Link></div></details><details className="nav-dropdown"><summary>Profil <ChevronDown size={14} aria-hidden="true"/></summary><div className="nav-dropdown-menu"><Link to="/tentang" onClick={close}>Tentang Kanwil</Link><Link to="/hubungi-admin" onClick={close}>Hubungi Admin</Link><Link to={isAuth?home:'/masuk'} onClick={close}>{isAuth?'Dashboard':'Masuk'}</Link></div></details><Link className="mobile-nav-account" to={isAuth?home:'/masuk'} onClick={close}>{isAuth?'Dashboard':'Masuk'}</Link><Link className="mobile-nav-account" to="/hubungi-admin" onClick={close}>Hubungi Admin</Link><Link className="mobile-nav-account" to="/tentang" onClick={close}>Tentang</Link></nav><div className="header-actions"><Link to="/layanan" className="header-search" aria-label="Cari layanan" title="Cari layanan"><Search size={19} aria-hidden="true"/></Link></div><button className="mobile-menu" onClick={()=>setOpen(!open)} aria-label={open?'Tutup menu':'Buka menu'} aria-expanded={open}>{open?<X/>:<Menu/>}</button></div></header>;
+    return <header className="site-header home-header" onKeyDown={event=>{if(event.key==='Escape'&&open)close()}}>
+      <div className="header-inner">
+        <Brand/>
+        <div className="home-header-actions">
+          <Link to="/layanan" aria-label="Cari layanan"><Search size={19} aria-hidden="true"/></Link>
+          <button type="button" onClick={()=>setOpen(!open)} aria-label={open?'Tutup menu':'Buka menu'} aria-expanded={open} aria-controls="home-navigation">
+            {open?<X size={19} aria-hidden="true"/>:<CircleHelp size={19} aria-hidden="true"/>}
+          </button>
+        </div>
+        <nav id="home-navigation" className="home-navigation" aria-label="Navigasi Beranda" hidden={!open}>
+          <Link to="/layanan" onClick={close}>Layanan</Link>
+          <Link to="/layanan/cek-data-jemaah" onClick={close}>Cek Data Jemaah</Link>
+          <Link to="/direktori-travel" onClick={close}>Direktori Travel</Link>
+          <Link to="/tentang" onClick={close}>Profil Kemenhaj Riau</Link>
+          <Link to="/bantuan" onClick={close}>Panduan Layanan</Link>
+          <Link to="/hubungi-admin" onClick={close}>Hubungi Admin</Link>
+          <Link to={isAuth?home:'/masuk'} onClick={close}>{isAuth?'Dashboard':'Masuk'}</Link>
+        </nav>
+      </div>
+    </header>;
   }
   return <header className="site-header"><div className="header-inner"><Brand/><nav className={open?'main-nav open':'main-nav'}><Link to="/" onClick={()=>setOpen(false)}>Beranda</Link><Link to="/layanan" onClick={()=>setOpen(false)}>Layanan</Link><Link to="/bantuan" onClick={()=>setOpen(false)}>Bantuan</Link><Link className="mobile-nav-account" to={isAuth?home:'/masuk'} onClick={()=>setOpen(false)}>{isAuth?'Dashboard':'Masuk'}</Link><Link className="mobile-nav-account" to="/hubungi-admin" onClick={()=>setOpen(false)}>Hubungi Admin</Link><Link to="/tentang" onClick={()=>setOpen(false)}>Tentang</Link></nav><div className="header-actions"> <Link to={isAuth?home:'/masuk'} className="btn ghost header-login"><LogIn size={16}/> {isAuth?'Dashboard':'Masuk'}</Link><Link to="/hubungi-admin" className="btn gold header-register" aria-label="Hubungi Admin" title="Hubungi Admin"><MessageCircleQuestion size={16} aria-hidden="true"/><span className="header-action-label">Hubungi Admin</span></Link></div><button className="mobile-menu" onClick={()=>setOpen(!open)} aria-label={open?'Tutup menu':'Buka menu'} aria-expanded={open}>{open?<X/>:<Menu/>}</button></div></header>;
 }
@@ -132,25 +151,18 @@ const homeServices = [
 function HomePage(){
   return <Layout footer>
     <section className="portal-hero" aria-labelledby="portal-hero-title">
-      <div className="portal-hero-inner">
-        <div className="portal-hero-content">
-          <span className="portal-hero-kicker">Portal Resmi</span>
-          <h1 id="portal-hero-title"><span className="portal-hero-line">Layanan</span><span className="portal-hero-line">Haji dan Umrah</span><em>Satu Pintu</em></h1>
-          <p className="portal-hero-office">Kantor Wilayah Provinsi Riau</p>
-          <p className="portal-hero-copy">Cek informasi keberangkatan, cari travel berizin, atau hubungi petugas Kanwil Kemenhaj Riau.</p>
-          <div className="portal-hero-actions">
-            <Link to="/layanan" className="btn gold large"><LayoutGrid size={17} aria-hidden="true"/> Fitur Layanan <ArrowRight size={17} aria-hidden="true"/></Link>
-            <Link to="/layanan/permasalahan-umrah-haji-khusus" className="btn light large"><Megaphone size={17} aria-hidden="true"/> Pengaduan Jemaah</Link>
-          </div>
-          <p className="home-help"><BookOpenText size={16} aria-hidden="true"/><Link to="/bantuan">Baca panduan layanan</Link></p>
+      <div className="portal-hero-content">
+        <img className="portal-hero-logo" src="/logo-kemenhaj.png" alt="" width={84} height={84}/>
+        <h1 id="portal-hero-title"><span>Selamat Datang di Portal</span>{' '}<strong>Layanan Haji dan Umrah Satu Pintu</strong></h1>
+        <p className="portal-hero-office">Kantor Wilayah Provinsi Riau</p>
+        <p className="portal-hero-copy">Sistem layanan terpadu untuk jemaah haji dan umrah Provinsi Riau.</p>
+        <div className="portal-hero-actions">
+          <Link to="/layanan" className="btn gold"><LayoutGrid size={16} aria-hidden="true"/> Fitur Layanan <ArrowRight size={15} aria-hidden="true"/></Link>
+          <Link to="/layanan/permasalahan-umrah-haji-khusus" className="btn light"><Megaphone size={16} aria-hidden="true"/> Pengaduan Jemaah</Link>
         </div>
-        <figure className="portal-hero-portrait">
-          <picture>
-            <source media="(max-width:720px)" srcSet="/hero-beranda-kanwil.webp"/>
-            <img className="portal-hero-art" src="/hero-beranda-mockup.webp" alt="Petugas Kanwil Kemenhaj Riau dengan latar Masjidil Haram dan Ka'bah" fetchPriority="high" width={400} height={440}/>
-          </picture>
-        </figure>
+        <Link className="portal-hero-help" to="/bantuan">Baca panduan layanan <ArrowRight size={14} aria-hidden="true"/></Link>
       </div>
+      <img className="portal-hero-art" src="/hero-sambutan-kanwil.webp" alt="" fetchPriority="high" width={1553} height={575}/>
     </section>
     <KanwilNewsCarousel/>
     <section className="section portal-home-services" aria-labelledby="portal-home-services-title">
