@@ -14,7 +14,7 @@ const news = {
 };
 
 async function run() {
-  const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', '4189', '--strictPort'], { stdio: 'ignore' });
+  const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', '4189', '--strictPort'], { stdio: 'ignore', env: { ...process.env, VITE_API_URL: base + '/api' } });
   let browser;
   try {
     for (let attempt = 0; attempt < 60; attempt++) {
@@ -32,6 +32,7 @@ async function run() {
       path: 'public/hero-beranda-mockup.webp',
     }));
     await context.route('https://riau.haji.go.id/uploads/missing.webp', route => route.fulfill({ status: 404 }));
+    await context.route('**/api/**', route => route.fulfill({ json: { companies: [], materials: [] } }));
     const page = await context.newPage();
     await page.goto(base);
     const story = page.locator('article').filter({ has: page.getByRole('heading', { name: news.title, exact: true }) });
@@ -78,6 +79,45 @@ async function run() {
       const footer = page.locator('.site-footer');
       assert.equal(await footer.getByRole('link', { name: 'Cek status pengajuan' }).getAttribute('href'), '/cek-status');
       assert.equal(await footer.locator('a[href^="tel:"]').count(), 1);
+    }
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 844 });
+      const actual = await page.locator('.portal-kanwil-profile').evaluate(section => {
+        const sectionBox = section.getBoundingClientRect();
+        const photo = section.querySelector('img').getBoundingClientRect();
+        const copy = section.querySelector('h2').getBoundingClientRect();
+        return {
+          fullWidth: Math.abs(photo.width - innerWidth) <= 1 && Math.abs(photo.left) <= 1,
+          onTop: copy.top >= photo.top && copy.bottom <= photo.bottom && photo.top === sectionBox.top,
+        };
+      });
+      assert.deepEqual(actual, { fullWidth: true, onTop: true }, `Kanwil photo at ${width}px`);
+    }
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const cards = [
+      ['Informasi Haji', 'Layanan Satu Pintu'],
+      ['Informasi Umrah', 'Direktori PPIU / PIHK Riau'],
+      ['Pendaftaran & Pelunasan Haji', 'Cek Data Jemaah'],
+      ['Perizinan PPIU/PIHK', 'Pengajuan Akun Travel'],
+      ['Manasik & Pembinaan', 'Tutorial Manasik'],
+      ['Data & Rekapitulasi', 'Cek Data Jemaah'],
+      ['Layanan Konsultasi', 'Minta Video Call'],
+      ['Pengaduan Jemaah', 'Pengaduan Jemaah'],
+    ];
+    for (const [from, to] of cards) {
+      await page.goto(base);
+      const card = page.getByRole('region', { name: 'Fitur Layanan' }).getByRole('link', { name: new RegExp('^' + from) });
+      const icon = await card.locator('img').getAttribute('src');
+      await card.click();
+      const title = page.getByRole('heading', { name: to, exact: true });
+      assert.equal(await title.locator('img').getAttribute('src'), icon, from);
+      if (from === 'Informasi Haji') {
+        const lookup = page.getByRole('link', { name: /^Cek Data Jemaah/ });
+        assert.equal(await lookup.locator('img').getAttribute('src'), icon, 'Informasi Haji catalog');
+        await lookup.click();
+        assert.equal(await page.getByRole('heading', { name: 'Cek Data Jemaah', exact: true }).locator('img').getAttribute('src'), icon);
+      }
     }
     console.log('Beranda mobile: long titles, full photos, missing images and navigation fit at 320–720px.');
   } finally {

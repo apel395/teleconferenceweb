@@ -29,7 +29,7 @@ test('only the public beranda renders the footer',()=>{
 test('public home uses the Kanwil welcome banner and Layanan Satu Pintu wording',()=>{
   const home=homePageSource();
   assert.match(home,/<section className="portal-hero"/);
-  assert.match(home,/src="\/hero-sambutan-kanwil\.webp"/);
+  assert.match(home,/src="\/hero-potret-kanwil\.webp"/);
   assert.match(home,/Selamat Datang di Portal<\/span>.*<strong>Layanan Haji dan Umrah Satu Pintu<\/strong>/);
   assert.match(app,/title="Layanan Satu Pintu"/);
   assert.doesNotMatch(app,/title="Layanan Haji & Umrah"/);
@@ -49,7 +49,7 @@ test('beranda keeps automatic rotation on desktop and uses article cards on mobi
 });
 
 test('beranda hero and profile photos are optimized WebP assets',()=>{
-  for(const name of ['hero-sambutan-kanwil','gedung-kanwil-riau','beranda-transformasi-kaaba']){
+  for(const name of ['hero-potret-kanwil','gedung-kanwil-riau','beranda-transformasi-kaaba']){
     const bytes=readFileSync(join(root,'public',name+'.webp'));
     assert.equal(bytes.toString('ascii',0,4),'RIFF');
     assert.equal(bytes.toString('ascii',8,12),'WEBP');

@@ -1,6 +1,7 @@
+import { ServiceFeatureIcon } from '../components/ServiceFeatureIcon';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Video, CheckCircle2 } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { api } from '../lib/api';
 import { useAuth } from '../hooks/useAuth';
 
@@ -24,7 +25,7 @@ export default function VideoRequestPage() {
   return <main className="login-section video-request managed-forms"><div className="login-card">
     <Link to="/">← Beranda</Link>
     {reference ? <div role="status"><CheckCircle2 size={42} color="#50735a"/><h1>Permintaan terkirim</h1><p>Simpan nomor ini. Petugas akan menentukan jadwal video call Anda.</p><div className="request-reference">{reference}</div><p>Gunakan email <strong>{form.guest_email}</strong> untuk melihat jadwal. Setelah dijadwalkan, tekan <strong>Masuk Video Call</strong>.</p><Link className="btn primary full" to={`/cek-status?ref=${encodeURIComponent(reference)}&email=${encodeURIComponent(form.guest_email.trim().toLowerCase())}`}>Lihat jadwal saya</Link><small>Petugas Kanwil dapat mengirim informasi jadwal ke nomor WhatsApp yang Anda daftarkan. Jadwal terbaru tetap tersedia di halaman cek status.</small></div> : <>
-      <h1><Video size={28}/> Minta Video Call</h1><p>Ingin berbicara dengan petugas tentang haji atau umrah? Isi formulir ini. Tidak perlu membuat akun.</p>
+      <h1><ServiceFeatureIcon feature="layanan-konsultasi"/> Minta Video Call</h1><p>Ingin berbicara dengan petugas tentang haji atau umrah? Isi formulir ini. Tidak perlu membuat akun.</p>
       <form className="managed-form" onSubmit={submit}><fieldset disabled={busy}>
         <label>Nama lengkap<input required maxLength={150} autoComplete="name" value={form.guest_name} onChange={e=>field('guest_name',e.target.value)}/></label>
         <label>Nomor WhatsApp<input required type="tel" maxLength={30} autoComplete="tel" placeholder="08xxxxxxxxxx" value={form.guest_phone} onChange={e=>field('guest_phone',e.target.value)}/></label>

@@ -1,3 +1,4 @@
+import { ServiceFeatureIcon } from '../components/ServiceFeatureIcon';
 import {ArrowLeft,ClipboardPaste,Copy,Eye,Pencil,RefreshCw,X} from 'lucide-react';
 import './travel-account-request.css';
 import {normalizeTravelReference,travelTrackingPath,travelTrackingRoute} from '../lib/travelTracking';
@@ -126,7 +127,7 @@ export default function TravelAccountRequest({trackingOnly=false}:{trackingOnly?
     <Link to="/masuk" className="travel-request-back">
      <ArrowLeft size={15} aria-hidden="true"/> Kembali ke halaman login
     </Link>
-    <h1>{trackingOnly?'Lacak Pengajuan Akun Travel':'Pengajuan Akun Travel'}</h1>
+    <h1><ServiceFeatureIcon feature="perizinan-ppiu"/> {trackingOnly?'Lacak Pengajuan Akun Travel':'Pengajuan Akun Travel'}</h1>
     <p>{trackingOnly
      ?'Masukkan nomor referensi dan email yang digunakan saat mengajukan akun.'
      :'Pengajuan akun baru khusus PPIU. Setelah akun aktif, travel yang sudah memiliki izin PIHK dapat mengajukan klaim melalui profil.'}</p>

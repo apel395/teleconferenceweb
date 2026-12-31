@@ -1,7 +1,8 @@
+import { ServiceFeatureIcon } from '../components/ServiceFeatureIcon';
 import { departureDate, departureTime, unpublishedDepartureMessage } from '../lib/departureTime';
 import { types } from '../lib/operations';
 import {useEffect,useState} from 'react';
-import {Link} from 'react-router-dom';
+import {Link,useSearchParams} from 'react-router-dom';
 import {api} from '../lib/api';
 import AdminContact,{ContactDetails,type Contact} from '../components/AdminContact';
 import {FaqList,MaterialView,type Material} from './KnowledgeServices';
@@ -14,6 +15,9 @@ type Lookup = {
 };
 
 export function PilgrimLookupPage() {
+  const [params] = useSearchParams();
+  const source = params.get('layanan');
+  const feature = source === 'informasi-haji' || source === 'pendaftaran-pelunasan' ? source : 'data-rekapitulasi';
   const [porsi, setPorsi] = useState('');
   const [result, setResult] = useState<Lookup | null>(null);
   const [error, setError] = useState('');
@@ -39,7 +43,7 @@ export function PilgrimLookupPage() {
 
   return <div className="container managed-form">
     <Link to="/layanan">← Semua layanan publik</Link>
-    <h1>Cek Data Jemaah</h1>
+    <h1><ServiceFeatureIcon feature={feature}/> Cek Data Jemaah</h1>
     <p>Masukkan nomor porsi untuk melihat kloter dan jadwal keberangkatan.</p>
     <form className="dash-panel" onSubmit={submit}>
       <fieldset disabled={busy}>

@@ -23,6 +23,7 @@ import {DirectoryPage,KnowledgePage,dashboardFor} from './pages/PortalPages';
 import {DashboardEntry as LiveDashboard,preloadDashboard} from './components/DashboardEntry'; 
 import { googleMeetUrl, legacyJitsiUrl } from './lib/meeting';
 import { KanwilNewsCarousel } from './components/KanwilNewsCarousel';
+import { ServiceFeatureIcon, type ServiceFeature } from './components/ServiceFeatureIcon';
 import './dashboard.css';
 
 type Category = 'Pelaporan' | 'Perizinan & Travel' | 'Edukasi' | 'Konsultasi' | 'Informasi';
@@ -33,25 +34,26 @@ type Service = {
   description: string;
   audience: string;
   icon: typeof FileText;
+  feature?: ServiceFeature;
   status?: 'public' | 'internal';
 };
 
 const services: Service[] = [
-  {slug:'pengajuan-akun-travel',title:'Pengajuan Akun Admin Travel',category:'Perizinan & Travel',description:'Ajukan akun PPIU untuk pemeriksaan izin terbit atau persyaratan izin dan visitasi.',audience:'Travel PPIU',icon:FilePlus2,status:'public'},
+  {slug:'pengajuan-akun-travel',feature:'perizinan-ppiu',title:'Pengajuan Akun Admin Travel',category:'Perizinan & Travel',description:'Ajukan akun PPIU untuk pemeriksaan izin terbit atau persyaratan izin dan visitasi.',audience:'Travel PPIU',icon:FilePlus2,status:'public'},
   { slug:'pelaporan-travel-umrah', title:'Tiket Perjalanan Jemaah', category:'Pelaporan', description:'Pelaporan kegiatan operasional PPIU, keberangkatan, kepulangan, dan informasi layanan jemaah umrah.', audience:'PPIU / Travel Umrah', icon:Plane },
-  { slug:'permasalahan-umrah-haji-khusus', title:'Pengaduan Jemaah', status:'public', category:'Pelaporan', description:'Kanal resmi untuk mencatat permasalahan penyelenggaraan, dokumen pendukung, dan tindak lanjut petugas.', audience:'Masyarakat / Penyelenggara', icon:AlertTriangle },
+  { slug:'permasalahan-umrah-haji-khusus',feature:'pengaduan-jemaah', title:'Pengaduan Jemaah', status:'public', category:'Pelaporan', description:'Kanal resmi untuk mencatat permasalahan penyelenggaraan, dokumen pendukung, dan tindak lanjut petugas.', audience:'Masyarakat / Penyelenggara', icon:AlertTriangle },
   { slug:'pemulangan-haji-reguler', title:'Pemulangan Jemaah Haji Reguler', category:'Pelaporan', description:'Monitoring kepulangan jemaah reguler berdasarkan kloter, jadwal, debarkasi, serta kabupaten/kota.', audience:'Petugas Haji', icon:ClipboardCheck },
   { slug:'manasik-kabupaten-kota', title:'Pelaporan Manasik Kabupaten/Kota', category:'Pelaporan', description:'Rekap pelaksanaan bimbingan manasik dari kabupaten/kota termasuk lokasi, jadwal, peserta, dan dokumentasi.', audience:'Kankemenag Kab/Kota', icon:GraduationCap },
   { slug:'perizinan-ppiu', title:'Pengajuan Perizinan PPIU', category:'Perizinan & Travel', description:'Pengajuan awal administrasi PPIU ke petugas Riau. Penerbitan izin mengikuti sistem nasional.', audience:'Penyelenggara', icon:FilePlus2 },
   { slug:'perizinan-kbihu', title:'Pengajuan Perizinan KBIHU', category:'Perizinan & Travel', description:'Pengajuan data dan dokumen KBIHU sebagai dasar konsultasi dan pemeriksaan administrasi di kantor.', audience:'KBIHU', icon:Landmark },
   { slug:'izin-cabang-ppiu', title:'Pelaporan Izin Cabang PPIU', category:'Perizinan & Travel', description:'Registrasi dan pelaporan kantor cabang PPIU di Provinsi Riau beserta dokumen pendukung.', audience:'PPIU', icon:Building2 },
-  { slug:'direktori-travel-umrah', title:'Direktori Travel Umrah', category:'Perizinan & Travel', description:'Panduan memeriksa izin PPIU dan menyampaikan laporan jika ada travel yang bermasalah.', audience:'Masyarakat', icon:ListChecks, status:'public' },
+  { slug:'direktori-travel-umrah',feature:'informasi-umrah', title:'Direktori Travel Umrah', category:'Perizinan & Travel', description:'Panduan memeriksa izin PPIU dan menyampaikan laporan jika ada travel yang bermasalah.', audience:'Masyarakat', icon:ListChecks, status:'public' },
   { slug:'tanya-jawab-fikih-haji', title:'Tanya Jawab Fikih Haji', category:'Edukasi', description:'Pusat pertanyaan dan jawaban fikih haji dan umrah yang disusun untuk kebutuhan praktis jemaah.', audience:'Masyarakat / Jemaah', icon:MessageCircleQuestion, status:'public' },
-  { slug:'tutorial-manasik', title:'Tutorial Manasik', category:'Edukasi', description:'Panduan tahapan manasik haji dan umrah dalam format yang mudah dipelajari sebelum keberangkatan.', audience:'Jemaah', icon:GraduationCap, status:'public' },
+  { slug:'tutorial-manasik',feature:'manasik-pembinaan', title:'Tutorial Manasik', category:'Edukasi', description:'Panduan tahapan manasik haji dan umrah dalam format yang mudah dipelajari sebelum keberangkatan.', audience:'Jemaah', icon:GraduationCap, status:'public' },
   { slug:'bacaan-doa', title:'Bacaan Doa', category:'Edukasi', description:'Kumpulan bacaan doa perjalanan, ibadah haji, umrah, dan rangkaian manasik.', audience:'Jemaah', icon:MoonStar, status:'public' },
-  {slug:'cek-data-jemaah',title:'Cek Data Jemaah',category:'Informasi',description:'Lihat kloter, tanggal dan jam keberangkatan menggunakan nomor porsi.',audience:'Jemaah',icon:Users,status:'public'},
+  {slug:'cek-data-jemaah',feature:'data-rekapitulasi',title:'Cek Data Jemaah',category:'Informasi',description:'Lihat kloter, tanggal dan jam keberangkatan menggunakan nomor porsi.',audience:'Jemaah',icon:Users,status:'public'},
   {slug:'bantuan',title:'Bantuan Penggunaan Layanan',category:'Informasi',description:'Petunjuk memakai layanan, FAQ, dan kontak petugas.',audience:'Masyarakat / Jemaah',icon:BookOpenText,status:'public'},
-  {slug:'video-call',title:'Minta Video Call',category:'Konsultasi',description:'Ajukan konsultasi haji atau umrah dengan petugas tanpa membuat akun. Lihat jadwal dan masuk melalui Google Meet.',audience:'Jemaah / Masyarakat',icon:Video,status:'public'},
+  {slug:'video-call',feature:'layanan-konsultasi',title:'Minta Video Call',category:'Konsultasi',description:'Ajukan konsultasi haji atau umrah dengan petugas tanpa membuat akun. Lihat jadwal dan masuk melalui Google Meet.',audience:'Jemaah / Masyarakat',icon:Video,status:'public'},
 ];
 
 const globalCategories: {name:Category; desc:string; icon:typeof FileText}[] = [
@@ -163,15 +165,15 @@ function ScrollToTop(){
   return null;
 }
 
-const homeServices = [
-  {title:'Informasi Haji',path:'/layanan?category=Informasi',image:'/beranda-icons/informasi-haji.webp',description:'Informasi penyelenggaraan ibadah haji, kuota, biaya, dan jadwal terbaru.'},
-  {title:'Informasi Umrah',path:'/direktori-travel',image:'/beranda-icons/informasi-umrah.webp',description:'Informasi perizinan PPIU, daftar travel berizin, dan ketentuan penyelenggaraan umrah.'},
-  {title:'Pendaftaran & Pelunasan Haji',path:'/layanan/cek-data-jemaah',image:'/beranda-icons/pendaftaran-pelunasan.webp',description:'Panduan pendaftaran, cek status, dan informasi pelunasan BiPIH.'},
-  {title:'Perizinan PPIU/PIHK',path:'/pengajuan-akun-travel',image:'/beranda-icons/perizinan-ppiu.webp',description:'Layanan informasi dan verifikasi izin PPIU dan PIHK.'},
-  {title:'Manasik & Pembinaan',path:'/layanan/tutorial-manasik',image:'/beranda-icons/manasik-pembinaan.webp',description:'Informasi kegiatan manasik, pembinaan, dan sosialisasi haji dan umrah.'},
-  {title:'Data & Rekapitulasi',path:'/layanan/cek-data-jemaah',image:'/beranda-icons/data-rekapitulasi.webp',description:'Data kuota, jumlah jemaah, dan rekapitulasi penyelenggaraan haji dan umrah di Riau.'},
-  {title:'Layanan Konsultasi',path:'/request-video-call',image:'/beranda-icons/layanan-konsultasi.webp',description:'Konsultasi dan tanya jawab seputar layanan haji dan umrah.'},
-  {title:'Pengaduan Jemaah',path:'/layanan/permasalahan-umrah-haji-khusus',image:'/beranda-icons/pengaduan-jemaah.webp',description:'Sampaikan keluhan, aduan, atau laporan terkait penyelenggaraan haji dan umrah.'},
+const homeServices: {title:string;path:string;feature:ServiceFeature;description:string}[] = [
+  {title:'Informasi Haji',path:'/layanan?category=Informasi',feature:'informasi-haji',description:'Informasi penyelenggaraan ibadah haji, kuota, biaya, dan jadwal terbaru.'},
+  {title:'Informasi Umrah',path:'/direktori-travel',feature:'informasi-umrah',description:'Informasi perizinan PPIU, daftar travel berizin, dan ketentuan penyelenggaraan umrah.'},
+  {title:'Pendaftaran & Pelunasan Haji',path:'/layanan/cek-data-jemaah?layanan=pendaftaran-pelunasan',feature:'pendaftaran-pelunasan',description:'Panduan pendaftaran, cek status, dan informasi pelunasan BiPIH.'},
+  {title:'Perizinan PPIU/PIHK',path:'/pengajuan-akun-travel',feature:'perizinan-ppiu',description:'Layanan informasi dan verifikasi izin PPIU dan PIHK.'},
+  {title:'Manasik & Pembinaan',path:'/layanan/tutorial-manasik',feature:'manasik-pembinaan',description:'Informasi kegiatan manasik, pembinaan, dan sosialisasi haji dan umrah.'},
+  {title:'Data & Rekapitulasi',path:'/layanan/cek-data-jemaah',feature:'data-rekapitulasi',description:'Data kuota, jumlah jemaah, dan rekapitulasi penyelenggaraan haji dan umrah di Riau.'},
+  {title:'Layanan Konsultasi',path:'/request-video-call',feature:'layanan-konsultasi',description:'Konsultasi dan tanya jawab seputar layanan haji dan umrah.'},
+  {title:'Pengaduan Jemaah',path:'/layanan/permasalahan-umrah-haji-khusus',feature:'pengaduan-jemaah',description:'Sampaikan keluhan, aduan, atau laporan terkait penyelenggaraan haji dan umrah.'},
 ];
 
 function HomePage(){
@@ -188,7 +190,7 @@ function HomePage(){
         </div>
         <Link className="portal-hero-help" to="/bantuan">Baca panduan layanan <ArrowRight size={14} aria-hidden="true"/></Link>
       </div>
-      <img className="portal-hero-art" src="/hero-sambutan-kanwil.webp" alt="" fetchPriority="high" width={1553} height={575}/>
+      <img className="portal-hero-art" src="/hero-potret-kanwil.webp" alt="" fetchPriority="high" width={2061} height={763}/>
     </section>
     <KanwilNewsCarousel/>
     <section className="section portal-home-services" aria-labelledby="portal-home-services-title">
@@ -198,15 +200,15 @@ function HomePage(){
         <p>Informasi dan layanan untuk jemaah serta penyelenggara haji dan umrah di Riau.</p>
       </div>
       <div className="portal-home-service-grid">
-        {homeServices.map(({title,path,image,description})=><Link key={title} to={path} className="portal-home-service">
-          <span className="portal-home-service-icon"><img src={image} alt="" width={58} height={58} loading="lazy"/></span>
+        {homeServices.map(({title,path,feature,description})=><Link key={title} to={path} className="portal-home-service">
+          <span className="portal-home-service-icon"><ServiceFeatureIcon feature={feature}/></span>
           <h3>{title}</h3>
           <p>{description}</p>
           <span className="portal-home-service-arrow" aria-hidden="true"><ArrowRight size={15}/></span>
         </Link>)}
       </div>
     </section>
-    <section className="section portal-kanwil-profile" aria-labelledby="portal-kanwil-title">
+    <section className="portal-kanwil-profile" aria-labelledby="portal-kanwil-title">
       <div className="portal-kanwil-copy">
         <span className="kicker">Mengenal Kemenhaj</span>
         <h2 id="portal-kanwil-title">{ORG_OFFICE}</h2>
@@ -220,9 +222,49 @@ function HomePage(){
   </Layout>
 }
 
-function ServiceCard({service}:{service:Service}){const I=service.icon;return <Link to={service.slug==='video-call'?'/request-video-call':`/layanan/${service.slug}`} className="service-card"><div className="service-card-top"><span className="service-icon"><I size={21}/></span>{service.status==='public'&&<span className="public-badge">Publik</span>}</div><h3>{service.title}</h3><p>{service.description}</p><div className="service-meta"><span>{service.audience}</span><ArrowRight size={16}/></div></Link>}
+function ServiceCard({service,hajjInformation=false}:{service:Service;hajjInformation?:boolean}){
+  const Icon=service.icon;
+  const contextualLookup=hajjInformation&&service.slug==='cek-data-jemaah';
+  const feature=contextualLookup?'informasi-haji':service.feature;
+  const path=service.slug==='video-call'?'/request-video-call':`/layanan/${service.slug}`;
+  return <Link to={contextualLookup?path+'?layanan=informasi-haji':path} className="service-card">
+    <div className="service-card-top">
+      <span className="service-icon">{feature?<ServiceFeatureIcon feature={feature}/>:<Icon size={21} aria-hidden="true"/>}</span>
+      {service.status==='public'&&<span className="public-badge">Publik</span>}
+    </div>
+    <h3>{service.title}</h3><p>{service.description}</p>
+    <div className="service-meta"><span>{service.audience}</span><ArrowRight size={16}/></div>
+  </Link>;
+}
 
-function ServicesPage(){const services=useVisibleServices();const categories=globalCategories.filter(c=>services.some(s=>s.category===c.name));const [query,setQuery]=useState('');const [params,setParams]=useSearchParams();const selected=params.get('category');const cat:'Semua'|Category=categories.some(c=>c.name===selected)?selected as Category:'Semua';const setCat=(value:'Semua'|Category)=>{const next=new URLSearchParams(params);if(value==='Semua')next.delete('category');else next.set('category',value);setParams(next);};const filtered=useMemo(()=>services.filter(s=>(cat==='Semua'||s.category===cat)&&(`${s.title} ${s.description} ${s.audience}`.toLowerCase().includes(query.toLowerCase()))),[query,cat,services]);return <Layout><PageHero kicker="Katalog layanan" title="Layanan Satu Pintu" text="Pilih layanan berdasarkan kebutuhan pelaporan, administrasi penyelenggara, atau edukasi jemaah."/><section className="section catalog"><div className="catalog-toolbar"><div className="search-box"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Cari layanan..."/></div><div className="filter-tabs">{(['Semua',...categories.map(c=>c.name)] as const).map(x=><button className={cat===x?'active':''} onClick={()=>setCat(x)} key={x}>{x}</button>)}</div></div><div className="service-grid">{filtered.map(s=><ServiceCard service={s} key={s.slug}/>)}</div>{!filtered.length&&<div className="empty-state"><Search/><b>Layanan tidak ditemukan</b><span>Coba kata kunci atau kategori lain.</span></div>}</section></Layout>}
+function ServicesPage(){
+  const services=useVisibleServices();
+  const categories=globalCategories.filter(c=>services.some(s=>s.category===c.name));
+  const [query,setQuery]=useState('');
+  const [params,setParams]=useSearchParams();
+  const selected=params.get('category');
+  const cat:'Semua'|Category=categories.some(c=>c.name===selected)?selected as Category:'Semua';
+  const hajjInformation=cat==='Informasi';
+  const setCat=(value:'Semua'|Category)=>{
+    const next=new URLSearchParams(params);
+    if(value==='Semua')next.delete('category');else next.set('category',value);
+    setParams(next);
+  };
+  const filtered=useMemo(()=>services.filter(s=>(cat==='Semua'||s.category===cat)&&(`${s.title} ${s.description} ${s.audience}`.toLowerCase().includes(query.toLowerCase()))),[query,cat,services]);
+  return <Layout>
+    <PageHero kicker="Katalog layanan" title="Layanan Satu Pintu"
+      feature={hajjInformation?'informasi-haji':undefined}
+      text="Pilih layanan berdasarkan kebutuhan pelaporan, administrasi penyelenggara, atau edukasi jemaah."/>
+    <section className="section catalog">
+      <div className="catalog-toolbar">
+        <div className="search-box"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Cari layanan..."/></div>
+        <div className="filter-tabs">{(['Semua',...categories.map(c=>c.name)] as const).map(x=><button className={cat===x?'active':''} onClick={()=>setCat(x)} key={x}>{x}</button>)}</div>
+      </div>
+      <div className="service-grid">{filtered.map(s=><ServiceCard service={s} key={s.slug} hajjInformation={hajjInformation}/>)}</div>
+      {!filtered.length&&<div className="empty-state"><Search/><b>Layanan tidak ditemukan</b><span>Coba kata kunci atau kategori lain.</span></div>}
+    </section>
+  </Layout>;
+}
 
 function ServiceDetail(){const {slug}=useParams();const category=slug==='tanya-jawab-fikih-haji'?'FIKIH':slug==='tutorial-manasik'?'MANASIK':slug==='bacaan-doa'?'DOA':null;if(category)return <Layout><section className="section"><KnowledgePage key={category} category={category}/></section></Layout>;if(slug==='bantuan')return <Layout><HelpPage/></Layout>;if(slug==='cek-data-jemaah')return <Layout><section className="section"><PilgrimLookupPage/></section></Layout>;if(slug==='video-call')return <Navigate to="/request-video-call" replace/>;if(slug==='direktori-travel-umrah')return <Navigate to="/direktori-travel" replace/>;if(slug==='permasalahan-umrah-haji-khusus')return <Layout><ComplaintForm/></Layout>;return <ServiceAccess><></></ServiceAccess>}
 
@@ -256,7 +298,7 @@ function LoginPage(){
   </div></section></Layout>}
 
 function AboutPage(){return <Layout><PageHero kicker="Profil Kanwil" title="Mengenal Kemenhaj Riau" text="Kantor Wilayah Kementerian Haji dan Umrah Provinsi Riau dan layanan informasi untuk masyarakat."/><section className="section public-about"><div className="public-about-intro"><img src="/logo-kemenhaj.png" alt="Logo Kemenhaj Riau"/><div><span className="kicker">Profil kelembagaan</span><h2>Kantor Wilayah Kementerian Haji dan Umrah Provinsi Riau</h2><p>Portal ini menjadi pintu informasi dan layanan digital untuk konsultasi, administrasi perjalanan haji dan umrah, serta tindak lanjut pengajuan masyarakat dan penyelenggara.</p><p>Untuk struktur organisasi, nama pejabat, dan informasi kelembagaan terkini, gunakan sumber resmi Kanwil.</p><a href="https://riau.haji.go.id/profil/pejabat" className="btn light" target="_blank" rel="noopener noreferrer">Profil pejabat di situs resmi</a></div></div><div className="public-about-grid"><article className="dash-panel"><Users size={24}/><h3>Jemaah dan masyarakat</h3><p>Periksa informasi jemaah, sampaikan pengaduan, pelajari materi ibadah, atau ajukan konsultasi dengan petugas.</p><Link to="/layanan">Lihat layanan publik <ArrowRight size={15}/></Link></article><article className="dash-panel"><Building2 size={24}/><h3>Penyelenggara dan lembaga</h3><p>Pengajuan akun PPIU, pengelolaan dokumen, dan pelaporan dilakukan sesuai alur pemeriksaan Kanwil.</p><Link to="/pengajuan-akun-travel">Pengajuan akun travel <ArrowRight size={15}/></Link></article><article className="dash-panel"><Phone size={24}/><h3>Kontak dan bantuan</h3><p>Butuh petunjuk pengisian atau informasi tindak lanjut? Gunakan halaman bantuan dan kontak yang tersedia.</p><Link to="/bantuan">Buka bantuan <ArrowRight size={15}/></Link></article></div></section></Layout>}
-function PageHero({kicker,title,text}:{kicker:string;title:string;text:string}){return <section className="page-hero"><span className="kicker">{kicker}</span><h1>{title}</h1><p>{text}</p></section>}
+function PageHero({kicker,title,text,feature}:{kicker:string;title:string;text:string;feature?:ServiceFeature}){return <section className="page-hero"><span className="kicker">{kicker}</span><h1>{feature&&<ServiceFeatureIcon feature={feature}/>} {title}</h1><p>{text}</p></section>}
 
 const TRACK_STATUS:Record<string,string>={menunggu:'Menunggu',dijadwalkan:'Dijadwalkan',berlangsung:'Berlangsung',selesai:'Selesai',dibatalkan:'Dibatalkan'};
 

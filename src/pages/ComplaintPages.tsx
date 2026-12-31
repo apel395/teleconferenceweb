@@ -1,3 +1,4 @@
+import { ServiceFeatureIcon } from '../components/ServiceFeatureIcon';
 import {kanwilWhatsAppUrl,kanwilReceiptMessage} from '../lib/kanwilWhatsApp';
 import EvidenceLink from '../components/EvidenceLink';
 import {ContactDetails,type Contact} from '../components/AdminContact';
@@ -59,7 +60,7 @@ export default function ComplaintForm(){
  const pending=files.some((file,i)=>file&&!uploaded.includes(i));
  return <main className="section complaint-page"><div className="container managed-form"><ActionFeedback error={error} message={receipt?`Pengaduan tersimpan. Nomor referensi: ${receipt.reference}.`:tracked?`Status pengaduan: ${status(tracked.status)}.`:''} />
   <Link to="/layanan/permasalahan-umrah-haji-khusus">← Kembali ke layanan</Link>
-  <h1>Pengaduan Jemaah</h1>
+  <h1><ServiceFeatureIcon feature="pengaduan-jemaah"/> Pengaduan Jemaah</h1>
   <p>Kantor Wilayah Kemenhaj Provinsi Riau. Isi sesuai kejadian. Kolom bertanda * wajib diisi; jika tanggal atau informasi tidak diketahui, biarkan kosong dan jelaskan pada uraian.</p>
   {error&&<p className="form-error" role="alert">{error}</p>}
   {!receipt?<form onSubmit={send} className="complaint-form">
