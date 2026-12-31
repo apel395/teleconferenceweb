@@ -48,17 +48,34 @@ await route.fulfill({status,contentType:'application/json',body:JSON.stringify(d
 async function finish(s){assert.deepEqual(s.errors,[]);await s.context.close()}
 async function run(){for(let i=0;i<100;i++){try{if((await fetch(base)).ok)break}catch{}await new Promise(r=>setTimeout(r,100))}browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 const desktopHome=await scenario(null);
+await desktopHome.page.clock.install();
+await desktopHome.page.route('**/public-feed/kanwil-news',route=>route.fulfill({json:{data:{news:[
+ {title:'Berita lebih lama',slug:'berita-lama',publishDate:'2026-12-25',status:'published'},
+ {title:'Berita draf',slug:'berita-draf',publishDate:'2026-12-31',status:'draft'},
+ {title:'Berita Kanwil terbaru',slug:'berita-terbaru',publishDate:'2026-12-30',status:'published'},
+]}}}));
 await desktopHome.page.goto(base);
-const transformation=desktopHome.page.getByRole('region',{name:'10 Langkah Transformasi Haji'});
-await transformation.waitFor();
-assert.equal(await transformation.getByRole('listitem').count(),10);
-assert.match(await transformation.getByRole('link',{name:'Baca publikasi Kemenhaj RI'}).getAttribute('href'),/^https:\/\/haji\.go\.id\/berita\//);
+const transformation=desktopHome.page.getByRole('region',{name:'Transformasi Haji & Berita Terkini'});
+await transformation.getByRole('heading',{name:'10 Langkah Transformasi Haji'}).waitFor();
+assert.match(await transformation.getByRole('link',{name:'Baca selengkapnya'}).getAttribute('href'),/^https:\/\/haji\.go\.id\/berita\//);
+await transformation.getByRole('button',{name:'Jeda putar otomatis'}).waitFor();
+await desktopHome.page.clock.runFor(7600);
+await transformation.getByRole('heading',{name:'Berita Kanwil terbaru'}).waitFor();
+assert.equal(await transformation.getByRole('link',{name:'Baca selengkapnya'}).getAttribute('href'),'https://riau.haji.go.id/berita/berita-terbaru');
+await transformation.getByRole('button',{name:'Berita berikutnya'}).click();
+await transformation.getByRole('heading',{name:'Berita lebih lama'}).waitFor();
+assert.equal(await transformation.getByRole('heading',{name:'Berita draf'}).count(),0);
+assert.equal(await transformation.getByRole('button',{name:'Putar otomatis'}).isVisible(),true);
+await desktopHome.page.clock.runFor(7600);
+assert.equal(await transformation.getByRole('heading',{name:'Berita lebih lama'}).isVisible(),true);
+assert.equal(await desktopHome.page.getByRole('region',{name:'Fitur Layanan'}).getByRole('link').count(),8);
 assert.equal(await desktopHome.page.locator('.site-header a[href="/request-video-call"]').count(),0);
-assert.equal(await desktopHome.page.getByRole('main').getByRole('link',{name:'Konsultasi Petugas'}).getAttribute('href'),'/request-video-call');
+assert.equal(await desktopHome.page.getByRole('region',{name:'Fitur Layanan'}).getByRole('link',{name:'Konsultasi Petugas'}).getAttribute('href'),'/request-video-call');
 assert.equal(await desktopHome.page.getByRole('heading',{name:'Kantor Wilayah Kementerian Haji dan Umrah Provinsi Riau'}).isVisible(),true);
 await finish(desktopHome);
 
 const pub=await scenario(null,true);
+await pub.page.route('**/public-feed/kanwil-news',route=>route.fulfill({status:503,body:''}));
 await pub.page.goto(base);
 await pub.page.getByRole('heading',{name:/Selamat Datang di Portal.*Layanan Satu Pintu/}).waitFor();
 assert.equal(await pub.page.locator('.site-footer').count(),1);

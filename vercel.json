@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/public-feed/kanwil-news",
+      "destination": "https://riau.haji.go.id/api/news?lang=id&limit=8&status=published"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
