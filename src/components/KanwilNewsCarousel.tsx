@@ -1,48 +1,93 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Pause, Play } from 'lucide-react';
 
 const newsSite = 'https://riau.haji.go.id';
 const publication = 'https://haji.go.id/berita/dua-tahun-pemerintahan-prabowo-gibran-kemenhaj-benahi-tata-kelola-dan-perkuat-layanan-jemaah-1792484128681';
+const featureTitle = 'Transformasi Haji di Era Prabowo';
+const mobileQuery = '(max-width: 720px)';
+const dateFormat = new Intl.DateTimeFormat('id-ID', {
+  day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta',
+});
 
-const feature = {
-  title: 'Transformasi Haji di Era Prabowo',
-  label: 'Informasi Umum',
-  href: publication,
-  image: '/beranda-transformasi-kaaba.webp',
-};
-type Slide = typeof feature;
+type News = { title: string; href: string; image: string; date: number; category: string; summary: string };
 
-function parseNews(payload: unknown): Slide[] {
+function parseNews(payload: unknown): News[] {
   const news = (payload as { data?: { news?: unknown } } | null)?.data?.news;
   if (!Array.isArray(news)) return [];
-  const slides = new Map<string, Slide & { date: number }>();
+  const articles = new Map<string, News>();
   for (const item of news) {
     const title = typeof item?.title === 'string' ? item.title : item?.title?.id;
     const slug = item?.slug;
     if (item?.status !== 'published' || typeof title !== 'string' || !title.trim()
       || typeof slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(slug)) continue;
-    const picture = typeof item.thumbnail === 'string' ? item.thumbnail : '';
     let image = '';
-    if (picture) {
+    if (typeof item.thumbnail === 'string' && item.thumbnail) {
       try {
-        const url = new URL(picture, newsSite);
+        const url = new URL(item.thumbnail, newsSite);
         if (url.origin === newsSite && url.pathname.startsWith('/uploads/')) image = url.href;
-      } catch { /* The story can be displayed without its thumbnail. */ }
+      } catch { /* An article can be displayed without its thumbnail. */ }
     }
-    slides.set(slug, {
-      title: title.trim(), label: 'Berita Kanwil Riau', href: newsSite + '/berita/' + slug,
-      image, date: Date.parse(item.publishDate) || 0,
+    const body = typeof item.content === 'string' ? item.content : item.content?.id;
+    const firstParagraph = typeof body === 'string' ? body.trim().split(/\r?\n\s*\r?\n/, 1)[0] : '';
+    const summary = firstParagraph.length <= 280 ? firstParagraph : '';
+    articles.set(slug, {
+      title: title.trim(), href: newsSite + '/berita/' + slug, image,
+      date: Date.parse(item.publishDate) || 0, summary,
+      category: typeof item.category === 'string' && item.category.trim() ? item.category.trim() : 'Kanwil Riau',
     });
   }
-  return [...slides.values()].sort((a, b) => b.date - a.date).slice(0, 5);
+  return [...articles.values()].sort((a, b) => b.date - a.date).slice(0, 5);
+}
+
+function NewsImage({ src }: { src: string }) {
+  const [failed, setFailed] = useState(false);
+  return src && !failed
+    ? <div className="portal-news-visual"><img src={src} alt="" loading="lazy" onError={() => setFailed(true)}/></div>
+    : null;
+}
+
+function FeaturedNews({ active = true }: { active?: boolean }) {
+  return <article className="portal-news-slide portal-news-feature" aria-hidden={!active}>
+    <div className="portal-news-copy portal-news-feature-copy">
+      <span className="portal-news-number" aria-hidden="true">10</span>
+      <div className="portal-news-feature-text">
+        <h3>{featureTitle}</h3>
+        <p>Pembenahan penyelenggaraan haji dan umrah agar layanan jemaah lebih transparan dan mudah diakses.</p>
+        <a href={publication} className="btn gold" tabIndex={active ? 0 : -1}>Lihat Selengkapnya <ArrowRight size={16} aria-hidden="true"/></a>
+      </div>
+    </div>
+    <NewsImage src="/beranda-transformasi-kaaba.webp"/>
+  </article>;
+}
+
+function NewsStory({ story, active = true }: { story: News; active?: boolean }) {
+  return <article className="portal-news-slide portal-news-story" aria-hidden={!active}>
+    <NewsImage src={story.image}/>
+    <div className="portal-news-copy">
+      <p className="portal-news-meta">
+        <span>{story.category}</span>
+        {story.date > 0 && <time dateTime={new Date(story.date).toISOString()}>{dateFormat.format(story.date)}</time>}
+      </p>
+      <h3>{story.title}</h3>
+      {story.summary && <p className="portal-news-summary">{story.summary}</p>}
+      <a href={story.href} className="portal-news-link" tabIndex={active ? 0 : -1}>Baca selengkapnya <ArrowUpRight size={16} aria-hidden="true"/></a>
+    </div>
+  </article>;
 }
 
 export function KanwilNewsCarousel() {
-  const [news, setNews] = useState<Slide[]>([]);
+  const [news, setNews] = useState<News[]>([]);
+  const [mobile, setMobile] = useState(() => window.matchMedia(mobileQuery).matches);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const slides = [feature, ...news];
-  const touchStart = useRef<{x:number;y:number}|null>(null);
+  const slideCount = news.length + 1;
+
+  useEffect(() => {
+    const query = window.matchMedia(mobileQuery);
+    const update = (event: MediaQueryListEvent) => setMobile(event.matches);
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -55,7 +100,7 @@ export function KanwilNewsCarousel() {
       .then(payload => {
         if (!controller.signal.aborted) setNews(parseNews(payload));
       })
-      .catch(() => { /* Keep the featured publication and official news link available. */ })
+      .catch(() => { /* The featured article and news index remain available. */ })
       .finally(() => window.clearTimeout(timeout));
     return () => {
       controller.abort();
@@ -64,67 +109,44 @@ export function KanwilNewsCarousel() {
   }, []);
 
   useEffect(() => {
-    if (paused || slides.length < 2) return;
+    if (mobile || paused || slideCount < 2) return;
     const interval = window.setInterval(() => {
-      if (!document.hidden) setIndex(current => (current + 1) % slides.length);
+      if (!document.hidden) setIndex(current => (current + 1) % slideCount);
     }, 7500);
     return () => window.clearInterval(interval);
-  }, [paused, slides.length]);
-
-  function selectSlide(next:number) {
-    setIndex(next);
-  }
+  }, [mobile, paused, slideCount]);
 
   return <section className="section portal-transformation" aria-label="Transformasi Haji & Berita Terkini">
-    <div className="portal-news-carousel" aria-label="Sorotan Kanwil Riau">
-      <div className="portal-news-viewport"
-        onTouchStart={event => {
-          const touch=event.touches[0];
-          touchStart.current=touch?{x:touch.clientX,y:touch.clientY}:null;
-        }}
-        onTouchCancel={() => {touchStart.current=null}}
-        onTouchEnd={event => {
-          const start=touchStart.current;
-          touchStart.current=null;
-          const touch=event.changedTouches[0];
-          if (!start||!touch||slides.length<2) return;
-          const distance=touch.clientX-start.x;
-          if (Math.abs(distance)>42&&Math.abs(distance)>Math.abs(touch.clientY-start.y)) {
-            selectSlide((index+(distance<0?1:-1)+slides.length)%slides.length);
-          }
+    {mobile ? <>
+      <FeaturedNews/>
+      <div className="portal-news-list">
+        <div className="portal-news-list-heading">
+          <h2>Berita Terkini</h2>
+          <a href={newsSite + '/berita'}>Semua berita <ArrowUpRight size={15} aria-hidden="true"/></a>
+        </div>
+        {news.slice(0, 3).map(story => <NewsStory key={story.href} story={story}/>)}
+      </div>
+    </> : <>
+      <div className="portal-news-carousel" aria-label="Sorotan Kanwil Riau"
+        onFocusCapture={event => {
+          if (event.target instanceof HTMLAnchorElement) setPaused(true);
         }}>
-        <div className="portal-news-track" style={{transform:`translateX(-${index*100}%)`}} aria-live={paused?'polite':'off'}>
-          {slides.map((slide,position)=>{
-            const featured=position===0;
-            return <article key={slide.href} className={'portal-news-slide'+(featured?' portal-news-feature':'')} aria-hidden={position!==index}>
-              {featured?<div className="portal-news-copy portal-news-feature-copy">
-                <span className="portal-news-number" aria-hidden="true">10</span>
-                <div className="portal-news-feature-text">
-                  <h3>{featured?<>Transformasi<br/>Haji di Era Prabowo</>:slide.title}</h3>
-                  <p>Arah baru penyelenggaraan haji dan umrah yang lebih adil, transparan, modern, dan berorientasi pada pelayanan jemaah.</p>
-                  <a href={slide.href} className="btn gold" tabIndex={position===index?0:-1}>Lihat Selengkapnya <ArrowRight size={16} aria-hidden="true"/></a>
-                </div>
-              </div>:<div className="portal-news-copy">
-                <span className="kicker">{slide.label}</span>
-                <h3>{slide.title}</h3>
-                <a href={slide.href} className="btn primary" tabIndex={position===index?0:-1}>Baca selengkapnya <ArrowUpRight size={16} aria-hidden="true"/></a>
-              </div>}
-              <div className="portal-news-visual" aria-hidden="true">
-                {slide.image&&<img src={slide.image} alt="" loading="lazy" onError={event => {event.currentTarget.hidden=true}}/>}
-              </div>
-            </article>;
-          })}
+        <div className="portal-news-viewport">
+          <div className="portal-news-track" style={{transform: `translateX(-${index * 100}%)`}} aria-live={paused ? 'polite' : 'off'}>
+            <FeaturedNews active={index === 0}/>
+            {news.map((story, position) => <NewsStory key={story.href} story={story} active={position + 1 === index}/>)}
+          </div>
         </div>
       </div>
-    </div>
-    {slides.length>1&&<div className="portal-news-controls">
-      <div className="portal-news-dots" role="group" aria-label="Pilih sorotan">
-        {slides.map((entry,position)=><button type="button" key={entry.href} className="portal-news-dot"
-          onClick={() => selectSlide(position)} aria-current={position===index?'true':undefined}
-          aria-label={`Sorotan ${position+1}: ${entry.title}`}/>)}
-      </div>
-      <button type="button" className="portal-news-play" onClick={() => setPaused(value=>!value)}
-        aria-label={paused?'Putar otomatis':'Jeda putar otomatis'}>{paused?<Play size={15}/>:<Pause size={15}/>}</button>
-    </div>}
+      {news.length > 0 && <div className="portal-news-controls">
+        <div className="portal-news-dots" role="group" aria-label="Pilih sorotan">
+          {[featureTitle, ...news.map(story => story.title)].map((title, position) => <button type="button" key={position}
+            className="portal-news-dot" onClick={() => setIndex(position)}
+            aria-current={position === index ? 'true' : undefined} aria-label={`Sorotan ${position + 1}: ${title}`}/>)}
+        </div>
+        <button type="button" className="portal-news-play" onClick={() => setPaused(value => !value)}
+          aria-label={paused ? 'Putar otomatis' : 'Jeda putar otomatis'}>{paused ? <Play size={15}/> : <Pause size={15}/>}</button>
+      </div>}
+    </>}
   </section>;
 }

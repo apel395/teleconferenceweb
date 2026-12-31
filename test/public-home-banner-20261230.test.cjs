@@ -43,12 +43,11 @@ test('public home uses the portrait panel and Layanan Satu Pintu wording',()=>{
   assert.match(style,/\.site-footer\{padding:36px 20px calc\(26px \+ env\(safe-area-inset-bottom,0px\)\)\}/);
 });
 
-test('beranda carousel advances automatically and keeps running after a manual slide choice',()=>{
+test('beranda keeps automatic rotation on desktop and uses article cards on mobile',()=>{
   const carousel=read('src/components/KanwilNewsCarousel.tsx');
-  assert.match(carousel,/window\.setInterval\(/);
-  assert.match(carousel,/setIndex\(current => \(current \+ 1\) % slides\.length\)/);
-  assert.doesNotMatch(carousel,/onMouseEnter|setHovered|setPaused\(true\)/);
-  assert.match(carousel,/function selectSlide\(next:number\) \{\s*setIndex\(next\);/);
+  assert.match(carousel,/if \(mobile \|\| paused \|\| slideCount < 2\) return/);
+  assert.match(carousel,/setIndex\(current => \(current \+ 1\) % slideCount\)/);
+  assert.match(carousel,/className="portal-news-list"/);
 });
 
 test('beranda hero and profile photos are optimized WebP assets',()=>{

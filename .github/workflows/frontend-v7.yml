@@ -43,6 +43,7 @@ jobs:
           node test/browser-smoke.cjs
           node test/browser-operations.cjs
           node test/browser-public-workspace.cjs
+          node test/browser-beranda-mobile.cjs
 
           node test/browser-travel-directory.cjs
           node test/browser-login.cjs
