@@ -82,8 +82,7 @@ await pub.page.route('**/public-feed/kanwil-news',route=>route.fulfill({status:5
 await pub.page.goto(base);
 await pub.page.getByRole('heading',{name:/Layanan.*Haji dan Umrah.*Satu Pintu/}).waitFor();
 assert.equal(await pub.page.locator('.site-footer').count(),1);
-assert.equal(await pub.page.locator('.portal-hero-art').getAttribute('src'),'/hero-beranda-mockup.webp');
-assert.equal((await pub.page.locator('.portal-hero-art').evaluate(img=>img.currentSrc)).endsWith('/hero-beranda-kanwil.webp'),true);
+assert.equal(await pub.page.locator('.portal-hero-art').getAttribute('src'),'/hero-sambutan-kanwil.webp');
 await pub.page.locator('.portal-hero-art').evaluate(async img=>{await img.decode();});
 const profile=pub.page.getByRole('region',{name:'Kantor Wilayah Kementerian Haji dan Umrah Provinsi Riau'});
 assert.equal(await profile.getByRole('link',{name:'Profil Kemenhaj Riau'}).getAttribute('href'),'/tentang');
@@ -94,7 +93,7 @@ assert.equal(await pub.page.getByRole('heading',{name:'Transformasi Haji di Era 
 assert.equal(await pub.page.getByText('Layanan untuk masyarakat',{exact:true}).count(),0);
 assert.equal(await pub.page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),true);
 await pub.page.getByRole('button',{name:'Buka menu'}).click();
-assert.equal(await pub.page.locator('.main-nav').getByRole('link',{name:'Minta Video Call',exact:true}).count(),0);
+assert.equal(await pub.page.locator('.home-navigation').getByRole('link',{name:'Minta Video Call',exact:true}).count(),0);
 await pub.page.getByRole('button',{name:'Tutup menu'}).click();
 await pub.page.getByRole('link',{name:'Fitur Layanan',exact:true}).click();
 await pub.page.locator('.service-grid .service-card').first().waitFor();assert.equal(await pub.page.locator('.service-grid .service-card').count(),9);assert.equal(await pub.page.locator('.main-nav').getByRole('link',{name:'Edukasi Jemaah',exact:true}).count(),0);assert.equal(await pub.page.locator('.main-nav').getByRole('link',{name:'Direktori Travel',exact:true}).count(),0);assert.equal(await pub.page.getByRole('heading',{name:'Layanan Satu Pintu',exact:true}).isVisible(),true);
