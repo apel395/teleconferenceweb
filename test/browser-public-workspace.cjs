@@ -82,7 +82,8 @@ await pub.page.route('**/public-feed/kanwil-news',route=>route.fulfill({status:5
 await pub.page.goto(base);
 await pub.page.getByRole('heading',{name:/Layanan.*Haji dan Umrah.*Satu Pintu/}).waitFor();
 assert.equal(await pub.page.locator('.site-footer').count(),1);
-assert.equal(await pub.page.locator('.portal-hero-art').getAttribute('src'),'/hero-beranda-kanwil.webp');
+assert.equal(await pub.page.locator('.portal-hero-art').getAttribute('src'),'/hero-beranda-mockup.webp');
+assert.equal((await pub.page.locator('.portal-hero-art').evaluate(img=>img.currentSrc)).endsWith('/hero-beranda-kanwil.webp'),true);
 await pub.page.locator('.portal-hero-art').evaluate(async img=>{await img.decode();});
 const profile=pub.page.getByRole('region',{name:'Kantor Wilayah Kementerian Haji dan Umrah Provinsi Riau'});
 assert.equal(await profile.getByRole('link',{name:'Profil Kemenhaj Riau'}).getAttribute('href'),'/tentang');

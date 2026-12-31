@@ -119,14 +119,14 @@ function ScrollToTop(){
 }
 
 const homeServices = [
-  {title:'Informasi Haji',path:'/layanan?category=Informasi',icon:Landmark,description:'Informasi penyelenggaraan ibadah haji, kuota, biaya, dan jadwal terbaru.'},
-  {title:'Informasi Umrah',path:'/direktori-travel',icon:Plane,description:'Informasi perizinan PPIU, daftar travel berizin, dan ketentuan penyelenggaraan umrah.'},
-  {title:'Pendaftaran & Pelunasan Haji',path:'/layanan/cek-data-jemaah',icon:ClipboardCheck,description:'Panduan pendaftaran, cek status, dan informasi pelunasan BiPIH.'},
-  {title:'Perizinan PPIU/PIHK',path:'/pengajuan-akun-travel',icon:FileCheck2,description:'Layanan informasi dan verifikasi izin PPIU dan PIHK.'},
-  {title:'Manasik & Pembinaan',path:'/layanan/tutorial-manasik',icon:GraduationCap,description:'Informasi kegiatan manasik, pembinaan, dan sosialisasi haji dan umrah.'},
-  {title:'Data & Rekapitulasi',path:'/layanan/cek-data-jemaah',icon:BarChart3,description:'Data kuota, jumlah jemaah, dan rekapitulasi penyelenggaraan haji dan umrah di Riau.'},
-  {title:'Layanan Konsultasi',path:'/request-video-call',icon:Headphones,description:'Konsultasi dan tanya jawab seputar layanan haji dan umrah.'},
-  {title:'Pengaduan Jemaah',path:'/layanan/permasalahan-umrah-haji-khusus',icon:Megaphone,description:'Sampaikan keluhan, aduan, atau laporan terkait penyelenggaraan haji dan umrah.'},
+  {title:'Informasi Haji',path:'/layanan?category=Informasi',image:'/beranda-icons/informasi-haji.webp',description:'Informasi penyelenggaraan ibadah haji, kuota, biaya, dan jadwal terbaru.'},
+  {title:'Informasi Umrah',path:'/direktori-travel',image:'/beranda-icons/informasi-umrah.webp',description:'Informasi perizinan PPIU, daftar travel berizin, dan ketentuan penyelenggaraan umrah.'},
+  {title:'Pendaftaran & Pelunasan Haji',path:'/layanan/cek-data-jemaah',image:'/beranda-icons/pendaftaran-pelunasan.webp',description:'Panduan pendaftaran, cek status, dan informasi pelunasan BiPIH.'},
+  {title:'Perizinan PPIU/PIHK',path:'/pengajuan-akun-travel',image:'/beranda-icons/perizinan-ppiu.webp',description:'Layanan informasi dan verifikasi izin PPIU dan PIHK.'},
+  {title:'Manasik & Pembinaan',path:'/layanan/tutorial-manasik',image:'/beranda-icons/manasik-pembinaan.webp',description:'Informasi kegiatan manasik, pembinaan, dan sosialisasi haji dan umrah.'},
+  {title:'Data & Rekapitulasi',path:'/layanan/cek-data-jemaah',image:'/beranda-icons/data-rekapitulasi.webp',description:'Data kuota, jumlah jemaah, dan rekapitulasi penyelenggaraan haji dan umrah di Riau.'},
+  {title:'Layanan Konsultasi',path:'/request-video-call',image:'/beranda-icons/layanan-konsultasi.webp',description:'Konsultasi dan tanya jawab seputar layanan haji dan umrah.'},
+  {title:'Pengaduan Jemaah',path:'/layanan/permasalahan-umrah-haji-khusus',image:'/beranda-icons/pengaduan-jemaah.webp',description:'Sampaikan keluhan, aduan, atau laporan terkait penyelenggaraan haji dan umrah.'},
 ];
 
 function HomePage(){
@@ -145,20 +145,23 @@ function HomePage(){
           <p className="home-help"><BookOpenText size={16} aria-hidden="true"/><Link to="/bantuan">Baca panduan layanan</Link></p>
         </div>
         <figure className="portal-hero-portrait">
-          <img className="portal-hero-art" src="/hero-beranda-kanwil.webp" alt="Petugas Kanwil Kemenhaj Riau dengan latar Masjidil Haram dan Ka'bah" fetchPriority="high" width={1024} height={512}/>
+          <picture>
+            <source media="(max-width:720px)" srcSet="/hero-beranda-kanwil.webp"/>
+            <img className="portal-hero-art" src="/hero-beranda-mockup.webp" alt="Petugas Kanwil Kemenhaj Riau dengan latar Masjidil Haram dan Ka'bah" fetchPriority="high" width={400} height={440}/>
+          </picture>
         </figure>
       </div>
     </section>
     <KanwilNewsCarousel/>
     <section className="section portal-home-services" aria-labelledby="portal-home-services-title">
       <div className="portal-section-heading">
-        <span className="portal-section-icon"><Landmark size={21} aria-hidden="true"/></span>
+        <span className="portal-section-icon"><img src="/beranda-icons/informasi-haji.webp" alt="" width={34} height={34}/></span>
         <h2 id="portal-home-services-title">Fitur Layanan</h2>
         <p>Berbagai layanan resmi Kemenhaj Kanwil Provinsi Riau dalam satu portal yang terintegrasi, cepat, dan transparan.</p>
       </div>
       <div className="portal-home-service-grid">
-        {homeServices.map(({title,path,icon:Icon,description})=><Link key={title} to={path} className="portal-home-service">
-          <span className="portal-home-service-icon"><Icon size={26} aria-hidden="true"/></span>
+        {homeServices.map(({title,path,image,description})=><Link key={title} to={path} className="portal-home-service">
+          <span className="portal-home-service-icon"><img src={image} alt="" width={58} height={58} loading="lazy"/></span>
           <h3>{title}</h3>
           <p>{description}</p>
           <span className="portal-home-service-arrow" aria-hidden="true"><ArrowRight size={15}/></span>
