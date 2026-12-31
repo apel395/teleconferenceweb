@@ -64,10 +64,10 @@ const globalCategories: {name:Category; desc:string; icon:typeof FileText}[] = [
 
 const ORG_NAME='Kementerian Haji dan Umrah RI';
 const ORG_OFFICE='Kantor Wilayah Kementerian Haji dan Umrah Provinsi Riau';
-const ORG_ADDRESS='Jl. Jenderal Sudirman No. 321';
-const ORG_PHONE='(0761) 123456';
+const ORG_ADDRESS='Jl. Mustafa Sari (Komplek Hotel Ratu Mayang Garden)';
+const ORG_PHONE='0821-8428-2450';
 const ORG_WEB='https://riau.haji.go.id';
-const ORG_EMAIL='kanwil.riau@kemenhaj.go.id';
+const ORG_EMAIL='riau@haji.go.id';
 
 function serviceRoles(slug:string){return slug==='pemulangan-haji-reguler'?['admin','operator']:slug==='manasik-kabupaten-kota'?['admin','operator','kabkota','kbihu']:slug==='perizinan-kbihu'?['admin','operator','kbihu']:['admin','operator','travel']}
 function useVisibleServices(){return services.filter(s=>s.status==='public')}
@@ -137,7 +137,7 @@ function HomePage(){
           <span className="portal-hero-kicker">Portal Resmi</span>
           <h1 id="portal-hero-title"><span className="portal-hero-line">Layanan</span><span className="portal-hero-line">Haji dan Umrah</span><em>Satu Pintu</em></h1>
           <p className="portal-hero-office">Kantor Wilayah Provinsi Riau</p>
-          <p className="portal-hero-copy">Portal terintegrasi untuk informasi, pelayanan, dan tindak lanjut masyarakat Provinsi Riau dalam urusan haji dan umrah.</p>
+          <p className="portal-hero-copy">Cek informasi keberangkatan, cari travel berizin, atau hubungi petugas Kanwil Kemenhaj Riau.</p>
           <div className="portal-hero-actions">
             <Link to="/layanan" className="btn gold large"><LayoutGrid size={17} aria-hidden="true"/> Fitur Layanan <ArrowRight size={17} aria-hidden="true"/></Link>
             <Link to="/layanan/permasalahan-umrah-haji-khusus" className="btn light large"><Megaphone size={17} aria-hidden="true"/> Pengaduan Jemaah</Link>
@@ -157,7 +157,7 @@ function HomePage(){
       <div className="portal-section-heading">
         <span className="portal-section-icon"><img src="/beranda-icons/informasi-haji.webp" alt="" width={34} height={34}/></span>
         <h2 id="portal-home-services-title">Fitur Layanan</h2>
-        <p>Berbagai layanan resmi Kemenhaj Kanwil Provinsi Riau dalam satu portal yang terintegrasi, cepat, dan transparan.</p>
+        <p>Informasi dan layanan untuk jemaah serta penyelenggara haji dan umrah di Riau.</p>
       </div>
       <div className="portal-home-service-grid">
         {homeServices.map(({title,path,image,description})=><Link key={title} to={path} className="portal-home-service">
@@ -172,11 +172,11 @@ function HomePage(){
       <div className="portal-kanwil-copy">
         <span className="kicker">Mengenal Kemenhaj</span>
         <h2 id="portal-kanwil-title">{ORG_OFFICE}</h2>
-        <p>Portal ini mendukung layanan informasi jemaah, konsultasi, pengawasan penyelenggara, dan administrasi pelaporan sesuai kewenangan petugas Kanwil.</p>
+        <p>Kanwil Kemenhaj Riau mendampingi jemaah dan mengawasi penyelenggaraan haji dan umrah di Provinsi Riau.</p>
         <Link className="btn gold large" to="/tentang">Profil Kemenhaj Riau <ArrowRight size={16} aria-hidden="true"/></Link>
       </div>
       <figure className="portal-kanwil-photo">
-        <img src="/profil-kemenhaj-riau.webp" alt="Kantor Wilayah Kementerian Haji dan Umrah Provinsi Riau" loading="lazy" width={1024} height={512}/>
+        <img src="/profil-kemenhaj-riau.webp" alt="Ilustrasi gedung Kantor Wilayah Kementerian Haji dan Umrah Provinsi Riau" loading="lazy" width={1024} height={512}/>
       </figure>
     </section>
   </Layout>
