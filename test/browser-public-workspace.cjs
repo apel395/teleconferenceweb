@@ -62,7 +62,8 @@ await transformation.getByRole('button',{name:'Jeda putar otomatis'}).waitFor();
 await desktopHome.page.clock.runFor(7600);
 await transformation.getByRole('heading',{name:'Berita Kanwil terbaru'}).waitFor();
 assert.equal(await transformation.getByRole('link',{name:'Baca selengkapnya'}).getAttribute('href'),'https://riau.haji.go.id/berita/berita-terbaru');
-await transformation.getByRole('button',{name:'Berita berikutnya'}).click();
+assert.equal(await transformation.getByRole('button',{name:/Berita sebelumnya|Berita berikutnya/}).count(),0);
+await transformation.getByRole('button',{name:'Sorotan 3: Berita lebih lama',exact:true}).click();
 await transformation.getByRole('heading',{name:'Berita lebih lama'}).waitFor();
 assert.equal(await transformation.getByRole('heading',{name:'Berita draf'}).count(),0);
 assert.equal(await transformation.getByRole('button',{name:'Putar otomatis'}).isVisible(),true);
@@ -79,8 +80,13 @@ await pub.page.route('**/public-feed/kanwil-news',route=>route.fulfill({status:5
 await pub.page.goto(base);
 await pub.page.getByRole('heading',{name:/Selamat Datang di Portal.*Layanan Satu Pintu/}).waitFor();
 assert.equal(await pub.page.locator('.site-footer').count(),1);
-assert.equal(await pub.page.locator('.portal-hero-art').getAttribute('src'),'/hero-portal-satu-pintu.png');
-assert.equal(await pub.page.locator('.portal-hero-art').evaluate(img=>img.complete&&img.naturalWidth>0),true);
+assert.equal(await pub.page.locator('.portal-hero-art').getAttribute('src'),'/hero-beranda-kanwil.webp');
+await pub.page.locator('.portal-hero-art').evaluate(async img=>{await img.decode();});
+const profile=pub.page.getByRole('region',{name:'Kantor Wilayah Kementerian Haji dan Umrah Provinsi Riau'});
+assert.equal(await profile.getByRole('link',{name:'Profil Kemenhaj Riau'}).getAttribute('href'),'/tentang');
+await profile.getByRole('img').scrollIntoViewIfNeeded();
+await profile.getByRole('img').evaluate(async img=>{await img.decode();});
+
 assert.equal(await pub.page.getByRole('heading',{name:'10 Langkah Transformasi Haji'}).isVisible(),true);
 assert.equal(await pub.page.getByText('Layanan untuk masyarakat',{exact:true}).count(),0);
 assert.equal(await pub.page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),true);

@@ -115,18 +115,21 @@ const homeServices = [
 function HomePage(){
   return <Layout footer>
     <section className="portal-hero" aria-labelledby="portal-hero-title">
-      <img className="portal-hero-art" src="/hero-portal-satu-pintu.png" alt="Banner pelayanan Kantor Wilayah Kementerian Haji dan Umrah Provinsi Riau"/>
-      <div className="portal-hero-content">
-        <span className="portal-hero-logo"><img src="/logo-kemenhaj.png" alt="Logo Kementerian Haji dan Umrah"/></span>
-        <span className="kicker portal-hero-kicker">Portal Resmi</span>
-        <h1 id="portal-hero-title">Selamat Datang di Portal <em>Layanan Satu Pintu</em></h1>
-        <p className="portal-hero-office">Kantor Wilayah Provinsi Riau</p>
-        <p className="portal-hero-copy">Informasi, pelayanan, dan tindak lanjut untuk masyarakat Provinsi Riau dalam satu pintu.</p>
-        <div className="portal-hero-actions">
-          <Link to="/layanan" className="btn gold large">Lihat Semua Layanan <ArrowRight size={17} aria-hidden="true"/></Link>
-          <Link to="/layanan/permasalahan-umrah-haji-khusus" className="btn outline-light large">Pengaduan Jemaah</Link>
+      <div className="portal-hero-inner">
+        <div className="portal-hero-content">
+          <span className="kicker portal-hero-kicker">Portal Resmi</span>
+          <h1 id="portal-hero-title"><span className="portal-hero-welcome">Selamat Datang di Portal</span>{' '}<em>Layanan Satu Pintu</em></h1>
+          <p className="portal-hero-office">Kantor Wilayah Provinsi Riau</p>
+          <p className="portal-hero-copy">Informasi, pelayanan, dan tindak lanjut untuk masyarakat Provinsi Riau dalam satu pintu.</p>
+          <div className="portal-hero-actions">
+            <Link to="/layanan" className="btn gold large">Lihat Semua Layanan <ArrowRight size={17} aria-hidden="true"/></Link>
+            <Link to="/layanan/permasalahan-umrah-haji-khusus" className="btn light large">Pengaduan Jemaah</Link>
+          </div>
+          <p className="home-help"><Link to="/bantuan">Baca panduan layanan</Link></p>
         </div>
-        <p className="home-help"><Link to="/bantuan">Baca panduan layanan</Link></p>
+        <figure className="portal-hero-portrait">
+          <img className="portal-hero-art" src="/hero-beranda-kanwil.webp" alt="Potret pejabat Kanwil Kemenhaj Riau dengan latar ilustrasi" fetchPriority="high" width={1200} height={800}/>
+        </figure>
       </div>
     </section>
     <KanwilNewsCarousel/>
@@ -138,31 +141,16 @@ function HomePage(){
         </Link>)}
       </div>
     </section>
-    <section className="section soft public-profile">
-      <div className="section-heading">
-        <div><span className="kicker">Mengenal Kemenhaj</span><h2>{ORG_OFFICE}</h2></div>
+    <section className="section portal-kanwil-profile" aria-labelledby="portal-kanwil-title">
+      <div className="portal-kanwil-copy">
+        <span className="kicker">Mengenal Kemenhaj</span>
+        <h2 id="portal-kanwil-title">{ORG_OFFICE}</h2>
+        <p>Kanwil melayani informasi dan konsultasi haji dan umrah, mendampingi jemaah, serta mengawasi penyelenggara di Provinsi Riau.</p>
+        <Link className="btn gold large" to="/tentang">Profil Kemenhaj Riau <ArrowRight size={16} aria-hidden="true"/></Link>
       </div>
-      <div className="public-profile-grid">
-        <div className="dash-panel public-profile-description">
-          <img src="/logo-kemenhaj.png" alt="Lambang Kementerian Haji dan Umrah" className="public-profile-logo"/>
-          <h3>Pelayanan haji dan umrah di Provinsi Riau</h3>
-          <p>Portal ini mendukung layanan informasi jemaah, konsultasi, pengawasan penyelenggara, dan administrasi pelaporan sesuai kewenangan petugas Kanwil.</p>
-          <p>Informasi resmi mengenai organisasi dan pejabat dapat diperiksa melalui situs Kanwil.</p>
-          <div className="public-profile-actions">
-            <Link className="btn primary" to="/tentang">Profil Kemenhaj Riau</Link>
-          </div>
-        </div>
-        <div className="dash-panel public-pilgrim-visual">
-          <div className="pilgrim-visual-art">
-            <img src="/ilustrasi-jemaah.svg" alt="Ilustrasi jemaah haji dan umrah menuju masjid" loading="lazy"/>
-            <div><strong>Mendampingi perjalanan ibadah jemaah</strong><span>Informasi keberangkatan, layanan, dan kepulangan</span></div>
-          </div>
-          <div className="public-profile-actions">
-            <Link to="/layanan/cek-data-jemaah" className="btn light">Cek Data Jemaah</Link>
-            <Link to="/request-video-call" className="btn light">Konsultasi Petugas</Link>
-          </div>
-        </div>
-      </div>
+      <figure className="portal-kanwil-photo">
+        <img src="/profil-kemenhaj-riau.webp" alt="Rapat koordinasi Kanwil Kemenhaj Riau dengan Pemerintah Provinsi Riau" loading="lazy" width={900} height={504}/>
+      </figure>
     </section>
     <section className="travel-banner public-home-banner">
       <div>

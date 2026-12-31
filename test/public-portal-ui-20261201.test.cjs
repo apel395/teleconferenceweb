@@ -9,13 +9,13 @@ test('public header keeps the account entry and removes video call from navigati
  const header=app.slice(app.indexOf('function Header()'),app.indexOf('function Footer()'));
  assert.match(header,/to=\{isAuth\?home:'\/masuk'\}/);
  assert.doesNotMatch(header,/request-video-call/);
- assert.match(app,/className="btn light">Konsultasi Petugas<\/Link>/);
+ assert.match(app,/title:'Konsultasi Petugas',path:'\/request-video-call'/);
 });
 test('public home and about highlight Kemenhaj and pilgrims',()=>{
  const app=read('src/App.tsx');
  assert.ok(app.includes('Mengenal Kemenhaj'));
- assert.ok(app.includes('/ilustrasi-jemaah.svg'));
- assert.ok(existsSync(join(__dirname,'..','public','ilustrasi-jemaah.svg')));
+ assert.ok(app.includes('/profil-kemenhaj-riau.webp'));
+ assert.ok(existsSync(join(__dirname,'..','public','profil-kemenhaj-riau.webp')));
  assert.ok(app.includes('Mengenal Kemenhaj Riau'));
 });
 test('public help and directory offer clear navigation and cards',()=>{
