@@ -56,8 +56,8 @@ await desktopHome.page.route('**/public-feed/kanwil-news',route=>route.fulfill({
 ]}}}));
 await desktopHome.page.goto(base);
 const transformation=desktopHome.page.getByRole('region',{name:'Transformasi Haji & Berita Terkini'});
-await transformation.getByRole('heading',{name:'10 Langkah Transformasi Haji'}).waitFor();
-assert.match(await transformation.getByRole('link',{name:'Baca selengkapnya'}).getAttribute('href'),/^https:\/\/haji\.go\.id\/berita\//);
+await transformation.getByRole('heading',{name:'Transformasi Haji di Era Prabowo'}).waitFor();
+assert.match(await transformation.getByRole('link',{name:'Lihat Selengkapnya'}).getAttribute('href'),/^https:\/\/haji\.go\.id\/berita\//);
 await transformation.getByRole('button',{name:'Jeda putar otomatis'}).waitFor();
 await desktopHome.page.clock.runFor(7600);
 await transformation.getByRole('heading',{name:'Berita Kanwil terbaru'}).waitFor();
@@ -71,14 +71,14 @@ await desktopHome.page.clock.runFor(7600);
 assert.equal(await transformation.getByRole('heading',{name:'Berita lebih lama'}).isVisible(),true);
 assert.equal(await desktopHome.page.getByRole('region',{name:'Fitur Layanan'}).getByRole('link').count(),8);
 assert.equal(await desktopHome.page.locator('.site-header a[href="/request-video-call"]').count(),0);
-assert.equal(await desktopHome.page.getByRole('region',{name:'Fitur Layanan'}).getByRole('link',{name:'Konsultasi Petugas'}).getAttribute('href'),'/request-video-call');
+assert.equal(await desktopHome.page.getByRole('region',{name:'Fitur Layanan'}).getByRole('link',{name:'Layanan Konsultasi'}).getAttribute('href'),'/request-video-call');
 assert.equal(await desktopHome.page.getByRole('heading',{name:'Kantor Wilayah Kementerian Haji dan Umrah Provinsi Riau'}).isVisible(),true);
 await finish(desktopHome);
 
 const pub=await scenario(null,true);
 await pub.page.route('**/public-feed/kanwil-news',route=>route.fulfill({status:503,body:''}));
 await pub.page.goto(base);
-await pub.page.getByRole('heading',{name:/Selamat Datang di Portal.*Layanan Satu Pintu/}).waitFor();
+await pub.page.getByRole('heading',{name:/Layanan.*Haji dan Umrah.*Satu Pintu/}).waitFor();
 assert.equal(await pub.page.locator('.site-footer').count(),1);
 assert.equal(await pub.page.locator('.portal-hero-art').getAttribute('src'),'/hero-beranda-kanwil.webp');
 await pub.page.locator('.portal-hero-art').evaluate(async img=>{await img.decode();});
@@ -87,13 +87,13 @@ assert.equal(await profile.getByRole('link',{name:'Profil Kemenhaj Riau'}).getAt
 await profile.getByRole('img').scrollIntoViewIfNeeded();
 await profile.getByRole('img').evaluate(async img=>{await img.decode();});
 
-assert.equal(await pub.page.getByRole('heading',{name:'10 Langkah Transformasi Haji'}).isVisible(),true);
+assert.equal(await pub.page.getByRole('heading',{name:'Transformasi Haji di Era Prabowo'}).isVisible(),true);
 assert.equal(await pub.page.getByText('Layanan untuk masyarakat',{exact:true}).count(),0);
 assert.equal(await pub.page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),true);
 await pub.page.getByRole('button',{name:'Buka menu'}).click();
 assert.equal(await pub.page.locator('.main-nav').getByRole('link',{name:'Minta Video Call',exact:true}).count(),0);
 await pub.page.getByRole('button',{name:'Tutup menu'}).click();
-await pub.page.getByRole('link',{name:'Lihat Semua Layanan',exact:true}).click();
+await pub.page.getByRole('link',{name:'Fitur Layanan',exact:true}).click();
 await pub.page.locator('.service-grid .service-card').first().waitFor();assert.equal(await pub.page.locator('.service-grid .service-card').count(),9);assert.equal(await pub.page.locator('.main-nav').getByRole('link',{name:'Edukasi Jemaah',exact:true}).count(),0);assert.equal(await pub.page.locator('.main-nav').getByRole('link',{name:'Direktori Travel',exact:true}).count(),0);assert.equal(await pub.page.getByRole('heading',{name:'Layanan Satu Pintu',exact:true}).isVisible(),true);
 assert.equal(await pub.page.locator('.site-footer').count(),0);
 assert.ok(parseFloat(await pub.page.locator('main.public-main').evaluate(e=>getComputedStyle(e).paddingBottom))>=32,'non-home public pages keep bottom breathing room on mobile');

@@ -30,7 +30,7 @@ test('public home uses the portrait panel and Layanan Satu Pintu wording',()=>{
   const home=homePageSource();
   assert.match(home,/<section className="portal-hero"/);
   assert.match(home,/src="\/hero-beranda-kanwil\.webp"/);
-  assert.match(home,/Selamat Datang di Portal<\/span>.*<em>Layanan Satu Pintu<\/em>/);
+  assert.match(home,/Layanan<\/span>.*Haji dan Umrah<\/span>.*<em>Satu Pintu<\/em>/);
   assert.doesNotMatch(home,/Haji & Umrah<\/em>|Layanan <em>Haji/);
   assert.match(app,/title="Layanan Satu Pintu"/);
   assert.doesNotMatch(app,/title="Layanan Haji & Umrah"/);
@@ -43,7 +43,7 @@ test('public home uses the portrait panel and Layanan Satu Pintu wording',()=>{
 });
 
 test('beranda hero and profile photos are optimized WebP assets',()=>{
-  for(const name of ['hero-beranda-kanwil','profil-kemenhaj-riau']){
+  for(const name of ['hero-beranda-kanwil','profil-kemenhaj-riau','beranda-transformasi-kaaba']){
     const bytes=readFileSync(join(root,'public',name+'.webp'));
     assert.equal(bytes.toString('ascii',0,4),'RIFF');
     assert.equal(bytes.toString('ascii',8,12),'WEBP');

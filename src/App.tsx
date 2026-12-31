@@ -3,11 +3,11 @@ import {normalizeTravelReference,travelTrackingPath,travelTrackingRoute} from '.
 import {HelpPage,PilgrimLookupPage} from './pages/ServiceHelpPages';
 import { useEffect, useLayoutEffect, useMemo, useState, useRef,Suspense } from 'react';
 import {
-  AlertTriangle, ArrowRight, BookOpenText, Building2, CalendarDays,
-  CheckCircle2, ClipboardCheck, ClipboardList, FileCheck2,
-  FilePlus2, FileText, GraduationCap, Home, Landmark, ListChecks,
-  LogIn, MapPinned, Menu, MessageCircleQuestion, MoonStar, Plane,
-  Search, Users, X, Phone, Globe, Mail, Video
+  AlertTriangle, ArrowRight, BarChart3, BookOpenText, Building2, CalendarDays,
+  CheckCircle2, ChevronDown, ClipboardCheck, ClipboardList, FileCheck2,
+  FilePlus2, FileText, GraduationCap, Headphones, Home, Landmark, LayoutGrid, ListChecks,
+  LogIn, Mail, MapPin, MapPinned, Megaphone, Menu, MessageCircleQuestion, MoonStar, Plane,
+  Search, Users, X, Phone, Globe, Video
 } from 'lucide-react';
 import { BrowserRouter, Link, Navigate, Route, Routes, useParams, useSearchParams, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './hooks/useAuth';
@@ -64,10 +64,10 @@ const globalCategories: {name:Category; desc:string; icon:typeof FileText}[] = [
 
 const ORG_NAME='Kementerian Haji dan Umrah RI';
 const ORG_OFFICE='Kantor Wilayah Kementerian Haji dan Umrah Provinsi Riau';
-const ORG_ADDRESS='Jl. Mustafa Sari (Komplek Hotel Ratu Mayang Garden)';
-const ORG_PHONE='0821-8428-2450';
+const ORG_ADDRESS='Jl. Jenderal Sudirman No. 321';
+const ORG_PHONE='(0761) 123456';
 const ORG_WEB='https://riau.haji.go.id';
-const ORG_EMAIL='riau@haji.go.id';
+const ORG_EMAIL='kanwil.riau@kemenhaj.go.id';
 
 function serviceRoles(slug:string){return slug==='pemulangan-haji-reguler'?['admin','operator']:slug==='manasik-kabupaten-kota'?['admin','operator','kabkota','kbihu']:slug==='perizinan-kbihu'?['admin','operator','kbihu']:['admin','operator','travel']}
 function useVisibleServices(){return services.filter(s=>s.status==='public')}
@@ -80,11 +80,25 @@ function Brand({light}:{light?:boolean}){
 function Header(){
   const [open,setOpen]=useState(false);
   const {isAuth,user}=useAuth();
+  const {pathname}=useLocation();
   const home=dashboardFor(user?.role);
-  return <header className="site-header"><div className="header-inner"><Brand/><nav className={open?'main-nav open':'main-nav'}><Link to="/" onClick={()=>setOpen(false)}>Beranda</Link><Link to="/layanan" onClick={()=>setOpen(false)}>Layanan</Link><Link to="/bantuan" onClick={()=>setOpen(false)}>Bantuan</Link><Link className="mobile-nav-account" to={isAuth?home:'/masuk'} onClick={()=>setOpen(false)}>{isAuth?'Dashboard':'Masuk'}</Link><Link className="mobile-nav-account" to="/hubungi-admin" onClick={()=>setOpen(false)}>Hubungi Admin</Link><Link to="/tentang" onClick={()=>setOpen(false)}>Tentang</Link></nav><div className="header-actions"> <Link to={isAuth?home:'/masuk'} className="btn ghost header-login"><LogIn size={16}/> {isAuth?'Dashboard':'Masuk'}</Link><Link to="/hubungi-admin" className="btn gold header-register" aria-label="Hubungi Admin" title="Hubungi Admin"><MessageCircleQuestion size={16} aria-hidden="true"/><span className="header-action-label">Hubungi Admin</span></Link></div><button className="mobile-menu" onClick={()=>setOpen(!open)} aria-label={open?'Tutup menu':'Buka menu'} aria-expanded={open}>{open?<X/>:<Menu/>}</button></div></header>
+  const close=()=>setOpen(false);
+  return <header className="site-header"><div className="header-inner"><Brand/><nav className={open?'main-nav open':'main-nav'}><Link className={pathname==='/'?'nav-current':''} to="/" onClick={close}>Beranda</Link><Link className={pathname.startsWith('/layanan')?'nav-current':''} to="/layanan" onClick={close}>Layanan</Link><details className="nav-dropdown"><summary>Informasi <ChevronDown size={14} aria-hidden="true"/></summary><div className="nav-dropdown-menu"><Link to="/layanan/cek-data-jemaah" onClick={close}>Cek Data Jemaah</Link><Link to="/direktori-travel" onClick={close}>Direktori Travel</Link><Link to="/layanan/tutorial-manasik" onClick={close}>Tutorial Manasik</Link><Link to="/layanan/tanya-jawab-fikih-haji" onClick={close}>Tanya Jawab Fikih Haji</Link><Link to="/bantuan" onClick={close}>Panduan Layanan</Link></div></details><details className="nav-dropdown"><summary>Profil <ChevronDown size={14} aria-hidden="true"/></summary><div className="nav-dropdown-menu"><Link to="/tentang" onClick={close}>Tentang Kanwil</Link><Link to="/hubungi-admin" onClick={close}>Hubungi Admin</Link><Link to={isAuth?home:'/masuk'} onClick={close}>{isAuth?'Dashboard':'Masuk'}</Link></div></details><Link className="mobile-nav-account" to={isAuth?home:'/masuk'} onClick={close}>{isAuth?'Dashboard':'Masuk'}</Link><Link className="mobile-nav-account" to="/hubungi-admin" onClick={close}>Hubungi Admin</Link><Link className="mobile-nav-account" to="/tentang" onClick={close}>Tentang</Link></nav><div className="header-actions"><Link to="/layanan" className="header-search" aria-label="Cari layanan" title="Cari layanan"><Search size={18} aria-hidden="true"/></Link><Link to={isAuth?home:'/masuk'} className="btn ghost header-login"><LogIn size={16}/> {isAuth?'Dashboard':'Masuk'}</Link><Link to="/hubungi-admin" className="btn gold header-register" aria-label="Hubungi Admin" title="Hubungi Admin"><MessageCircleQuestion size={16} aria-hidden="true"/><span className="header-action-label">Hubungi Admin</span></Link></div><button className="mobile-menu" onClick={()=>setOpen(!open)} aria-label={open?'Tutup menu':'Buka menu'} aria-expanded={open}>{open?<X/>:<Menu/>}</button></div></header>
 }
 
-function Footer(){return <footer className="site-footer"><div className="footer-grid"><div className="footer-brand"><Brand light/><p>Portal layanan digital untuk pelaporan, administrasi penyelenggara, dan edukasi masyarakat di Provinsi Riau.</p><div className="footer-contact"><span><strong>{ORG_NAME}</strong></span><span>{ORG_OFFICE}</span><span>{ORG_ADDRESS}, Pekanbaru, Riau</span><span>Telp: {ORG_PHONE}</span><span><a href={ORG_WEB} target="_blank" rel="noreferrer">{ORG_WEB}</a> · <a href={'mailto:'+ORG_EMAIL}>{ORG_EMAIL}</a></span></div></div><div><b>Layanan</b><Link to="/layanan">Semua layanan</Link><Link to="/direktori-travel">Direktori travel</Link><Link to="/bantuan">Bantuan penggunaan</Link><Link to="/layanan/cek-data-jemaah">Cek Data Jemaah</Link></div><div><b>Informasi</b><Link to="/tentang">Tentang layanan</Link><Link to="/cek-status">Cek status pengajuan</Link><Link to="/layanan/permasalahan-umrah-haji-khusus">Laporkan masalah</Link><Link to="/masuk">Area petugas</Link></div><div><b>Prinsip layanan</b><p>Data terstruktur, status dapat ditelusuri, dan proses administrasi tetap mengikuti ketentuan serta verifikasi petugas.</p></div></div><div className="footer-bottom"><span>© 2026 {ORG_OFFICE}</span><span>Portal Layanan Satu Pintu · {ORG_WEB}</span></div></footer>}
+const socialLinks=[
+  {label:'Instagram Kemenhaj Riau',href:'https://www.instagram.com/kemenhajriau',icon:'instagram'},
+  {label:'YouTube Kemenhaj Riau',href:'https://www.youtube.com/@kemenhajriau',icon:'youtube'},
+  {label:'TikTok Kemenhaj Riau',href:'https://www.tiktok.com/@kemenhajriau',icon:'tiktok'},
+  {label:'Facebook Kemenhaj Riau',href:'https://www.facebook.com/kemenhajriau',icon:'facebook'},
+];
+function SocialIcon({name}:{name:string}){
+  if(name==='instagram')return <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>;
+  if(name==='youtube')return <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/></svg>;
+  if(name==='tiktok')return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4c.5 2.2 2 3.4 4 3.6v3c-1.6 0-2.9-.4-4-1.2v5.1a5.5 5.5 0 1 1-4.8-5.4v3.1a2.5 2.5 0 1 0 1.8 2.4V4z" fill="currentColor" stroke="none"/></svg>;
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-2.2 0-4 1.8-4 4v2H7v4h3v6h4v-6h3l1-4h-4V8c0-.6.4-1 1-1z" fill="currentColor" stroke="none"/></svg>;
+}
+function Footer(){return <footer className="site-footer"><div className="footer-main"><div className="footer-top"><Brand/><div className="footer-social-wrap"><div className="footer-social" aria-label="Media sosial Kemenhaj Riau">{socialLinks.map(item=><a key={item.label} href={item.href} target="_blank" rel="noreferrer" aria-label={item.label} title={item.label}><SocialIcon name={item.icon}/></a>)}</div><span className="footer-handle">@kemenhajriau</span></div></div><div className="footer-contact-row"><div className="footer-contact-item"><MapPin size={18} aria-hidden="true"/><span>{ORG_ADDRESS}, Pekanbaru, Provinsi Riau</span></div><div className="footer-contact-item"><Phone size={18} aria-hidden="true"/><a href={'tel:'+ORG_PHONE.replace(/[^\d+]/g,'')}>{ORG_PHONE}</a></div><div className="footer-contact-item"><Mail size={18} aria-hidden="true"/><a href={'mailto:'+ORG_EMAIL}>{ORG_EMAIL}</a></div></div><div className="footer-bottom"><span>© 2026 {ORG_OFFICE}</span><span>Portal Layanan Satu Pintu · {ORG_WEB}</span></div></div></footer>}
 
 function Layout({children,footer=false}:{children:React.ReactNode;footer?:boolean}){ return <><Header/><main className={footer?undefined:'public-main'}>{children}</main>{footer&&<Footer/>}</> }
 function ScrollToTop(){
@@ -102,14 +116,14 @@ function ScrollToTop(){
 }
 
 const homeServices = [
-  {title:'Cek Data Jemaah',path:'/layanan/cek-data-jemaah',icon:Users},
-  {title:'Direktori Travel',path:'/direktori-travel',icon:Building2},
-  {title:'Pengajuan Akun Travel',path:'/pengajuan-akun-travel',icon:FilePlus2},
-  {title:'Cek Status Pengajuan',path:'/cek-status',icon:ClipboardCheck},
-  {title:'Tutorial Manasik',path:'/layanan/tutorial-manasik',icon:GraduationCap},
-  {title:'Tanya Jawab Fikih Haji',path:'/layanan/tanya-jawab-fikih-haji',icon:BookOpenText},
-  {title:'Konsultasi Petugas',path:'/request-video-call',icon:Video},
-  {title:'Pengaduan Jemaah',path:'/layanan/pengaduan-jemaah',icon:MessageCircleQuestion},
+  {title:'Informasi Haji',path:'/layanan?category=Informasi',icon:Landmark,description:'Informasi penyelenggaraan ibadah haji, kuota, biaya, dan jadwal terbaru.'},
+  {title:'Informasi Umrah',path:'/direktori-travel',icon:Plane,description:'Informasi perizinan PPIU, daftar travel berizin, dan ketentuan penyelenggaraan umrah.'},
+  {title:'Pendaftaran & Pelunasan Haji',path:'/layanan/cek-data-jemaah',icon:ClipboardCheck,description:'Panduan pendaftaran, cek status, dan informasi pelunasan BiPIH.'},
+  {title:'Perizinan PPIU/PIHK',path:'/pengajuan-akun-travel',icon:FileCheck2,description:'Layanan informasi dan verifikasi izin PPIU dan PIHK.'},
+  {title:'Manasik & Pembinaan',path:'/layanan/tutorial-manasik',icon:GraduationCap,description:'Informasi kegiatan manasik, pembinaan, dan sosialisasi haji dan umrah.'},
+  {title:'Data & Rekapitulasi',path:'/layanan/cek-data-jemaah',icon:BarChart3,description:'Data kuota, jumlah jemaah, dan rekapitulasi penyelenggaraan haji dan umrah di Riau.'},
+  {title:'Layanan Konsultasi',path:'/request-video-call',icon:Headphones,description:'Konsultasi dan tanya jawab seputar layanan haji dan umrah.'},
+  {title:'Pengaduan Jemaah',path:'/layanan/permasalahan-umrah-haji-khusus',icon:Megaphone,description:'Sampaikan keluhan, aduan, atau laporan terkait penyelenggaraan haji dan umrah.'},
 ];
 
 function HomePage(){
@@ -117,27 +131,34 @@ function HomePage(){
     <section className="portal-hero" aria-labelledby="portal-hero-title">
       <div className="portal-hero-inner">
         <div className="portal-hero-content">
-          <span className="kicker portal-hero-kicker">Portal Resmi</span>
-          <h1 id="portal-hero-title"><span className="portal-hero-welcome">Selamat Datang di Portal</span>{' '}<em>Layanan Satu Pintu</em></h1>
+          <span className="portal-hero-kicker">Portal Resmi</span>
+          <h1 id="portal-hero-title"><span className="portal-hero-line">Layanan</span><span className="portal-hero-line">Haji dan Umrah</span><em>Satu Pintu</em></h1>
           <p className="portal-hero-office">Kantor Wilayah Provinsi Riau</p>
-          <p className="portal-hero-copy">Informasi, pelayanan, dan tindak lanjut untuk masyarakat Provinsi Riau dalam satu pintu.</p>
+          <p className="portal-hero-copy">Portal terintegrasi untuk informasi, pelayanan, dan tindak lanjut masyarakat Provinsi Riau dalam urusan haji dan umrah.</p>
           <div className="portal-hero-actions">
-            <Link to="/layanan" className="btn gold large">Lihat Semua Layanan <ArrowRight size={17} aria-hidden="true"/></Link>
-            <Link to="/layanan/permasalahan-umrah-haji-khusus" className="btn light large">Pengaduan Jemaah</Link>
+            <Link to="/layanan" className="btn gold large"><LayoutGrid size={17} aria-hidden="true"/> Fitur Layanan <ArrowRight size={17} aria-hidden="true"/></Link>
+            <Link to="/layanan/permasalahan-umrah-haji-khusus" className="btn light large"><Megaphone size={17} aria-hidden="true"/> Pengaduan Jemaah</Link>
           </div>
-          <p className="home-help"><Link to="/bantuan">Baca panduan layanan</Link></p>
+          <p className="home-help"><BookOpenText size={16} aria-hidden="true"/><Link to="/bantuan">Baca panduan layanan</Link></p>
         </div>
         <figure className="portal-hero-portrait">
-          <img className="portal-hero-art" src="/hero-beranda-kanwil.webp" alt="Potret pejabat Kanwil Kemenhaj Riau dengan latar ilustrasi" fetchPriority="high" width={1200} height={800}/>
+          <img className="portal-hero-art" src="/hero-beranda-kanwil.webp" alt="Petugas Kanwil Kemenhaj Riau dengan latar Masjidil Haram dan Ka'bah" fetchPriority="high" width={1024} height={512}/>
         </figure>
       </div>
     </section>
     <KanwilNewsCarousel/>
     <section className="section portal-home-services" aria-labelledby="portal-home-services-title">
-      <h2 id="portal-home-services-title">Fitur Layanan</h2>
+      <div className="portal-section-heading">
+        <span className="portal-section-icon"><Landmark size={21} aria-hidden="true"/></span>
+        <h2 id="portal-home-services-title">Fitur Layanan</h2>
+        <p>Berbagai layanan resmi Kemenhaj Kanwil Provinsi Riau dalam satu portal yang terintegrasi, cepat, dan transparan.</p>
+      </div>
       <div className="portal-home-service-grid">
-        {homeServices.map(({title,path,icon:Icon})=><Link key={path} to={path} className="portal-home-service">
-          <Icon size={23} aria-hidden="true"/><span>{title}</span><ArrowRight size={16} aria-hidden="true"/>
+        {homeServices.map(({title,path,icon:Icon,description})=><Link key={title} to={path} className="portal-home-service">
+          <span className="portal-home-service-icon"><Icon size={26} aria-hidden="true"/></span>
+          <h3>{title}</h3>
+          <p>{description}</p>
+          <span className="portal-home-service-arrow" aria-hidden="true"><ArrowRight size={15}/></span>
         </Link>)}
       </div>
     </section>
@@ -145,20 +166,12 @@ function HomePage(){
       <div className="portal-kanwil-copy">
         <span className="kicker">Mengenal Kemenhaj</span>
         <h2 id="portal-kanwil-title">{ORG_OFFICE}</h2>
-        <p>Kanwil melayani informasi dan konsultasi haji dan umrah, mendampingi jemaah, serta mengawasi penyelenggara di Provinsi Riau.</p>
+        <p>Portal ini mendukung layanan informasi jemaah, konsultasi, pengawasan penyelenggara, dan administrasi pelaporan sesuai kewenangan petugas Kanwil.</p>
         <Link className="btn gold large" to="/tentang">Profil Kemenhaj Riau <ArrowRight size={16} aria-hidden="true"/></Link>
       </div>
       <figure className="portal-kanwil-photo">
-        <img src="/profil-kemenhaj-riau.webp" alt="Rapat koordinasi Kanwil Kemenhaj Riau dengan Pemerintah Provinsi Riau" loading="lazy" width={900} height={504}/>
+        <img src="/profil-kemenhaj-riau.webp" alt="Kantor Wilayah Kementerian Haji dan Umrah Provinsi Riau" loading="lazy" width={1024} height={512}/>
       </figure>
-    </section>
-    <section className="travel-banner public-home-banner">
-      <div>
-        <span className="kicker light">Untuk lembaga dan petugas</span>
-        <h2>Pelaporan dan administrasi sesuai kewenangan.</h2>
-        <p>Travel PPIU/PIHK, KBIHU, Kemenhaj kabupaten/kota, serta petugas dapat masuk ke dashboard masing-masing.</p>
-      </div>
-      <Link className="btn gold" to="/masuk">Masuk ke dashboard <ArrowRight size={16} aria-hidden="true"/></Link>
     </section>
   </Layout>
 }
