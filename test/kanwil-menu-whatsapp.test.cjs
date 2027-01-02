@@ -36,7 +36,7 @@ test('applicant public submission never launches WhatsApp unexpectedly',()=>{
  }
 });
 test('complaint replies use saved state; travel replies never include secret tracking token',()=>{
- const complaint=publicPages[2],travel=publicPages[3];
+ const complaint=publicPages[2],travel=read('src/pages/TravelRequestAdmin.tsx');
  assert.match(complaint,/savedReply/);
  assert.match(complaint,/Kirim WhatsApp ke pelapor/);
  assert.match(travel,/Kirim WhatsApp ke pemohon/);
