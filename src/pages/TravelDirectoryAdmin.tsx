@@ -59,7 +59,7 @@ function NewTravelForm({ busy, close, save }: {
   const [draft, setDraft] = useState(newTravel);
   return <form onSubmit={event => { event.preventDefault(); void save(draft); }}>
     <fieldset className="accounts-fields accounts-fields-grid" disabled={busy}>
-      <label>Jenis travel *<select value={draft.organization_type}
+      <label>Jenis travel *<select aria-label="Jenis travel *" value={draft.organization_type}
         onChange={event => setDraft({ ...draft, organization_type: event.target.value })}>
         <option>PPIU</option><option>PIHK</option>
       </select></label>
