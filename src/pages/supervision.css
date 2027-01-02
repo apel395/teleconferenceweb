@@ -1,0 +1,87 @@
+.supervision-page {
+  --supervision-line: #e6ded5;
+  --supervision-muted: #63584f;
+  --supervision-surface: #faf7f2;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.supervision-head, .supervision-actions, .supervision-answers, .supervision-evidence li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.supervision-head h1, .supervision-head h2, .supervision-section h2 { margin: 0; }
+.supervision-head p { margin: 4px 0 0; color: var(--supervision-muted); }
+.supervision-page .btn, .supervision-back { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.supervision-back { justify-self: start; font-weight: 650; }
+.supervision-page :is(a,button,summary):focus-visible { outline: 2px solid #946430; outline-offset: 3px; }
+
+.supervision-register { padding: 0; min-width: 0; }
+.supervision-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(150px, 1fr) repeat(2, auto);
+  gap: 12px;
+  padding: 16px;
+  align-items: end;
+}
+.supervision-search { display: block; position: relative; }
+.supervision-search svg { position: absolute; top: 50%; left: 12px; transform: translateY(-50%); pointer-events: none; color: var(--supervision-muted); }
+.supervision-search input { padding-inline-start: 38px; }
+.supervision-register .supervision-result { padding: 11px 16px; margin: 0; border-top: 1px solid var(--supervision-line); }
+.supervision-table thead th { background: var(--supervision-surface); }
+.supervision-table tbody th { background: transparent; color: inherit; font-size: 13px; letter-spacing: normal; text-transform: none; }
+.supervision-table tbody small { display: block; margin-top: 3px; }
+.supervision-mobile { display: none; }
+
+.supervision-badge {
+  width: fit-content;
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 650;
+  color: #564338;
+  background: #f0ebe4;
+}
+.supervision-badge[data-status="SUBMITTED"] { color: #354d75; background: #edf0f6; }
+.supervision-badge[data-status="FINAL"] { color: #2f5c3e; background: #e7f2e9; }
+
+.supervision-announcement:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+.supervision-announcement:not(:empty) { padding: 9px 13px; background: #e7f2e9; color: #2f5c3e; border-radius: 7px; }
+.supervision-progress { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 18px; }
+.supervision-progress p { margin: 4px 0 8px; color: var(--supervision-muted); }
+.supervision-progress progress { display: block; width: 100%; margin: 7px 0; accent-color: #795738; }
+.supervision-progress nav { display: flex; flex-wrap: wrap; gap: 5px 14px; }
+.supervision-progress nav a { text-decoration: underline; text-underline-offset: 3px; }
+.supervision-section { display: grid; gap: 14px; min-width: 0; scroll-margin-top: 110px; }
+.supervision-section > p { margin: 0; }
+.supervision-page .supervision-section h2 { margin: 0; }
+
+.supervision-group { border: 1px solid var(--supervision-line); border-radius: 8px; min-width: 0; }
+.supervision-group summary { padding: 11px 14px; background: var(--supervision-surface); border-radius: 8px; cursor: pointer; }
+.supervision-group summary small { display: inline-block; margin-left: 10px; }
+.supervision-item { display: grid; gap: 8px; margin: 12px 14px; min-width: 0; padding: 9px 0 12px; border: 0; border-bottom: 1px solid var(--supervision-line); }
+.supervision-item:last-child { border-bottom: 0; }
+.supervision-item legend { padding: 0; font-size: 13px; font-weight: 650; }
+.supervision-answers, .supervision-actions { justify-content: flex-start; }
+.supervision-answers .btn { min-width: 58px; }
+.supervision-page .supervision-answers .btn[aria-pressed="true"]:disabled { opacity: 1; cursor: default; }
+.supervision-item label { max-width: 620px; }
+.supervision-evidence { list-style: none; padding: 0; margin: 0; }
+.supervision-evidence li { padding: 7px 0; border-top: 1px solid var(--supervision-line); }
+.supervision-final { display: flex; align-items: center; gap: 8px; }
+
+@media (max-width: 740px) {
+  .supervision-toolbar { grid-template-columns: minmax(0, 1fr) auto; }
+  .supervision-toolbar label:first-child { grid-column: 1 / -1; }
+  .supervision-table { display: none; }
+  .supervision-mobile { display: grid; list-style: none; margin: 0; padding: 0; }
+  .supervision-mobile li { display: grid; gap: 5px; padding: 14px 16px; border-top: 1px solid var(--supervision-line); }
+  .supervision-mobile li > p { margin: 0 0 4px; color: var(--supervision-muted); }
+  .supervision-progress { grid-template-columns: minmax(0, 1fr); }
+}

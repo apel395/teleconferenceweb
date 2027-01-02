@@ -42,6 +42,8 @@ jobs:
         run: |
           node test/browser-smoke.cjs
           node test/browser-operations.cjs
+          node test/browser-supervision.cjs
+          node test/browser-pihk-claims.cjs
           node test/browser-public-workspace.cjs
           node test/browser-beranda-mobile.cjs
 

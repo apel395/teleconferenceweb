@@ -7,7 +7,12 @@ const person={id:id(20),hajj_year:year,porsi_number:'0000123456',full_name:'Test
 let changes=[],reports=[],assignments=[],selection=[],browser;
 let snapshots=[{id:id(40),hajj_year:year,stage:'PRE',company_id:null,source_name:'Testing Pre',created_at:'2026-10-01T00:00:00Z'},{id:id(41),hajj_year:year,stage:'DEPARTURE',company_id:null,source_name:'Uji coba Depart',created_at:'2026-10-02T00:00:00Z'}];
 const license={id:id(50),reference:'TESTING-IZIN-001',company_name:org.name,application_type:'PPIU',status:'needs_revision',updated_at:'2026-10-01T00:00:00Z',review_notes:'Testing lengkapi nomor surat',form_data:{company_name:org.name,nib:org.nib,office_address:org.office_address,business_field:'Testing Biro',director_name:'Testing Director',license_number:'TEST-001',application_letter_number:'TEST-SURAT',deed_number:'TEST-AKTA',notary_name:'Testing Notary',legal_entity_number:'TEST-KUMHAM',contact_person:'Testing 081234567890',drive_url:drive,declaration:true}};
-async function scenario(role,mobile=false,health=false,paginated=false){const user={id:id(1),name:'Testing Account',email:'testing@example.org',role,company_id:org.id,account_provisioned:true,access_version:1},modules=['overview','manifests','licenses','manasik',...(['admin','operator','petugas_haji'].includes(role)?['hajj_staff']:[])];const context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1440,height:1000}}),page=await context.newPage(),calls=[],errors=[];page.on('pageerror',e=>errors.push(e.message));await context.addInitScript(user=>{localStorage.setItem('kemenhaj-token','e30.'+btoa(JSON.stringify({exp:Math.floor(Date.now()/1000)+86400}))+'.testing');localStorage.setItem('kemenhaj-user',JSON.stringify(user))},user);
+let kloter={
+  id:id(91),reference:'TEST-KLOTER-091',kloter_code:'BTH-09',regions:['Pekanbaru'],flight_number:'SV 5394',
+  hajj_year:2026,departure_at:'2026-12-15T00:00:00Z',arrival_at:'2026-12-15T04:00:00Z',
+  total_people:350,status:'draft',journey_status:'DEPARTED',created_at:'2026-12-01T00:00:00Z',updated_at:'2026-12-01T00:00:00Z',
+};
+async function scenario(role,mobile=false,health=false,paginated=false){const user={id:id(1),name:'Testing Account',email:'testing@example.org',role,company_id:org.id,account_provisioned:true,access_version:1},modules=['overview','regular','manifests','licenses','manasik',...(['admin','operator','petugas_haji'].includes(role)?['hajj_staff']:[])];const context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1440,height:1000}}),page=await context.newPage(),calls=[],errors=[];page.on('pageerror',e=>errors.push(e.message));await context.addInitScript(user=>{localStorage.setItem('kemenhaj-token','e30.'+btoa(JSON.stringify({exp:Math.floor(Date.now()/1000)+86400}))+'.testing');localStorage.setItem('kemenhaj-user',JSON.stringify(user))},user);
 await context.route('**/api/**',async route=>{const req=route.request(),u=new URL(req.url()),path=u.pathname.slice(4),method=req.method();let body;try{body=req.postDataJSON()}catch{}calls.push({path,method,body,query:u.search});if(paginated&&path==='/data/pilgrims'&&u.searchParams.get('page')==='2')await new Promise(resolve=>setTimeout(resolve,450));let data={},status=200;
 if(path==='/auth/me')data={user};else if(path==='/settings/access/me')data={user,modules,role,company_id:org.id,access_version:1,cache:{scope_key:role+':'+user.id,revision:1,max_age_seconds:30,server_time:new Date().toISOString()}};else if(path==='/workspace/notifications')data={notifications:[]};else if(path==='/data/options')data={companies:[org,kbihu]};else if(path==='/portal/profile')data={organization:org};
 else if(path==='/data/pilgrims'&&method==='GET')data=paginated?{entries:[{...person,id:id(100+Number(u.searchParams.get('page')||1)),full_name:u.searchParams.get('q')?'Testing Filter':'Testing Halaman '+(u.searchParams.get('page')||'1')}],total:u.searchParams.get('q')?1:151}:{entries:[person],total:1};else if(path==='/data/pilgrims/'+person.id)data={entry:{...person,person:{id:id(21),version:9,full_name:person.full_name,phone:person.phone,gender:person.gender,birth_date:person.birth_date}}};else if(path.endsWith('/history'))data={history:[]};
@@ -38,6 +43,20 @@ else if(path==='/workspace/hajj-live/conditions'&&method==='GET')data={reports:[
 else if(path==='/workspace/hajj-live/conditions'&&method==='POST'){assert.equal(body.porsi_number,person.porsi_number);assert.equal(body.hajj_year,year);assert.equal(body.details,'Testing kondisi');assert.ok(body.occurred_at.endsWith('Z'));data={report:{id:id(81),...body}};}
 else if(path.startsWith('/workspace/hajj-live/conditions/')&&method==='PATCH'){assert.equal(body.version,1);assert.equal(body.status,'RESOLVED');data={report:{version:2,status:'RESOLVED',followups:[{at:new Date().toISOString(),status:'RESOLVED',response:body.response}]}};}
 else if(path==='/workspace/hajj-live/transfers'&&method==='GET')data={transfers:[],total:0};
+else if(path==='/operations/returns'&&method==='GET')data={reports:[kloter]};
+else if(path==='/operations/returns/'+kloter.id&&method==='GET')data={report:kloter};
+else if(path==='/operations/returns/'+kloter.id&&method==='PATCH'){
+  assert.equal(body.flight_number,'SV 5395');
+  kloter={...kloter,...body,updated_at:'2026-12-16T01:00:00Z'};
+  data={report:kloter};
+}
+else if(path==='/operations/returns/'+kloter.id+'/journey'&&method==='PATCH'){
+  assert.equal(body.updated_at,kloter.updated_at);
+  assert.equal(body.confirmed_arrived,body.journey_status==='CLOSED');
+  kloter={...kloter,journey_status:body.journey_status,return_notes:body.return_notes,updated_at:'2026-12-16T02:00:00Z',
+    journey_history:[{state:body.journey_status,at:'2026-12-16T02:00:00Z',actor_name:'Petugas Pengujian'}]};
+  data={report:kloter};
+}
 else if(path==='/portal/manasik'&&method==='POST'){assert.equal(body.category,'KECAMATAN');assert.equal(body.sessions.length,2);assert.equal(body.sessions[1].participant_count,23);assert.ok(body.sessions.every(s=>s.subdistrict==='Testing Kecamatan'&&s.starts_at.endsWith('Z')));reports=[{id:id(90),reference:'TESTING-MANASIK',status:'SUBMITTED',updated_at:'2026-01-01T00:00:00Z',attendance_count:46,unique_participants:null,form_data:body}];data={report:reports[0]};}
 else if(path==='/portal/manasik')data={reports};
 else if(path==='/portal/licenses/options')data={companies:[org,kbihu]};else if(path==='/portal/licenses')data={applications:[license]};else if(path==='/portal/licenses/'+license.id&&method==='GET')data={application:license,history:[],drive_url:drive};else if(path==='/portal/licenses/'+license.id&&method==='PATCH'){assert.equal(body.updated_at,license.updated_at);if(role==='travel'){assert.equal(body.nib,org.nib);assert.equal(body.declaration,true);assert.ok(body.drive_url)}else assert.equal(body.status,'forwarded');data={application:{...license,status:'submitted'}};}
@@ -86,5 +105,42 @@ const hidden=await scenario('petugas_haji',true,false);await hidden.page.goto(ba
 const p=await scenario('petugas_haji',true,true);await p.page.goto(base+'/petugas-haji/kondisi-jemaah');await p.page.getByRole('button',{name:'Buat laporan kondisi'}).click();await p.page.getByLabel('Cari jemaah dari manifest (nama / porsi)').fill('Testing');await p.page.getByRole('button',{name:'Cari jemaah',exact:true}).click();await p.page.getByLabel('Pilih jemaah').selectOption(person.id);await p.page.getByLabel('Lokasi',{exact:true}).fill('Testing Makkah');await p.page.getByLabel('Rincian kondisi',{exact:true}).fill('Testing kondisi');await p.page.getByLabel('Penanganan awal',{exact:true}).fill('Uji coba penanganan');await p.page.getByRole('button',{name:'Simpan kondisi',exact:true}).click();await p.page.getByText('Laporan kondisi tersimpan.',{exact:true}).waitFor();await p.page.getByRole('button',{name:'Lihat',exact:true}).click();await p.page.getByRole('combobox',{name:'Status',exact:true}).last().selectOption('RESOLVED');await p.page.getByLabel('Tindak lanjut',{exact:true}).fill('Testing kondisi membaik');await p.page.getByRole('button',{name:'Simpan tindak lanjut'}).click();await p.page.getByText('Tindak lanjut tersimpan.',{exact:true}).waitFor();await close(p);
 const k=await scenario('kabkota',true);await k.page.goto(base+'/kabkota/manasik');await k.page.getByRole('button',{name:'Buat laporan manasik',exact:true}).click();await k.page.getByLabel('Nama kegiatan *').fill('Testing manasik multi lokasi');await k.page.getByLabel('Kategori manasik').selectOption('KECAMATAN');await k.page.getByRole('button',{name:'Tambah sesi / lokasi'}).click();for(let i=0;i<2;i++){const s=k.page.locator('fieldset.manasik-session').nth(i);for(const label of ['Kabupaten / kota *','Kecamatan *','Tempat kegiatan *','Alamat lengkap *','Nama pembimbing *'])await s.getByLabel(label,{exact:true}).fill(label==='Kecamatan *'?'Testing Kecamatan':'Testing '+label);await s.getByLabel('Mulai sesi (WIB) *').fill(year+'-11-0'+(i+1)+'T09:00');await s.getByLabel('Selesai sesi (WIB) *').fill(year+'-11-0'+(i+1)+'T10:00');await s.getByLabel('Jumlah kehadiran sesi *').fill('23');await s.getByLabel('Link Google Drive dokumentasi sesi *').fill(drive)}await k.page.getByRole('button',{name:'Kirim laporan manasik',exact:true}).click();await k.page.getByText('Laporan manasik dikirim.',{exact:true}).waitFor();await k.page.getByRole('button',{name:'Lihat laporan manasik',exact:true}).click();assert.equal(await k.page.getByRole('link',{name:/Buka dokumentasi sesi/}).count(),2);await k.page.getByText('Belum dihitung tanpa identitas peserta',{exact:false}).waitFor();await close(k);
 const l=await scenario('travel',true);await l.page.goto(base+'/travel/perizinan');await l.page.waitForURL(base+'/travel');assert.equal(await l.page.getByRole('link',{name:'Pengajuan Perizinan',exact:true}).count(),0);assert.equal(await l.page.getByRole('button',{name:'Lihat pengajuan',exact:true}).count(),0);await close(l);
-console.log('PASS items 4–6: scoped pilgrim replacement/review, Excel confirmation/comparison, staff selection/assignment/revocation, health restrictions/report/follow-up, mobile multi-location manasik, Travel licensing correctly removed from external account navigation.');}
+const returns=await scenario('admin');
+await returns.page.goto(base+'/admin/laporan-kloter');
+const register=returns.page.getByRole('region',{name:'Daftar laporan kloter'});
+await register.getByRole('searchbox',{name:'Cari laporan'}).fill('tidak cocok');
+await register.getByText('Tidak ada laporan yang cocok dengan filter.').waitFor();
+await register.getByRole('searchbox',{name:'Cari laporan'}).fill('Pekanbaru');
+await register.getByRole('link',{name:'Buka laporan BTH-09'}).click();
+await returns.page.getByRole('heading',{name:'Kloter BTH-09',exact:true}).waitFor();
+const stage=returns.page.getByRole('complementary',{name:'Tahap perjalanan kloter'});
+assert.equal(await stage.locator('[aria-current="step"]').innerText(),'Sudah berangkat');
+await returns.page.getByRole('region',{name:'Ringkasan kloter'}).getByText(/11[.:]00/).waitFor();
+await returns.page.getByLabel('Nomor penerbangan',{exact:true}).fill('SV 5395');
+assert.equal(await stage.getByRole('button',{name:'Simpan proses kepulangan'}).isDisabled(),true);
+await returns.page.getByRole('button',{name:'Simpan laporan',exact:true}).click();
+await returns.page.getByText('Laporan tersimpan.',{exact:true}).waitFor();
+await stage.getByLabel('Catatan kendala / kondisi khusus').fill('Koordinasi debarkasi');
+await stage.getByRole('button',{name:'Simpan proses kepulangan'}).click();
+await stage.locator('[aria-current="step"]').getByText('Kepulangan dengan catatan',{exact:true}).waitFor();
+await returns.page.getByRole('link',{name:'Kembali ke daftar'}).click();
+await register.getByRole('link',{name:'Buka laporan BTH-09'}).waitFor();
+assert.equal(await register.getByRole('searchbox',{name:'Cari laporan'}).inputValue(),'Pekanbaru');
+await close(returns);
+
+const mobileReturns=await scenario('admin',true);
+await mobileReturns.page.goto(base+'/admin/laporan-kloter');
+const card=mobileReturns.page.locator('.kloter-list > li');
+await card.getByRole('link',{name:'Buka laporan BTH-09'}).click();
+const mobileStage=mobileReturns.page.getByRole('complementary',{name:'Tahap perjalanan kloter'});
+await mobileStage.locator('.kloter-note').getByText('Koordinasi debarkasi',{exact:false}).waitFor();
+assert.ok(await mobileReturns.page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+mobileReturns.page.once('dialog',dialog=>dialog.accept());
+await mobileStage.getByRole('button',{name:'Konfirmasi Sudah Pulang'}).click();
+await mobileStage.getByText('Perjalanan selesai.',{exact:true}).waitFor();
+assert.equal(await mobileReturns.page.getByLabel('Nomor penerbangan',{exact:true}).isDisabled(),true);
+await mobileStage.getByText('Riwayat perjalanan (1)',{exact:true}).click();
+await mobileStage.getByText('Petugas Pengujian',{exact:false}).waitFor();
+await close(mobileReturns);
+console.log('PASS operational flows, including the kloter register and stage changes: scoped pilgrim replacement/review, Excel confirmation/comparison, staff selection/assignment/revocation, health restrictions/report/follow-up, mobile multi-location manasik, Travel licensing correctly removed from external account navigation.');}
 run().catch(async e=>{console.error(e);if(browser)for(const c of browser.contexts())for(const p of c.pages())console.error('FAIL PAGE',p.url(),await p.locator('body').innerText().catch(()=>''));process.exitCode=1}).finally(async()=>{await browser?.close();server.kill('SIGTERM')});

@@ -32,7 +32,7 @@ test('narrow-screen ticket cards keep status, itinerary and detail link readable
 test('filters start collapsed and history has a separate heading',()=>{
  for(const history of [false,true]){const html=renderToStaticMarkup(React.createElement(MemoryRouter,null,React.createElement(List,{base:'/admin',history})));assert.ok(html.includes('aria-expanded="false"'));assert.ok(html.includes('id="journey-filters" hidden=""'));assert.ok(!html.includes('Papan tiket'));if(history)assert.ok(html.includes('Riwayat Perjalanan'));}
 });
-test('default detail combines departure and return without tab controls or activity timeline',()=>{
- const html=renderToStaticMarkup(React.createElement(MemoryRouter,null,React.createElement(View,{report:{...ticket,journey_status:'RETURNING'},historyHref:'/admin/riwayat-perjalanan/testing',actions:null})));assert.ok(html.includes('Keberangkatan'));assert.ok(html.includes('Kepulangan'));assert.ok(!html.includes('aria-label="Detail tiket"'));assert.ok(!html.includes('Aktivitas Terakhir'));assert.ok(html.includes('/admin/riwayat-perjalanan/testing'));
+test('default detail combines departure and return with section navigation and separate activity history',()=>{
+ const html=renderToStaticMarkup(React.createElement(MemoryRouter,null,React.createElement(View,{report:{...ticket,journey_status:'RETURNING'},historyHref:'/admin/riwayat-perjalanan/testing',actions:null})));assert.ok(html.includes('Keberangkatan'));assert.ok(html.includes('Kepulangan'));assert.ok(html.includes('aria-label="Bagian laporan perjalanan"'));assert.ok(html.includes('href="#journey-departure"'));assert.ok(html.includes('href="#journey-return"'));assert.ok(!html.includes('Aktivitas Terakhir'));assert.ok(html.includes('/admin/riwayat-perjalanan/testing'));
 });
 

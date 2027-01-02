@@ -1,4 +1,4 @@
-import { SlidersHorizontal, X } from 'lucide-react';
+import { Clock3, FileText, Plus, Search, SlidersHorizontal, X } from 'lucide-react';
 import './journeyReports.css';
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useLocation, useSearchParams } from 'react-router-dom';
@@ -53,9 +53,19 @@ export function EvidenceUpload({indicator,disabled,onFile,label='Unggah bukti (J
  return <div><p>{label}</p><button type="button" className="btn light" disabled={disabled} onClick={()=>input.current?.click()} style={{display:'inline-flex',minHeight:48,fontSize:16}}>Pilih berkas</button><input ref={input} type="file" aria-label={`Unggah bukti ${indicator}`} hidden style={{display:'none'}} accept={accept} disabled={disabled} onChange={e=>{const file=e.target.files?.[0];if(file)onFile(file);e.target.value=''}}/></div>;
 }
 
+type JourneyListSource = { pathname: string; search: string };
+function journeyListSource(value: unknown, base: string): JourneyListSource | undefined {
+  if (!value || typeof value !== 'object' || !('pathname' in value) || !('search' in value)) return;
+  if ((value.pathname===base+'/tiket-perjalanan'||value.pathname===base+'/riwayat-perjalanan')
+      && typeof value.search==='string' && (!value.search || value.search.startsWith('?'))) {
+    return { pathname:value.pathname, search:value.search };
+  }
+}
+
 export function UmrahTravelList({ base, history = false }: { base: string; history?: boolean }) {
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
+  const location = useLocation();
   const [options, setOptions] = useState<{ airlines: string[]; routes: string[] }>({ airlines: [], routes: [] });
   const [optionsError, setOptionsError] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -108,12 +118,12 @@ export function UmrahTravelList({ base, history = false }: { base: string; histo
     else next.delete(key);
     next.delete('view');
     if (key !== 'page') next.delete('page');
-    setParams(next);
+    setParams(next,{state:{preserveScroll:true}});
   }
 
   function reset() {
     setQuery('');
-    setParams({});
+    setParams({},{state:{preserveScroll:true}});
   }
 
   const activeFilters = [
@@ -125,6 +135,13 @@ export function UmrahTravelList({ base, history = false }: { base: string; histo
   ].filter(item => item.label);
   const filterCount = activeFilters.filter(item => item.key !== 'q').length;
   const title = history ? 'Riwayat Perjalanan' : 'Laporan Perjalanan Jemaah';
+  const commonFilters = new URLSearchParams();
+  for (const key of ['q','year','airline','route']) {
+    const value=params.get(key);
+    if(value)commonFilters.set(key,value);
+  }
+  const sharedSearch=commonFilters.size ? '?'+commonFilters : '';
+  const listSource={pathname:location.pathname,search:location.search};
 
   return <div className="managed-form journey-page journey-report-list">
     <header className="journey-list-header">
@@ -132,14 +149,20 @@ export function UmrahTravelList({ base, history = false }: { base: string; histo
         <h2>{title}</h2>
         <p>{history ? 'Laporan selesai dengan dokumen dan riwayat aktivitas.' : 'Pantau laporan Umrah dan Haji Khusus dari keberangkatan hingga kepulangan.'}</p>
       </div>
-      {!history && user?.role === 'travel' && <Link className="btn primary" to={`${base}/laporan-umrah/baru`}>Buat Laporan Perjalanan</Link>}
+      {!history && user?.role === 'travel' && <Link className="btn primary journey-create" to={`${base}/laporan-umrah/baru`} state={{journeyListSource:listSource}}><Plus size={16} aria-hidden="true"/>Buat Laporan Perjalanan</Link>}
     </header>
+    <nav className="journey-scope-nav" aria-label="Daftar perjalanan">
+      <Link to={base+'/tiket-perjalanan'+(history?sharedSearch:location.search)} aria-current={!history?'page':undefined}><FileText size={16} aria-hidden="true"/>Tiket aktif</Link>
+      <Link to={base+'/riwayat-perjalanan'+(history?location.search:sharedSearch)} aria-current={history?'page':undefined}><Clock3 size={16} aria-hidden="true"/>Riwayat Perjalanan</Link>
+    </nav>
 
     <section className="dash-panel journey-list-panel" aria-label={history ? 'Daftar riwayat perjalanan' : 'Daftar laporan perjalanan'}>
       <div className="journey-search-toolbar">
         <form role="search" onSubmit={event => { event.preventDefault(); filter('q', query.trim()); }}>
           <label className="sr-only" htmlFor="journey-search">Cari laporan perjalanan</label>
-          <input id="journey-search" type="search" maxLength={120} placeholder="Nomor laporan, penyelenggara, maskapai, atau rute" value={query} onChange={event => setQuery(event.target.value)} />
+          <div className="journey-search-field"><Search size={17} aria-hidden="true"/>
+            <input id="journey-search" type="search" maxLength={120} placeholder="Nomor laporan, penyelenggara, maskapai, atau rute" value={query} onChange={event => setQuery(event.target.value)} />
+          </div>
           <button type="submit" className="btn primary">Cari</button>
         </form>
         <button type="button" className="btn light" aria-expanded={filtersOpen} aria-controls="journey-filters" onClick={() => setFiltersOpen(value => !value)}>
@@ -179,7 +202,7 @@ export function UmrahTravelList({ base, history = false }: { base: string; histo
         </div>
         : <>
           <p role="status" className="journey-result-count">{current.total.toLocaleString('id-ID')} laporan{current.total > 25 ? ` · Halaman ${page}` : ''}</p>
-          {current.rows.length ? <JourneyTicketTable rows={current.rows} base={base} history={history} />
+          {current.rows.length ? <JourneyTicketTable rows={current.rows} base={base} history={history} listSource={listSource}/>
             : <div className="journey-list-state">
               <p>{activeFilters.length ? 'Tidak ada laporan yang sesuai dengan pencarian atau filter.' : history ? 'Belum ada laporan perjalanan yang selesai.' : 'Belum ada laporan perjalanan aktif.'}</p>
               {activeFilters.length > 0 && <button className="btn light" type="button" onClick={reset}>Reset pencarian dan filter</button>}
@@ -200,11 +223,12 @@ function JourneyTicketStatus({report}:{report:Ticket}){
   {['RETURNING','RETURN_NOTES'].includes(report.journey_status)&&<small className="journey-table-sub">{report.return_submitted_at?'Jadwal tiba terkirim':'Persiapan belum dikirim'}</small>}
  </>;
 }
-export function JourneyTicketTable({rows,base,history=false}:{rows:Ticket[];base:string;history?:boolean}){
+export function JourneyTicketTable({rows,base,history=false,listSource}:{rows:Ticket[];base:string;history?:boolean;listSource?:JourneyListSource}){
  const dateLabel = (value?: string) => value && /^\d{4}-\d{2}-\d{2}$/.test(value)
    ? new Date(value + 'T00:00:00Z').toLocaleDateString('id-ID', { dateStyle: 'medium', timeZone: 'UTC' })
    : value;
  const ticketHref=(r:Ticket)=>`${base}/${history?'riwayat-perjalanan':'laporan-umrah'}/${r.id}`;
+ const ticketState=listSource ? {journeyListSource:listSource} : undefined;
  return <>
   <div className="table-wrap-live journey-desktop-table">
    <table className="table-live">
@@ -216,7 +240,7 @@ export function JourneyTicketTable({rows,base,history=false}:{rows:Ticket[];base
      <td>{dateLabel(r.form_data.travel_date)||'—'}<small className="journey-table-sub">{r.form_data.travel_time||'Jam belum diisi'}</small></td>
      <td>{dateLabel(r.return_form_data?.travel_date)||'Belum disiapkan'}<small className="journey-table-sub">{r.return_form_data?.travel_time||''}</small></td>
      <td><JourneyTicketStatus report={r}/></td>
-     <td><Link className="btn light sm" to={ticketHref(r)}>{history?'Lihat riwayat':'Lihat Laporan'}</Link></td>
+     <td><Link className="btn light sm" to={ticketHref(r)} state={ticketState}>{history?'Lihat riwayat':'Lihat Laporan'}</Link></td>
     </tr>)}{!rows.length&&<tr><td colSpan={7}>Tidak ada laporan sesuai pencarian.</td></tr>}</tbody>
    </table>
   </div>
@@ -232,7 +256,7 @@ export function JourneyTicketTable({rows,base,history=false}:{rows:Ticket[];base
      <div><dt>Berangkat (WIB)</dt><dd>{dateLabel(r.form_data.travel_date)||'—'} <span>{r.form_data.travel_time||'Jam belum diisi'}</span></dd></div>
      <div><dt>Tiba kembali (WIB)</dt><dd>{dateLabel(r.return_form_data?.travel_date)||'Belum disiapkan'}{r.return_form_data?.travel_time&&<span> {r.return_form_data.travel_time}</span>}</dd></div>
     </dl>
-    <Link className="btn light journey-ticket-card-action" to={ticketHref(r)}>{history?'Lihat riwayat':'Lihat Laporan'}</Link>
+    <Link className="btn light journey-ticket-card-action" to={ticketHref(r)} state={ticketState}>{history?'Lihat riwayat':'Lihat Laporan'}</Link>
    </article>)}
    {!rows.length&&<p className="journey-ticket-empty">Tidak ada laporan sesuai pencarian.</p>}
   </div>
@@ -259,6 +283,10 @@ function JourneyFormGuide({form,kind,correction}:{form:Form;kind:Kind;correction
 export function UmrahTravelForm({kind='DEPARTURE',base,publicEntry=false,historyOnly=false}:{kind?:Kind;base?:string;publicEntry?:boolean;historyOnly?:boolean}){
  const {id}=useParams();const nav=useNavigate(),location=useLocation();const [params,setParams]=useSearchParams();const {user,isAuth}=useAuth();
  const listBase=base||roleBase(user?.role),travel=user?.role==='travel',admin=user?.role==='admin'||user?.role==='operator',operator=user?.role==='operator',allowed=Boolean(user&&['travel','admin','operator'].includes(user.role));
+ const source=journeyListSource(location.state?.journeyListSource,listBase);
+ const backPath=source || {pathname:`${listBase}/${historyOnly?'riwayat-perjalanan':'tiket-perjalanan'}`,
+  search:params.has('year')?'?'+new URLSearchParams({year:params.get('year')!}):''};
+ const backLabel=backPath.pathname.endsWith('/riwayat-perjalanan')?'Kembali ke riwayat perjalanan':'Kembali ke tiket aktif';
  const [report,setReport]=useState<Ticket|null>(null),[loading,setLoading]=useState(Boolean(id)),[busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('');
  const {value:departure,setValue:setDeparture,clear}=useFormDraft<Form>('journey-new-'+(user?.id||'anonymous'),!id,()=>makeForm('DEPARTURE'),v=>Boolean(v&&typeof v==='object'&&Array.isArray((v as Form).items)));
  const [returnForm,setReturnForm]=useState<Form>(()=>makeForm('RETURN')),[review,setReview]=useState<Review>(()=>makeReview());
@@ -268,7 +296,7 @@ export function UmrahTravelForm({kind='DEPARTURE',base,publicEntry=false,history
  function accept(r:Ticket){setReport(r);setDeparture(hydrate(r.form_data,'DEPARTURE'));setReturnForm(r.return_form_data&&Object.keys(r.return_form_data).length?hydrate(r.return_form_data,'RETURN'):makeForm('RETURN',r.form_data));setReview(makeReview(r.review_data,r.form_data.supervised_party));}
  useEffect(()=>{
   if(!id||!allowed)return;let active=true;setLoading(true);setError('');
-  api<{report:Ticket;ticket_id?:string}>(root+'/'+id).then(d=>{if(!active)return;if(d.ticket_id){nav(`${listBase}/laporan-umrah/${d.ticket_id}?tab=return`,{replace:true});return}accept(d.report)}).catch(e=>{if(active)setError(e.message)}).finally(()=>{if(active)setLoading(false)});
+  api<{report:Ticket;ticket_id?:string}>(root+'/'+id).then(d=>{if(!active)return;if(d.ticket_id){nav(`${listBase}/laporan-umrah/${d.ticket_id}?tab=return`,{replace:true,state:location.state});return}accept(d.report)}).catch(e=>{if(active)setError(e.message)}).finally(()=>{if(active)setLoading(false)});
   return()=>{active=false};
  },[id,allowed,listBase]);
  useEffect(()=>{
@@ -278,7 +306,7 @@ export function UmrahTravelForm({kind='DEPARTURE',base,publicEntry=false,history
  },[travel,user?.id]);
  useEffect(()=>{if(travel&&phase==='DRAFT'&&company)setDeparture(f=>({...f,ppiu_name:company.name,ppiu_address:company.office_address||'',ppiu_license_number:company.license_number||'',journey_type:company.organization_type==='PIHK'?'HAJI_KHUSUS':'UMRAH',ppiu_officer_name:f.ppiu_officer_name||user!.name,supervised_party:f.supervised_party||user!.name}))},[company,report?.id,phase,travel,user?.name]);
  useEffect(()=>{if(!id||!allowed||mode!=='view')return;let active=true;const refresh=()=>{if(document.visibilityState==='visible')api<{report:Ticket}>(root+'/'+id).then(d=>{if(active)accept(d.report)}).catch(()=>{})};const timer=window.setInterval(refresh,30000);return()=>{active=false;window.clearInterval(timer)}},[id,allowed,mode]);
- function view(nextTab:string=tab,nextMode='view'){const next=new URLSearchParams(params);next.set('tab',nextTab);if(nextMode==='view')next.delete('mode');else next.set('mode',nextMode);setParams(next);}
+ function view(nextTab:string=tab,nextMode='view'){const next=new URLSearchParams(params);next.set('tab',nextTab);if(nextMode==='view')next.delete('mode');else next.set('mode',nextMode);setParams(next,{state:location.state});}
  function cancel(){if(report)accept(report);setReason('');setError('');setConfirmedDeparted(false);view(tab);}
  async function saveDeparture(){
   const body={...hydrate(departure,'DEPARTURE'),flight_segments:canonicalFlights(departure.flight_segments)};if(body.drive_url&&!validDriveLink(body.drive_url))throw Error('Gunakan link HTTPS Google Drive yang valid.');
@@ -288,7 +316,7 @@ export function UmrahTravelForm({kind='DEPARTURE',base,publicEntry=false,history
  const canCorrectDeparture=admin&&['DRAFT','PENDING_REVIEW','SUBMITTED'].includes(phase),canCorrectReturn=admin&&returnPhases.includes(phase);
  async function departureAction(submit:boolean){
   if(busy||!canDeparture)return;setBusy(true);setError('');setMessage('');
-  try{let r=await saveDeparture();if(submit){const d=await api<{report:Ticket}>(`${root}/${r.id}/submit`,{method:'POST',body:{updated_at:r.updated_at}});r=d.report;accept(r)}clear();setMessage(submit?'Laporan dikirim. Menunggu pemeriksaan Operator Kanwil.':'Draf laporan disimpan.');if(!id)nav(`${listBase}/laporan-umrah/${r.id}`,{replace:true});else view('departure');}
+  try{let r=await saveDeparture();if(submit){const d=await api<{report:Ticket}>(`${root}/${r.id}/submit`,{method:'POST',body:{updated_at:r.updated_at}});r=d.report;accept(r)}clear();setMessage(submit?'Laporan dikirim. Menunggu pemeriksaan Operator Kanwil.':'Draf laporan disimpan.');if(!id)nav(`${listBase}/laporan-umrah/${r.id}`,{replace:true,state:location.state});else view('departure');}
   catch(e){setError((e as Error).message)}finally{setBusy(false)}
  }
  async function returnAction(close:boolean){
@@ -334,9 +362,9 @@ export function UmrahTravelForm({kind='DEPARTURE',base,publicEntry=false,history
   {returnPhases.includes(phase)&&<p>Perjalanan sudah berangkat. Siapkan data dan jadwal tiba kembali pada laporan yang sama.</p>}
   {phase==='CLOSED'&&<p>Perjalanan selesai. Laporan tersedia pada menu Riwayat Perjalanan.</p>}
  </>;
- const content=<div className="managed-form journey-page"><ActionFeedback error={error} message={message}/><Link to={`${listBase}/${historyOnly?'riwayat-perjalanan':'tiket-perjalanan'}${params.has('year')?'?'+new URLSearchParams({year:params.get('year')!}):''}`}>← Daftar laporan perjalanan</Link>
+ const content=<div className="managed-form journey-page"><ActionFeedback error={error} message={message}/><Link className="journey-back-link" to={backPath}>← {backLabel}</Link>
   {error&&<p className="form-error" role="alert">{error}</p>}{message&&<p className="form-notice" role="status">{message}</p>}
-  {loading?<p role="status">Memuat laporan…</p>:id&&!report?<p>Laporan tidak dapat dimuat. Kembali ke daftar atau muat ulang halaman.</p>:report&&!editingDeparture&&!editingReturn&&!reviewing?<JourneyTicketView report={report} historyOnly={historyOnly} historyHref={`${listBase}/riwayat-perjalanan/${report.id}`} actions={actions}/>:<>
+  {loading?<p role="status">Memuat laporan…</p>:id&&!report?<p>Laporan tidak dapat dimuat. Kembali ke daftar atau muat ulang halaman.</p>:report&&!editingDeparture&&!editingReturn&&!reviewing?<JourneyTicketView report={report} historyOnly={historyOnly} historyHref={`${listBase}/riwayat-perjalanan/${report.id}`} historyState={source ? {journeyListSource:source} : undefined} actions={actions}/>:<>
    <div className="dash-panel-head" style={{marginTop:20}}><div><h1>{reviewing?'Pemeriksaan Keberangkatan':editingReturn?'Edit Kepulangan':id?'Edit Laporan Keberangkatan':'Buat Laporan Perjalanan'}</h1>{report&&<p>{report.reference} · {phases[phase]}</p>}</div>{id&&<button type="button" className="btn light" disabled={busy} onClick={cancel}>Kembali ke detail</button>}</div>
     {reviewing?<form className="dash-panel spaced-panel managed-form" aria-busy={busy} onSubmit={e=>{e.preventDefault();void adminAction(false)}}><fieldset disabled={busy}>
     <h2>Pemeriksaan Operator Kanwil</h2><p>Periksa pernyataan travel dan dokumen. Setelah operator mengirim hasil pemeriksaan, laporan berstatus Siap Berangkat. Konfirmasi hari keberangkatan dilakukan terpisah.</p>
