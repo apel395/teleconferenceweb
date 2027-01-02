@@ -209,7 +209,7 @@ export default function TravelDirectoryAdmin() {
       {!deleting && feedback}
       {editorTab === 'identity' ? <>
         <h4 className="travel-editor-section-heading">Identitas travel</h4>
-        <IdentityEditor key={selected.id} org={selected} busy={busy} close={closeEditor} save={data => save(async () => {
+        <IdentityEditor key={JSON.stringify(identityFor(selected))} org={selected} busy={busy} close={closeEditor} save={data => save(async () => {
           const { company } = await api<{ company: Organization }>(`/users/companies/${selected.id}/identity`, { method: 'PATCH', body: data });
           remember(company);
           setMessage('Identitas travel diperbarui.');
@@ -267,7 +267,8 @@ export default function TravelDirectoryAdmin() {
                 <small className="travel-public-inline">Direktori: {visible ? 'Tampil' : 'Belum tampil'}</small></td>
               <td className="travel-public-col">{visible ? 'Tampil' : 'Belum tampil'}</td>
               <td><div className="travel-row-actions">
-                <IconButton className="accounts-icon" label={'Kelola travel '+org.name} disabled={busy}
+                <IconButton className="accounts-icon" label={'Kelola travel '+org.name} disabled={busy} aria-expanded={org.id === selectedId}
+                  aria-controls={org.id === selectedId ? 'travel-editor-panel' : undefined}
                   onClick={event => openEditor(org.id,event.currentTarget)}><Pencil size={15} aria-hidden="true"/></IconButton>
                 <IconButton className="accounts-icon travel-delete-icon" label={'Hapus travel '+org.name} disabled={busy}
                   onClick={event => { deleteTrigger.current=event.currentTarget; clearFeedback(); setDeleting(org); }}>
