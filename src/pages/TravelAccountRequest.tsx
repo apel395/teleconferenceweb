@@ -1,12 +1,10 @@
-import {ArrowLeft,ClipboardPaste,Copy,Eye,Pencil,RefreshCw,X} from 'lucide-react';
+import {ArrowLeft,ClipboardPaste,Copy,Eye,Pencil,X} from 'lucide-react';
 import './travel-account-request.css';
 import {normalizeTravelReference,travelTrackingPath,travelTrackingRoute} from '../lib/travelTracking';
-import {kanwilWhatsAppUrl,kanwilReceiptMessage} from '../lib/kanwilWhatsApp';
 import {useState,useEffect} from 'react';
 import {Link,useSearchParams} from 'react-router-dom';
 import {api} from '../lib/api';
 import {safeDrive,displayTime} from '../lib/operations';
-import {useAuth} from '../hooks/useAuth';
 import {IconButton} from '../components/IconButton';
 export function AccountRequestSummary({base}:{base:string}){
  const [data,setData]=useState<{requests:{id:string;reference:string;company_name:string}[];total:number}|null>(null),[error,setError]=useState('');
@@ -46,10 +44,10 @@ const nextStatusSteps:Record<string,string>={
 };
 type Data=Record<string,string>;
 type PublicStatus={reference:string;status:string};
-type Request={id:string;reference:string;path:string;organization_type:string;company_name:string;nib:string;contact_email:string;status:string;version:number;form_data:Data;review_notes:string;visit_at:string|null;visit_location:string;grade:string|null;assessment:{label:string;score:number;max:number}[];assessment_reference:string;account_id:string|null};
+export type TravelRequest={id:string;reference:string;path:string;organization_type:string;company_name:string;nib:string;contact_email:string;status:string;version:number;form_data:Data;review_notes:string;visit_at:string|null;visit_location:string;grade:string|null;assessment:{label:string;score:number;max:number}[];assessment_reference:string;account_id:string|null};
 export default function TravelAccountRequest({trackingOnly=false}:{trackingOnly?:boolean}){
  const [params]=useSearchParams();
- const [form,setForm]=useState<Data>({path:'LICENSED'}),[copied,setCopied]=useState(false),[declaration,setDeclaration]=useState(false),[receipt,setReceipt]=useState<{request:PublicStatus;tracking_token:string}|null>(null),[lookup,setLookup]=useState({reference:trackingOnly?normalizeTravelReference(params.get('ref')||''):'',email:''}),[tracked,setTracked]=useState<Request|null>(null),[revision,setRevision]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const [form,setForm]=useState<Data>({path:'LICENSED'}),[copied,setCopied]=useState(false),[declaration,setDeclaration]=useState(false),[receipt,setReceipt]=useState<{request:PublicStatus;tracking_token:string}|null>(null),[lookup,setLookup]=useState({reference:trackingOnly?normalizeTravelReference(params.get('ref')||''):'',email:''}),[tracked,setTracked]=useState<TravelRequest|null>(null),[revision,setRevision]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [publicStatus,setPublicStatus]=useState<PublicStatus|null>(null);
  const [showDetails,setShowDetails]=useState(false);
  const [key,setKey]=useState('');
@@ -114,7 +112,7 @@ export default function TravelAccountRequest({trackingOnly=false}:{trackingOnly?
   e.preventDefault();if(busy||!publicStatus)return;
   setBusy(true);setError('');setTracked(null);
   try{
-   const {request}=await api<{request:Request}>('/travel-requests/track',{method:'POST',body:{tracking_token:key.trim(),reference:publicStatus.reference}});
+   const {request}=await api<{request:TravelRequest}>('/travel-requests/track',{method:'POST',body:{tracking_token:key.trim(),reference:publicStatus.reference}});
    setTracked(request);setPublicStatus({reference:request.reference,status:request.status});
   }catch(e){setError((e as Error).message)}
   finally{setBusy(false)}
@@ -236,70 +234,4 @@ export default function TravelAccountRequest({trackingOnly=false}:{trackingOnly?
    </section>}
   </div>
  </section>;
-}
-function canApproveAccount(request:Request){
- return request.status==='APPROVED'
-  || (request.path==='LICENSED'&&['SUBMITTED','IN_REVIEW'].includes(request.status))
-  || (request.path==='UNLICENSED'&&request.status==='VISIT_COMPLETED');
-}
-
-export function TravelRequestAdmin({base}:{base:string}){
- const [params]=useSearchParams(),requestId=params.get('request');
- const {user}=useAuth();
- const [verificationSource,setVerificationSource]=useState('');
- const [needsSource,setNeedsSource]=useState(false);
- const [credentials,setCredentials]=useState<{email:string;password:string}|null>(null);
- const [copiedCredentials,setCopiedCredentials]=useState(false);
-const [rows,setRows]=useState<Request[]>([]),[detail,setDetail]=useState<Request|null>(null),[page,setPage]=useState(1),[total,setTotal]=useState(0),[reload,setReload]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notes,setNotes]=useState(''),[action,setAction]=useState('IN_REVIEW'),[visit,setVisit]=useState(''),[location,setLocation]=useState(''),[scores,setScores]=useState([{label:'',score:0,max:0}]),[grade,setGrade]=useState(''),[reference,setReference]=useState('');
- useEffect(()=>{let alive=true;setBusy(true);api<{requests:Request[];total:number}>('/travel-requests?page='+page).then(d=>{if(alive){setRows(d.requests);setTotal(d.total)}}).catch(e=>{if(alive)setError(e.message)}).finally(()=>{if(alive)setBusy(false)});return()=>{alive=false}},[page,reload]);
- async function open(id:string){setBusy(true);setDetail(null);setError('');setCredentials(null);setCopiedCredentials(false);setVerificationSource('');setNeedsSource(false);try{const d=await api<{request:Request}>('/travel-requests/'+id);setDetail(d.request);setNotes('');setAction(user?.role==='admin'&&canApproveAccount(d.request)?'APPROVE_ACCOUNT':d.request.status==='SUBMITTED'?'IN_REVIEW':d.request.status==='VISIT_SCHEDULED'?'ASSESS':'APPROVE');setVisit('');setLocation(d.request.visit_location||'');setScores(d.request.assessment?.length?d.request.assessment:[{label:'',score:0,max:0}]);setGrade(d.request.grade||'');setReference(d.request.assessment_reference||'');}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
- useEffect(()=>{if(requestId&&/^[0-9a-f-]{36}$/i.test(requestId))void open(requestId);},[requestId]);
- async function save(e:React.FormEvent){
-  e.preventDefault();
-  if(!detail||busy)return;
-  setBusy(true);setError('');
-  try{
-   if(action==='APPROVE_ACCOUNT'){
-    const result=await api<{request?:Request;needs_verification_source?:boolean;credentials?:{email:string;password:string}}>('/travel-requests/'+detail.id+'/approve-account',{
-     method:'POST',body:{version:detail.version,notes,verification_source:verificationSource},
-    });
-    if(result.needs_verification_source){setNeedsSource(true);return}
-    if(!result.request)throw Error('Hasil persetujuan belum tersedia. Muat ulang pengajuan.');
-    setDetail(result.request);setCredentials(result.credentials||null);setCopiedCredentials(false);setNeedsSource(false);
-   }else{
-    const result=await api<{request:Request}>('/travel-requests/'+detail.id,{
-     method:'PATCH',body:{version:detail.version,action,notes,visit_at:visit?visit+':00+07:00':undefined,visit_location:location,assessment:scores,grade,assessment_reference:reference},
-    });
-    setDetail(result.request);
-   }
-   setReload(v=>v+1);setNotes('');
-  }catch(e){setError((e as Error).message)}finally{setBusy(false)}
- }
- async function copyAccountCredentials(){
-  if(!credentials)return;
-  try{
-   await navigator.clipboard.writeText('Email: '+credentials.email+'\nKata sandi awal: '+credentials.password);
-   setCopiedCredentials(true);
-  }catch{setError('Salin email dan kata sandi secara manual.');}
- }
- const actions=detail?[...(user?.role==='admin'&&canApproveAccount(detail)?['APPROVE_ACCOUNT']:[]),...(detail.status==='SUBMITTED'||detail.status==='NEEDS_REVISION'?['IN_REVIEW']:[]),...(detail.status==='IN_REVIEW'?(detail.path==='LICENSED'?['APPROVE']:['SCHEDULE_VISIT']):[]),...(detail.status==='VISIT_SCHEDULED'?['SCHEDULE_VISIT','ASSESS']:[]),...(detail.status==='VISIT_COMPLETED'?['APPROVE']:[]),...(!['REJECTED','ACCOUNT_CREATED'].includes(detail.status)?['NEEDS_REVISION','REJECTED']:[])]:[];
- return <div className="managed-form"><h1>Pengajuan Akun Travel & Visitasi</h1><p>Periksa data dan izin travel. Admin Kanwil dapat menyetujui pengajuan sekaligus membuat akun.</p>{error&&<p role="alert">{error}</p>}<IconButton label="Muat ulang pengajuan akun" disabled={busy} onClick={()=>setReload(v=>v+1)}><RefreshCw size={16} aria-hidden="true"/></IconButton><div className="table-wrap-live"><table className="table-live"><thead><tr><th>Referensi</th><th>Travel</th><th>Jalur</th><th>Status</th><th>Aksi</th></tr></thead><tbody>{rows.map(r=><tr key={r.id}><td>{r.reference}</td><td>{r.company_name} · {r.organization_type}</td><td>{r.path==='LICENSED'?'Sudah berizin':'Belum berizin'}</td><td>{requestStatuses[r.status]}</td><td><IconButton label="Lihat pengajuan akun" className="btn light sm" disabled={busy} onClick={()=>void open(r.id)}><Eye size={15} aria-hidden="true"/></IconButton></td></tr>)}</tbody></table></div>{!rows.length&&!busy&&<p>Belum ada pengajuan akun.</p>}<div className="airport-actions"><button disabled={busy||page===1} onClick={()=>setPage(p=>p-1)}>Sebelumnya</button><span>Halaman {page} · {total} pengajuan</span><button disabled={busy||page*50>=total} onClick={()=>setPage(p=>p+1)}>Berikutnya</button></div>{detail&&<section className="dash-panel spaced-panel"><h2>{detail.reference}</h2><p>{requestStatuses[detail.status]}</p><dl className="manifest-details">{intakeFields.filter(([k])=>k!=='drive_url').map(([k,label])=><div key={k}><dt>{label}</dt><dd>{detail.form_data[k]||'—'}</dd></div>)}</dl>{safeDrive(detail.form_data.drive_url)&&<a className="btn primary" target="_blank" rel="noopener noreferrer" href={safeDrive(detail.form_data.drive_url)!}>Download / Buka Berkas Travel ↗</a>}<p>Catatan pemeriksaan: {detail.review_notes||'—'}</p>{detail.visit_at&&<p>Visitasi: {displayTime(detail.visit_at)} · {detail.visit_location}</p>}{detail.grade&&<><p>Akreditasi: {detail.grade} · Referensi: {detail.assessment_reference}</p><ul>{detail.assessment.map((s,i)=><li key={i}>{s.label}: {s.score}/{s.max}</li>)}</ul></>}{actions.length>0&&<form onSubmit={save}><fieldset disabled={busy}><label>Tindakan<select aria-label="Tindakan pengajuan akun" value={actions.includes(action)?action:''} required onChange={e=>setAction(e.target.value)}><option value="">Pilih tindakan</option>{actions.map(a=><option key={a} value={a}>{({IN_REVIEW:'Mulai pemeriksaan',NEEDS_REVISION:'Minta perbaikan',REJECTED:'Tolak',SCHEDULE_VISIT:'Jadwalkan visitasi',ASSESS:'Simpan hasil visitasi',APPROVE:'Setujui berkas untuk proses akun',APPROVE_ACCOUNT:'Setujui dan buat akun'})[a]}</option>)}</select></label>{action==='SCHEDULE_VISIT'&&<><label>Tanggal dan jam visitasi (WIB)<input required type="datetime-local" value={visit} onChange={e=>setVisit(e.target.value)}/></label><label>Lokasi visitasi<input required maxLength={2000} value={location} onChange={e=>setLocation(e.target.value)}/></label></>}{action==='ASSESS'&&<><p>Masukkan butir dari instrumen resmi. Akreditasi dipilih petugas berdasarkan hasil yang disahkan; sistem belum menghitung A–E otomatis.</p>{scores.map((s,i)=><div className="form-grid" key={i}><label>Butir penilaian {i+1}<input required maxLength={300} value={s.label} onChange={e=>setScores(v=>v.map((x,j)=>j===i?{...x,label:e.target.value}:x))}/></label><label>Nilai<input required type="number" min="0" max={s.max} step="any" value={s.score} onChange={e=>setScores(v=>v.map((x,j)=>j===i?{...x,score:Number(e.target.value)}:x))}/></label><label>Nilai maksimal<input required type="number" min="0.01" step="any" value={s.max} onChange={e=>setScores(v=>v.map((x,j)=>j===i?{...x,max:Number(e.target.value)}:x))}/></label></div>)}<button type="button" className="btn light" disabled={scores.length>=100} onClick={()=>setScores(v=>[...v,{label:'',score:0,max:0}])}>Tambah butir penilaian</button><label>Akreditasi yang disahkan<select required value={grade} onChange={e=>setGrade(e.target.value)}><option value="">Pilih A–E</option>{['A','B','C','D','E'].map(g=><option key={g}>{g}</option>)}</select></label><label>Referensi instrumen / berita acara<input required maxLength={2000} value={reference} onChange={e=>setReference(e.target.value)}/></label></>}{action==='APPROVE_ACCOUNT'&&<>
- <p>Akun travel akan menggunakan email pengajuan. Lanjutkan setelah memeriksa berkas dan izin resmi.</p>
- {needsSource&&<>
-  <label>Tautan sumber resmi verifikasi izin *
-   <input type="url" required maxLength={2000} aria-describedby="travel-verification-source-help" value={verificationSource} onChange={e=>setVerificationSource(e.target.value)}/>
-  </label>
-  <small id="travel-verification-source-help">Sumber ini akan ditampilkan di direktori travel. Gunakan tautan resmi yang dapat diakses publik.</small>
- </>}
- </>}
- <label>{action==='APPROVE_ACCOUNT'?'Catatan pemeriksaan (opsional)':'Catatan pemeriksaan untuk pemohon *'}<textarea required={action!=='APPROVE_ACCOUNT'} maxLength={4000} value={notes} onChange={e=>setNotes(e.target.value)}/></label>
- <button className="btn primary">{action==='APPROVE_ACCOUNT'?'Setujui dan buat akun':'Simpan tindakan pengajuan akun'}</button>
- </fieldset></form>}
- {credentials&&<section className="dash-panel spaced-panel" aria-label="Informasi akun baru">
-  <h3>Akun travel berhasil dibuat</h3>
-  <p>Kata sandi awal hanya ditampilkan di sini. Sampaikan kepada penanggung jawab melalui saluran privat dan minta mereka menggantinya setelah masuk.</p>
-  <dl><div><dt>Email</dt><dd>{credentials.email}</dd></div><div><dt>Kata sandi awal</dt><dd><code>{credentials.password}</code></dd></div></dl>
-  <IconButton label={copiedCredentials?'Informasi akun tersalin':'Salin informasi akun'} className="btn light" onClick={()=>void copyAccountCredentials()}><Copy size={16} aria-hidden="true"/></IconButton>{copiedCredentials&&<p role="status">Informasi akun tersalin</p>}
- </section>}
- {kanwilWhatsAppUrl(detail.form_data.contact_phone,kanwilReceiptMessage({service:'Pengajuan Akun Travel',reference:detail.reference,trackingType:'travel-account',name:detail.form_data.contact_name||detail.company_name,status:requestStatuses[detail.status],schedule:detail.visit_at?displayTime(detail.visit_at):null,nextStep:detail.review_notes||'Silakan pantau status pengajuan akun.'}))&&<div className="kanwil-whatsapp-reply"><a className="btn light" target="_blank" rel="noopener noreferrer" href={kanwilWhatsAppUrl(detail.form_data.contact_phone,kanwilReceiptMessage({service:'Pengajuan Akun Travel',reference:detail.reference,trackingType:'travel-account',name:detail.form_data.contact_name||detail.company_name,status:requestStatuses[detail.status],schedule:detail.visit_at?displayTime(detail.visit_at):null,nextStep:detail.review_notes||'Silakan pantau status pengajuan akun.'}))!}>Kirim WhatsApp ke pemohon</a><small>Template menggunakan data peninjauan tersimpan. Simpan tindakan lebih dulu agar status dan jadwal visitasi terbaru tercantum.</small></div>}<IconButton label="Tutup rincian" onClick={()=>{setDetail(null);setCredentials(null)}}><X size={16} aria-hidden="true"/></IconButton></section>}</div>;
 }

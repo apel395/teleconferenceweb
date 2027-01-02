@@ -26,7 +26,17 @@ async function login(s,password='testing-password'){
 async function run(){
  for(let i=0;i<100;i++){try{if((await fetch(base)).ok)break;}catch{}await new Promise(r=>setTimeout(r,100));}
  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
- const a=await scenario();await a.page.goto(base+'/masuk');await login(a,'wrong-password');await a.page.getByRole('alert').filter({hasText:'Email atau password salah'}).waitFor();assert.equal(await a.page.evaluate(()=>localStorage.getItem('kemenhaj-token')),null);
+ const a=await scenario();await a.page.goto(base+'/masuk');
+ const passwordField=a.page.getByLabel('Kata sandi',{exact:true});
+ await passwordField.fill('synthetic-password');
+ assert.equal(await passwordField.getAttribute('type'),'password');
+ await a.page.getByRole('button',{name:'Tampilkan kata sandi',exact:true}).click();
+ assert.equal(await passwordField.getAttribute('type'),'text');
+ assert.equal(await passwordField.inputValue(),'synthetic-password');
+ await a.page.getByRole('button',{name:'Sembunyikan kata sandi',exact:true}).click();
+ assert.equal(await passwordField.getAttribute('type'),'password');
+ assert.equal(a.calls.filter(c=>c.path==='/auth/login').length,0);
+ await login(a,'wrong-password');await a.page.getByRole('alert').filter({hasText:'Email atau password salah'}).waitFor();assert.equal(await a.page.evaluate(()=>localStorage.getItem('kemenhaj-token')),null);
  await login(a);await a.page.getByRole('heading',{name:'Dashboard Kanwil',exact:true}).waitFor();await a.page.getByRole('link',{name:/Akun terdaftar/}).waitFor();assert.equal(new URL(a.page.url()).pathname,'/admin');assert.equal(a.calls.filter(c=>c.path==='/settings/access/me').length,0);assert.equal(a.calls.filter(c=>c.path==='/auth/me').length,0);assert.equal(a.calls.filter(c=>c.path==='/workspace/dashboard').length,1);assert.deepEqual(a.errors,[]);
  await a.page.reload();await a.page.getByRole('heading',{name:'Dashboard Kanwil',exact:true}).waitFor();assert.equal(a.calls.filter(c=>c.path==='/settings/access/me').length,1);assert.equal(a.calls.filter(c=>c.path==='/workspace/dashboard').length,1);assert.equal(await a.page.evaluate(()=>sessionStorage.getItem('kemenhaj-dashboard-cache-v1').includes('testing-password')),false);assert.deepEqual(a.errors,[]);await a.context.close();
  const old=await scenario({legacy:true});await old.page.goto(base+'/masuk');await login(old);await old.page.getByRole('heading',{name:'Dashboard Kanwil',exact:true}).waitFor();assert.equal(old.calls.filter(c=>c.path==='/settings/access/me').length,1);assert.deepEqual(old.errors,[]);await old.context.close();

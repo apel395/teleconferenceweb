@@ -9,10 +9,11 @@ const roleDashboard=read('src/pages/RoleDashboard.tsx');
 const dashboardCss=read('src/dashboard.css');
 const styleCss=read('src/style.css');
 
-test('route changes and tracking entry always start at the top of the page',()=>{
+test('route changes and tracking entry start at the top unless the same workspace preserves scroll',()=>{
  assert.match(app,/function ScrollToTop\(\)/);
  assert.match(app,/useLayoutEffect\(\(\)=>\{[\s\S]*?window\.scrollTo\(\{top:0,left:0,behavior:'instant'\}\)/);
- assert.match(app,/\[pathname,search\]/);
+ assert.match(app,/\[pathname,search,preserveScroll\]/);
+ assert.match(app,/if\(samePage&&preserveScroll\)return/);
  assert.match(app,/<BrowserRouter><ScrollToTop\/>/);
 });
 

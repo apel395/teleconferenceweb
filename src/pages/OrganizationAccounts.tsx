@@ -125,9 +125,9 @@ export function Tabs<T extends string>({
 }
 
 export function WorkspaceDialog({
-  title, titleId, side = false, busy, close, children,
+  title, titleId, side = false, busy, close, closeLabel = 'Tutup', children,
 }: {
-  title: string; titleId: string; side?: boolean; busy: boolean; close: () => void; children: ReactNode;
+  title: string; titleId: string; side?: boolean; busy: boolean; close: () => void; closeLabel?: string; children: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -139,7 +139,7 @@ export function WorkspaceDialog({
     aria-labelledby={titleId} onCancel={event => { event.preventDefault(); if (!busy) close(); }}>
     <div className="accounts-editor-heading">
       <h2 id={titleId}>{title}</h2>
-      <IconButton label="Tutup" className="accounts-icon" disabled={busy} onClick={close}><X size={17} aria-hidden="true"/></IconButton>
+      <IconButton label={closeLabel} className="accounts-icon" disabled={busy} onClick={close}><X size={17} aria-hidden="true"/></IconButton>
     </div>
     {children}
   </dialog>;

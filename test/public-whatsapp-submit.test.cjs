@@ -34,6 +34,7 @@ test('saved meeting date and room are used in Kanwil template',()=>{
  assert.match(dashboard,/c\.guest_phone/);
 });
 test('Kanwil Travel and Complaint drafts exclude private tracking credentials',()=>{
+ const travel=read('src/pages/TravelRequestAdmin.tsx');
  assert.match(travel,/Kirim WhatsApp ke pemohon/);
  assert.match(complaint,/Kirim WhatsApp ke pelapor/);
  const chunks=travel.match(/kanwilReceiptMessage\([\s\S]{0,500}?\)/g)||[];
