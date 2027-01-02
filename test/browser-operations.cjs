@@ -28,6 +28,8 @@ else if(path==='/operations/manifests'){
  assert.equal(u.searchParams.get('import_id'),null,'Annual manifest view uses canonical records without requiring an individual import');
  data={entries:[{id:id(203),porsi_number:'0000456789',full_name:is2027?'Testing Jemaah 2027':'Testing Jemaah Haji Historis',region:'Riau',gender:'L',age:55,pilgrim_status:'KAROM',journey_status:null,data_quality:[],group:{kloter_code:'BTH-01'}}],total:1};
 }
+else if(path==='/operations/manifests/'+id(203))data={entry:{id:id(203),porsi_number:'0000456789',
+ full_name:'Testing Jemaah 2027',gender:'L',age:55,region:'Riau',pilgrim_status:'KAROM',journey_status:null,data_quality:[],group:{kloter_code:'BTH-01'}}};
 else if(path==='/operations/manifests/preview'){assert.equal(req.headers()['content-type'],'application/octet-stream');data={valid:true,rows:[person],errors:[],total:1,source_name:'testing.xlsx'};}
 else if(path==='/operations/manifests/import'){assert.equal(body.confirm,true);assert.equal(body.hajj_year,2027);assert.equal(body.rows.length,1);data={import_id:id(204),total:1,already_imported:false};}
 else if(path==='/data/manifests/preview'){assert.equal(req.headers()['content-type'],'application/octet-stream');data={valid:true,rows:[person],errors:[],total:1,identity_conflicts:[],source_name:'testing.xlsx'};}
@@ -85,26 +87,57 @@ await fast.page.locator('.pilgrim-mobile-list').getByText('Testing Filter',{exac
 assert.ok(fast.calls.some(c=>c.path==='/data/pilgrims'&&c.query.includes('q=00001234')&&c.query.includes('page=1')),'Filter server kembali ke halaman pertama');
 await close(fast);
 const t=await scenario('travel',true);await t.page.goto(base+'/travel/jemaah');await t.page.getByRole('button',{name:'Lihat jemaah',exact:true}).click();await t.page.getByRole('button',{name:'Ajukan perubahan data'}).click();await t.page.getByLabel('Jenis perubahan',{exact:true}).selectOption('REPLACEMENT');await t.page.getByLabel('Nama jemaah *',{exact:true}).fill('Uji coba Pengganti');await t.page.getByLabel('Alasan perubahan *').fill('Testing penggantian jemaah');await t.page.getByRole('button',{name:'Kirim pengajuan perubahan',exact:true}).click();await t.page.getByText('Pengajuan dikirim.',{exact:false}).waitFor();assert.equal(t.calls.some(c=>c.method==='POST'&&c.path==='/data/pilgrims'),false);await close(t);
-const o=await scenario('operator');await o.page.goto(base+'/operator/jemaah');await o.page.getByRole('button',{name:'Pengajuan perubahan',exact:true}).click();await o.page.getByRole('button',{name:'Buka pengajuan',exact:true}).click();assert.equal(await o.page.getByRole('button',{name:'Simpan hasil pemeriksaan'}).isEnabled(),false);await o.page.getByLabel('Hasil pemeriksaan').selectOption('APPROVED');await o.page.getByLabel('Catatan pemeriksaan *').fill('Testing identitas telah diperiksa');await o.page.getByRole('checkbox',{name:/Saya sudah membandingkan data saat ini/}).check();await o.page.getByRole('button',{name:'Simpan hasil pemeriksaan'}).click();await o.page.getByText('Pemeriksaan disimpan.',{exact:true}).waitFor();assert.equal(changes[0].status,'APPROVED');await close(o);
+const o=await scenario('operator');await o.page.goto(base+'/operator/jemaah');await o.page.getByRole('button',{name:'Pengajuan perubahan',exact:true}).click();await o.page.getByRole('button',{name:'Buka pengajuan',exact:true}).click();const reviewPanel=o.page.getByRole('dialog',{name:'Testing Jemaah'});
+const diff=reviewPanel.getByRole('region',{name:'Perbandingan perubahan jemaah'});
+await diff.getByText('Data saat ini',{exact:true}).first().waitFor();
+await diff.getByText('Uji coba Pengganti',{exact:true}).waitFor();assert.equal(await o.page.getByRole('button',{name:'Simpan hasil pemeriksaan'}).isEnabled(),false);await o.page.getByLabel('Hasil pemeriksaan').selectOption('APPROVED');await o.page.getByLabel('Catatan pemeriksaan *').fill('Testing identitas telah diperiksa');await o.page.getByRole('checkbox',{name:/Saya sudah membandingkan data saat ini/}).check();await o.page.getByRole('button',{name:'Simpan hasil pemeriksaan'}).click();await o.page.getByText('Pemeriksaan disimpan.',{exact:true}).waitFor();assert.equal(changes[0].status,'APPROVED');await close(o);
 const yearly=await scenario('admin');
 await yearly.page.goto(base+'/admin/jemaah?year=2026');
-await yearly.page.getByText('Testing Jemaah Haji Historis',{exact:true}).waitFor();
+await yearly.page.getByRole('cell',{name:/Testing Jemaah Haji Historis/}).waitFor();
 assert.equal(await yearly.page.getByLabel('Tahun',{exact:true}).inputValue(),'2026');
 assert.equal(await yearly.page.getByRole('columnheader',{name:'Peran'}).count(),1);
 assert.equal(await yearly.page.getByRole('columnheader',{name:'Status perjalanan'}).count(),1);
-await yearly.page.getByText('Belum dikonfirmasi',{exact:true}).waitFor();
+await yearly.page.getByRole('cell',{name:'Belum dikonfirmasi',exact:true}).waitFor();
 assert.equal(await yearly.page.getByRole('button',{name:/Pramanifest sumber lama|Manifest lama|Manifest baru/}).count(),0);
 await yearly.page.getByLabel('Tahun',{exact:true}).selectOption('2027');
 await yearly.page.getByText('Testing Jemaah 2027',{exact:true}).first().waitFor();
 assert.ok(yearly.calls.some(c=>c.path==='/operations/manifests'&&c.query.includes('year=2027')),'Tahun 2027 memakai tabel manifest yang sama');
 assert.equal(await yearly.page.getByText('Testing Jemaah Haji Historis',{exact:true}).count(),0,'Data tahun 2026 tidak ditampilkan pada 2027');
+await yearly.page.setViewportSize({width:390,height:844});
+const mobileManifest=yearly.page.getByRole('list',{name:'Hasil pencarian manifest'});
+await mobileManifest.getByText('Testing Jemaah 2027',{exact:true}).waitFor();
+await yearly.page.getByRole('searchbox',{name:'Nama / nomor porsi'}).fill('0000456789');
+await Promise.all([
+ yearly.page.waitForResponse(response=>response.url().includes('/operations/manifests?')&&new URL(response.url()).searchParams.get('q')==='0000456789'),
+ yearly.page.getByRole('button',{name:'Cari',exact:true}).click(),
+]);
+const manifestDetails=mobileManifest.getByRole('button',{name:'Rincian'});
+await manifestDetails.click();
+const manifestDialog=yearly.page.getByRole('dialog',{name:'Testing Jemaah 2027'});
+await manifestDialog.getByText(/Porsi 0000456789/).waitFor();
+assert.ok(await manifestDialog.evaluate(dialog=>dialog.scrollWidth<=dialog.clientWidth));
+await yearly.page.keyboard.press('Escape');
+await manifestDialog.waitFor({state:'hidden'});
+assert.equal(await yearly.page.getByRole('searchbox',{name:'Nama / nomor porsi'}).inputValue(),'0000456789');
+assert.ok(await manifestDetails.evaluate(button=>button===document.activeElement));
 await close(yearly);
-const m=await scenario('admin');await m.page.goto(base+'/admin/jemaah?year=2027');await m.page.getByRole('button',{name:'Impor & verifikasi'}).click();await m.page.getByLabel('Pilih file .xls / .xlsx').setInputFiles({name:'testing.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:Buffer.from('PK testing mocked preview')});await m.page.getByText('Pratinjau · testing.xlsx',{exact:true}).waitFor();assert.equal(await m.page.getByRole('button',{name:'Simpan manifest 2027'}).isDisabled(),true);await m.page.getByRole('checkbox',{name:'Saya telah memeriksa bahwa data ini untuk tahun haji 2027.'}).check();await m.page.getByRole('button',{name:'Simpan manifest 2027'}).click();await m.page.getByText('Berhasil menyimpan 1 jemaah ke manifest tahun 2027.').waitFor();assert.ok(m.calls.some(c=>c.path==='/operations/manifests/import'&&c.method==='POST'));await m.page.getByRole('button',{name:'Lihat daftar jemaah'}).click();await m.page.getByText('Testing Jemaah 2027',{exact:true}).waitFor();await close(m);
+const m=await scenario('admin');await m.page.goto(base+'/admin/jemaah?year=2027');await m.page.getByRole('button',{name:'Impor & verifikasi'}).click();await m.page.getByLabel('Pilih file .xls / .xlsx').setInputFiles({name:'testing.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:Buffer.from('PK testing mocked preview')});await m.page.getByText('Pratinjau · testing.xlsx',{exact:true}).waitFor();assert.equal(await m.page.getByRole('button',{name:'Simpan manifest 2027'}).isDisabled(),true);await m.page.getByRole('checkbox',{name:'Saya telah memeriksa bahwa data ini untuk tahun haji 2027.'}).check();await m.page.getByRole('button',{name:'Simpan manifest 2027'}).click();await m.page.getByText('Berhasil menyimpan 1 jemaah ke manifest tahun 2027.').waitFor();assert.ok(m.calls.some(c=>c.path==='/operations/manifests/import'&&c.method==='POST'));await m.page.getByRole('button',{name:'Lihat daftar jemaah'}).click();await m.page.getByRole('cell',{name:/Testing Jemaah 2027/}).waitFor();await close(m);
 const a=await scenario('admin');await a.page.goto(base+'/admin/penugasan');await a.page.getByLabel('Pilih akun Petugas Haji').selectOption(id(1));await a.page.getByLabel('Kloter *',{exact:true}).selectOption(id(60));await a.page.getByLabel('Mulai tugas (WIB) *').fill(year+'-11-01T09:00');await a.page.getByLabel('Akhir tugas (WIB) *').fill(year+'-12-01T09:00');await a.page.getByRole('checkbox',{name:'Boleh melihat rincian kesehatan dan tindak lanjut jemaah'}).check();await a.page.getByRole('button',{name:'Simpan penugasan kloter'}).click();await a.page.getByText('Penugasan kloter berhasil disimpan.',{exact:true}).waitFor();a.page.once('dialog',d=>d.accept());await a.page.getByRole('button',{name:'Cabut',exact:true}).click();await a.page.getByText('Dicabut',{exact:true}).waitFor();await close(a);
 const hidden=await scenario('petugas_haji',true,false);await hidden.page.goto(base+'/petugas-haji/kondisi-jemaah');await hidden.page.getByRole('button',{name:'Lihat',exact:true}).click();await hidden.page.getByText('Detail kesehatan dibatasi oleh penugasan petugas.',{exact:false}).waitFor();assert.equal(await hidden.page.getByLabel('Tindak lanjut',{exact:true}).count(),0);await close(hidden);
 const p=await scenario('petugas_haji',true,true);await p.page.goto(base+'/petugas-haji/kondisi-jemaah');await p.page.getByRole('button',{name:'Buat laporan kondisi'}).click();await p.page.getByLabel('Cari jemaah dari manifest (nama / porsi)').fill('Testing');await p.page.getByRole('button',{name:'Cari jemaah',exact:true}).click();await p.page.getByLabel('Pilih jemaah').selectOption(person.id);await p.page.getByLabel('Lokasi',{exact:true}).fill('Testing Makkah');await p.page.getByLabel('Rincian kondisi',{exact:true}).fill('Testing kondisi');await p.page.getByLabel('Penanganan awal',{exact:true}).fill('Uji coba penanganan');await p.page.getByRole('button',{name:'Simpan kondisi',exact:true}).click();await p.page.getByText('Laporan kondisi tersimpan.',{exact:true}).waitFor();await p.page.getByRole('button',{name:'Lihat',exact:true}).click();await p.page.getByRole('combobox',{name:'Status',exact:true}).last().selectOption('RESOLVED');await p.page.getByLabel('Tindak lanjut',{exact:true}).fill('Testing kondisi membaik');await p.page.getByRole('button',{name:'Simpan tindak lanjut'}).click();await p.page.getByText('Tindak lanjut tersimpan.',{exact:true}).waitFor();await close(p);
 const k=await scenario('kabkota',true);await k.page.goto(base+'/kabkota/manasik');await k.page.getByRole('button',{name:'Buat laporan manasik',exact:true}).click();await k.page.getByLabel('Nama kegiatan *').fill('Testing manasik multi lokasi');await k.page.getByLabel('Kategori manasik').selectOption('KECAMATAN');await k.page.getByRole('button',{name:'Tambah sesi / lokasi'}).click();for(let i=0;i<2;i++){const s=k.page.locator('fieldset.manasik-session').nth(i);for(const label of ['Kabupaten / kota *','Kecamatan *','Tempat kegiatan *','Alamat lengkap *','Nama pembimbing *'])await s.getByLabel(label,{exact:true}).fill(label==='Kecamatan *'?'Testing Kecamatan':'Testing '+label);await s.getByLabel('Mulai sesi (WIB) *').fill(year+'-11-0'+(i+1)+'T09:00');await s.getByLabel('Selesai sesi (WIB) *').fill(year+'-11-0'+(i+1)+'T10:00');await s.getByLabel('Jumlah kehadiran sesi *').fill('23');await s.getByLabel('Link Google Drive dokumentasi sesi *').fill(drive)}await k.page.getByRole('button',{name:'Kirim laporan manasik',exact:true}).click();await k.page.getByText('Laporan manasik dikirim.',{exact:true}).waitFor();await k.page.getByRole('button',{name:'Lihat laporan manasik',exact:true}).click();assert.equal(await k.page.getByRole('link',{name:/Buka dokumentasi sesi/}).count(),2);await k.page.getByText('Belum dihitung tanpa identitas peserta',{exact:false}).waitFor();await close(k);
 const l=await scenario('travel',true);await l.page.goto(base+'/travel/perizinan');await l.page.waitForURL(base+'/travel');assert.equal(await l.page.getByRole('link',{name:'Pengajuan Perizinan',exact:true}).count(),0);assert.equal(await l.page.getByRole('button',{name:'Lihat pengajuan',exact:true}).count(),0);await close(l);
+const snapshotMobile=await scenario('travel',true);
+await snapshotMobile.page.goto(base+'/travel/jemaah?tab=manifest&year='+year);
+await snapshotMobile.page.getByLabel('Pilih versi manifest').selectOption(id(40));
+await snapshotMobile.page.getByLabel('Manifest pembanding').selectOption(id(41));
+await snapshotMobile.page.getByRole('button',{name:'Bandingkan dua manifest'}).click();
+const comparison=snapshotMobile.page.getByRole('list',{name:'Perbedaan manifest'});
+await comparison.getByText('Sebelum',{exact:true}).waitFor();
+await comparison.getByText('Uji coba Pengganti',{exact:true}).waitFor();
+assert.ok(await comparison.evaluate(list=>list.scrollWidth<=list.clientWidth));
+await close(snapshotMobile);
+
 const returns=await scenario('admin');
 await returns.page.goto(base+'/admin/laporan-kloter');
 const register=returns.page.getByRole('region',{name:'Daftar laporan kloter'});
