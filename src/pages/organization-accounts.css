@@ -31,6 +31,8 @@
 .accounts-button:hover:not(:disabled), .accounts-icon:hover:not(:disabled) { background: #f4eee5; }
 .accounts-primary { border-color: var(--brown, #38291e); background: var(--brown, #38291e); color: #fff; }
 .accounts-primary:hover:not(:disabled) { background: #533b2b; }
+.accounts-danger { border-color: #923b32; background: #923b32; color: #fff; }
+.accounts-danger:hover:not(:disabled) { background: #732d27; }
 .accounts-button:disabled, .accounts-icon:disabled { opacity: .5; cursor: default; }
 
 .accounts-tabs {
