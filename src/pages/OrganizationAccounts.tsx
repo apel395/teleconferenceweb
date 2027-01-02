@@ -64,6 +64,10 @@ function subscribeToWidth(callback: () => void) {
   return () => media.removeEventListener('change', callback);
 }
 
+export function useNarrowDirectory() {
+  return useSyncExternalStore(subscribeToWidth, () => window.matchMedia(narrowWorkspace).matches, () => false);
+}
+
 function roleLabel(role: string) {
   return roleNames[role] || 'Peran khusus';
 }
@@ -74,7 +78,7 @@ function travelReady(org: Organization) {
     && (!org.license_valid_until || org.license_valid_until >= jakartaDay());
 }
 
-function StatusBadge({ active, children }: { active: boolean; children: ReactNode }) {
+export function StatusBadge({ active, children }: { active: boolean; children: ReactNode }) {
   return <span className="accounts-status" data-active={active}>{children}</span>;
 }
 
@@ -95,7 +99,7 @@ function AccountIdentity({ account, self = false }: { account: Account; self?: b
   </div>;
 }
 
-function Tabs<T extends string>({
+export function Tabs<T extends string>({
   id, label, tabs, value, change,
 }: {
   id: string; label: string; tabs: readonly { id: T; label: string; icon?: typeof Users }[];
@@ -120,7 +124,7 @@ function Tabs<T extends string>({
   </div>;
 }
 
-function WorkspaceDialog({
+export function WorkspaceDialog({
   title, titleId, side = false, busy, close, children,
 }: {
   title: string; titleId: string; side?: boolean; busy: boolean; close: () => void; children: ReactNode;
@@ -157,7 +161,7 @@ function OrganizationChoice({ organizations, role, value, change, creating = fal
   </select></label>;
 }
 
-function FormActions({ close, label, disabled = false, busy }: {
+export function FormActions({ close, label, disabled = false, busy }: {
   close: () => void; label: string; disabled?: boolean; busy: boolean;
 }) {
   return <div className="accounts-form-actions">
@@ -311,7 +315,7 @@ function OrganizationForm({ org, busy, close, save }: {
 
 export function OrganizationAccounts() {
   const { user } = useAuth();
-  const narrow = useSyncExternalStore(subscribeToWidth, () => window.matchMedia(narrowWorkspace).matches, () => false);
+  const narrow = useNarrowDirectory();
   const [organizations, setOrganizations] = useState<Organization[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [tab, setTab] = useState<PageTab>('accounts');
