@@ -32,6 +32,7 @@ type OrganizationTab = 'identity' | 'license';
 type SaveAction = (operation: () => Promise<unknown>, success: string) => Promise<boolean>;
 
 const operationalRoles = ['admin', 'operator', 'kabkota', 'travel', 'kbihu', 'petugas_haji'];
+const roleDescriptions:Record<string,string>={admin:'Admin Kanwil — administrasi dan pengawasan (SuperAdmin)',operator:'Operator Kanwil — pelaksana layanan (Admin)',kabkota:'Operator Kab/kota — pengguna layanan kabupaten/kota (User)',travel:'Travel PPIU/PIHK — pengguna terdaftar (User)',kbihu:'KBIHU — pengguna terdaftar (User)',petugas_haji:'Petugas Haji — pengguna sesuai penugasan kloter (User)',pengawas:'Peran lama — akses mengikuti hak yang berlaku',konsultan:'Peran lama — akses mengikuti hak yang berlaku',staff:'Peran lama — akses mengikuti hak yang berlaku',pengguna:'Jemaah — pengguna layanan publik'};
 const organizationTypes = ['KANWIL', 'KABKOTA', 'PPIU', 'PIHK', 'KBIHU'];
 const rolesWithOrganization: Record<string, string[]> = {
   operator: ['KANWIL'], admin: ['KANWIL'], kabkota: ['KABKOTA'], travel: ['PPIU', 'PIHK'], kbihu: ['KBIHU'],
@@ -185,6 +186,7 @@ function RoleEditor({ account, organizations, self, busy, close, save }: {
       <label>Peran<select value={role} onChange={event => { setRole(event.target.value); setCompany(''); }}>
         {[...new Set([...operationalRoles, account.role])].map(option => <option key={option} value={option} disabled={self && option !== 'admin'}>{roleLabel(option)}</option>)}
       </select></label>
+      <p className="accounts-hint">{roleDescriptions[role] || 'Peran khusus'}</p>
       <OrganizationChoice organizations={organizations} role={role} value={company} change={setCompany}/>
       <label>Alasan perubahan <textarea required maxLength={1000} rows={3} value={reason}
         onChange={event => setReason(event.target.value)}/></label>
