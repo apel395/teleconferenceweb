@@ -27,7 +27,7 @@ type AccountDraft = {
 type OrganizationDraft = Pick<Organization, 'name' | 'organization_type' | 'nib' | 'office_address' | 'region' | 'public_phone'>;
 type StatusFilter = 'active' | 'inactive' | 'all';
 type PageTab = 'accounts' | 'organizations';
-type EditorTab = 'role' | 'status' | 'password';
+type EditorTab = 'role' | 'status' | 'password' | 'delete';
 type OrganizationTab = 'identity' | 'license';
 type SaveAction = (operation: () => Promise<unknown>, success: string) => Promise<boolean>;
 
@@ -225,6 +225,28 @@ function PasswordEditor({ busy, close, save }: {
     <FormActions close={close} label="Reset kata sandi" busy={busy} disabled={password.length < 8}/>
   </form>;
 }
+function DeleteAccount({ account, busy, close, save }: {
+  account: Account; busy: boolean; close: () => void; save: (reason: string) => Promise<void>;
+}) {
+  const [reason, setReason] = useState('');
+  return <form onSubmit={event => { event.preventDefault(); if (reason.trim()) void save(reason.trim()); }}>
+    <p className="accounts-hint">
+      Hapus <strong>{account.name || account.email}</strong> dari Daftar Akun dan cabut akses masuk.
+      Riwayat yang terkait dengan akun tetap tersimpan.
+    </p>
+    <fieldset className="accounts-fields" disabled={busy}>
+      <label>Alasan penghapusan<textarea required maxLength={1000} rows={3} value={reason}
+        onChange={event => setReason(event.target.value)}/></label>
+    </fieldset>
+    <div className="accounts-form-actions">
+      <button type="button" className="accounts-button" disabled={busy} onClick={close}>Batal</button>
+      <button type="submit" className="accounts-button accounts-danger" disabled={busy || !reason.trim()}>
+        {busy ? 'Menghapus…' : 'Hapus akun'}
+      </button>
+    </div>
+  </form>;
+}
+
 export function LicenseEditor({org,save}:{org:Organization;save:(id:string,data:unknown)=>Promise<void>}){
  const [f,setF]=useState({nib:org.nib||'',license_status:org.license_status,license_number:org.license_number||'',license_valid_until:org.license_valid_until||'',license_source:org.license_source||'',public_phone:org.public_phone||''}),[busy,setBusy]=useState(false);
  return <form onSubmit={async e=>{e.preventDefault();setBusy(true);try{await save(org.id,f)}finally{setBusy(false)}}}><fieldset disabled={busy}><label>NIB *<input required inputMode="numeric" pattern="[0-9]{13}" minLength={13} maxLength={13} value={f.nib} onChange={e=>setF({...f,nib:e.target.value})}/></label><label>Status izin<select aria-label="Status izin" value={f.license_status} onChange={e=>setF({...f,license_status:e.target.value})}>{['UNVERIFIED','VERIFIED','SUSPENDED','EXPIRED'].map(s=><option key={s} value={s}>{({UNVERIFIED:'Belum diverifikasi',VERIFIED:'Terverifikasi / aktif',SUSPENDED:'Ditangguhkan',EXPIRED:'Kedaluwarsa'} as Record<string,string>)[s]}</option>)}</select></label><label>Nomor izin<input required={f.license_status==='VERIFIED'} value={f.license_number} onChange={e=>setF({...f,license_number:e.target.value})}/></label><label>Berlaku sampai (jika tercantum)<input type="date" value={f.license_valid_until} onChange={e=>setF({...f,license_valid_until:e.target.value})}/></label><label>Sumber verifikasi / dokumen izin (HTTPS)<input required={f.license_status==='VERIFIED'} type="url" value={f.license_source} onChange={e=>setF({...f,license_source:e.target.value})}/></label><label>Telepon publik organisasi<input type="tel" value={f.public_phone} onChange={e=>setF({...f,public_phone:e.target.value})}/></label><button className="btn primary">Simpan verifikasi izin</button></fieldset></form>;
@@ -377,6 +399,8 @@ export function OrganizationAccounts() {
 
   const companyNames = new Map(organizations.map(org => [org.id, org.name]));
   const selectedAccount = tab==='accounts' ? accounts.find(account => account.id===selected) : undefined;
+  const canDelete = user?.role==='admin' && selectedAccount && selectedAccount.id!==user.id;
+  const availableEditorTabs = canDelete ? [...editorTabs, { id: 'delete' as const, label: 'Hapus' }] : editorTabs;
   const selectedOrg = tab==='organizations' ? organizations.find(org => org.id===selected) : undefined;
   const searchTerm = query.trim().toLowerCase();
   const filteredAccounts = accounts.filter(account =>
@@ -396,7 +420,7 @@ export function OrganizationAccounts() {
       <AccountIdentity account={selectedAccount} self={selectedAccount.id===user?.id}/>
       <AccountBadge active={selectedAccount.account_provisioned}/>
     </div>
-    <Tabs id="accounts-editor" label="Pengaturan akun" tabs={editorTabs} value={editor} change={next => {
+    <Tabs id="accounts-editor" label="Pengaturan akun" tabs={availableEditorTabs} value={editor} change={next => {
       if (!busy) { setEditor(next); clearFeedback(); }
     }}/>
     <div className="accounts-editor-body" id="accounts-editor-panel" role="tabpanel" aria-labelledby={'accounts-editor-'+editor}>
@@ -418,6 +442,12 @@ export function OrganizationAccounts() {
           method: 'PATCH', body: { password },
         }), 'Kata sandi diperbarui.')) closeEditor();
       }}/>}
+      {editor==='delete' && canDelete && <DeleteAccount account={selectedAccount} busy={busy} close={closeEditor}
+        save={async reason => {
+          if (await action(() => api('/users/'+selectedAccount.id, { method: 'DELETE',
+            body: { remove_from_directory: true, access_version: selectedAccount.access_version, reason },
+          }), 'Akun dihapus dari daftar.')) closeEditor();
+        }}/>}
     </div>
   </div>;
 

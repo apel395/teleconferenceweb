@@ -13,6 +13,8 @@ async function scenario(role,phase='PENDING_REVIEW',mobile=false){
  const user={id:'10000000-0000-0000-0000-000000000001',name:'Testing User',email:'testing@example.org',role,company_id:org.id,access_version:1,account_provisioned:true};
  let modules=role==='admin'?['overview','settings','accounts','journeys','licenses']:role==='operator'?['journeys','licenses']:role==='petugas_haji'?['hajj_staff']:['journeys','licenses'];
  let ticket={id:'20000000-0000-0000-0000-000000000001',reference:'TESTING-TICKET-001',kind:'DEPARTURE',journey_status:phase,form_data:{...form},return_form_data:{},review_data:{},journey_history:[],updated_at:'2026-10-20T00:00:00.000Z',created_at:'2026-10-20T00:00:00.000Z'};
+ let inactiveDeleted=false;
+ const inactiveId='10000000-0000-0000-0000-000000000002';
  const calls=[],errors=[];const context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1440,height:1000}});const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
  await context.addInitScript(({user})=>{localStorage.setItem('kemenhaj-token','e30.'+btoa(JSON.stringify({exp:Math.floor(Date.now()/1000)+86400}))+'.testing');localStorage.setItem('kemenhaj-user',JSON.stringify(user));},{user});
  await context.route('**/api/**',async route=>{
@@ -26,7 +28,12 @@ async function scenario(role,phase='PENDING_REVIEW',mobile=false){
   else if(path==='/settings/admin/roles')result={roles:[{role:'travel',modules:['journeys','licenses'],version:1}],bounds:{travel:['journeys','licenses']},labels:{travel:'Travel PPIU/PIHK (User)'},locked:{}};
   else if(path==='/settings/admin/roles/travel'){assert.equal(body.version,1);assert.ok(body.reason);result={role:{}};}
   else if(path==='/users/companies')result={companies:[org,{...org,id:'60000000-0000-0000-0000-000000000002',name:'Testing Unverified',license_status:'UNVERIFIED'}]};
-  else if(path==='/users')result={users:[user,{...user,id:'10000000-0000-0000-0000-000000000002',name:'Inactive User',email:'inactive@example.org',role:'pengguna',company_id:null,account_provisioned:false}]};
+  else if(path==='/users')result={users:inactiveDeleted?[user]:[user,{...user,id:inactiveId,name:'Inactive User',email:'inactive@example.org',role:'pengguna',company_id:null,account_provisioned:false}]};
+  else if(path==='/users/'+inactiveId&&method==='DELETE'){
+   assert.equal(role,'admin');
+   assert.deepEqual(body,{remove_from_directory:true,access_version:1,reason:'Unused test account'});
+   inactiveDeleted=true;result={deleted:true,id:inactiveId};
+  }
   else if(path==='/hajj-staff/assignments')result={assignments:[]};
   else if(path==='/operations/umrah-travel/company')result={company:org};
   else if(path==='/operations/umrah-travel/options')result={airlines:[],routes:[]};
@@ -60,7 +67,14 @@ async function run(){
  await a.page.getByRole('button',{name:'Kelola akun Testing User'}).waitFor();
  assert.equal(await a.page.getByText('Inactive User',{exact:true}).count(),0);
  await a.page.getByLabel('Filter status akun').selectOption('inactive');
- await a.page.getByRole('button',{name:'Kelola akun Inactive User'}).waitFor();
+ await a.page.getByRole('button',{name:'Kelola akun Inactive User'}).click();
+ await a.page.getByRole('tab',{name:'Hapus',exact:true}).click();
+ const deleteAccount=a.page.getByRole('button',{name:'Hapus akun',exact:true});
+ assert.equal(await deleteAccount.isDisabled(),true);
+ await a.page.getByLabel('Alasan penghapusan').fill('Unused test account');
+ await deleteAccount.click();
+ await a.page.getByText('Akun dihapus dari daftar.',{exact:true}).waitFor();
+ assert.equal(await a.page.getByRole('button',{name:'Kelola akun Inactive User'}).count(),0);
  await a.page.getByRole('button',{name:'Reset filter'}).click();
  await a.page.getByRole('button',{name:'Tambah akun',exact:true}).click();
  const createAccount=a.page.getByRole('dialog',{name:'Buat akun admin organisasi'});
@@ -85,6 +99,7 @@ async function run(){
  await manage.click();
  const accountEditor=mobileAccounts.page.getByRole('dialog',{name:'Kelola akun'});
  await accountEditor.waitFor();
+ assert.equal(await accountEditor.getByRole('tab',{name:'Hapus',exact:true}).count(),0);
  assert.equal(await accountEditor.evaluate(e=>e.contains(document.activeElement)),true);
  await accountEditor.getByRole('tab',{name:'Status akun'}).click();
  assert.equal(await accountEditor.getByRole('button',{name:'Nonaktifkan akun'}).isDisabled(),true);
