@@ -1,0 +1,22 @@
+.pihk-inbox-editing { grid-template-columns: minmax(0, 1fr) minmax(345px, 415px); }
+.pihk-claim-profile { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; }
+.pihk-claim-profile h3, .pihk-review-section h4 { margin: 0; font: 800 14px Manrope, sans-serif; }
+.pihk-claim-profile p { margin: 4px 0 0; color: var(--accounts-muted); font-size: 13px; overflow-wrap: anywhere; }
+.pihk-review-section { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--accounts-line); }
+.pihk-review-section dl { display: grid; gap: 7px; margin: 8px 0 0; font-size: 13px; }
+.pihk-review-section dl div { display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); gap: 8px; overflow-wrap: anywhere; }
+.pihk-review-section dt { color: var(--accounts-muted); }
+.pihk-review-section dd { margin: 0; }
+.pihk-review-section a { color: #734b21; text-decoration: underline; }
+.pihk-review-section form { margin-top: 9px; }
+.pihk-review-notes { white-space: pre-wrap; }
+
+@media (min-width: 1101px) and (max-width: 1320px) {
+  .pihk-inbox-editing .pihk-inbox-updated { display: none; }
+}
+@media (max-width: 620px) {
+  .pihk-inbox .accounts-page-heading { flex-wrap: wrap; }
+  .pihk-inbox-toolbar { grid-template-columns: minmax(0, 1fr); }
+  .pihk-inbox-nib, .pihk-inbox-updated { display: none; }
+  .pihk-inbox-table th, .pihk-inbox-table td { padding-inline: 7px; }
+}

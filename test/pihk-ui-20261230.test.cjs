@@ -27,12 +27,13 @@ test('PIHK claim page exposes exactly three evidence fields and admin-only revie
  assert.match(pihk,/Nomor surat izin PIHK \*/);
  assert.match(pihk,/Link Google Drive surat izin PIHK \*/);
  assert.match(pihk,/Link Google Drive surat bank garansi \*/);
- assert.equal((pihk.match(/<input\b/g)||[]).length,3,'license number plus two Drive URL inputs');
+ const travelerPage=pihk.slice(pihk.indexOf('function TravelClaimPage'),pihk.indexOf('function ClaimBadge'));
+ assert.equal((travelerPage.match(/<input\b/g)||[]).length,3,'license number plus two Drive URL inputs');
  assert.match(pihk,/type="url" maxLength=\{2000\} value=\{form\.license_drive_url\}/);
  assert.match(pihk,/type="url" maxLength=\{2000\} value=\{form\.guarantee_drive_url\}/);
  assert.match(pihk,/const admin=user\?\.role==='admin'/);
- assert.match(pihk,/\{admin&&actions\.length>0&&<form/);
- assert.match(pihk,/\/portal\/pihk-claims\/'\+detail\.id\+'\/review'/);
+ assert.match(pihk,/\{admin&&actions\.length>0&&<section/);
+ assert.match(pihk,/\/portal\/pihk-claims\/'\+claim\.id\+'\/review'/);
  assert.match(pihk,/Klaim PIHK disetujui\. Organisasi kini terdaftar sebagai PIHK\./);
  assert.match(shell,/path="klaim-pihk" element=\{\['admin','operator','travel'\]\.includes\(role\)\?gate\('licenses',<PihkClaimPage\/>\)/);
  assert.match(shell,/if\(can\('licenses'\)&&isTravel\)add\('klaim-pihk'/);
