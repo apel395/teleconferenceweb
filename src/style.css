@@ -336,18 +336,9 @@ td b{font:700 11px 'Manrope'}
 }
 
 /* Public homepage hero banner */
-.portal-kanwil-profile .btn{min-height:46px;font-size:.875rem}
 .portal-transformation{max-width:1180px;padding-top:34px;padding-bottom:10px}
-.portal-kanwil-profile{max-width:1180px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,52px);align-items:center;padding-top:26px;padding-bottom:40px}
-.portal-kanwil-copy .kicker{font-size:.75rem;color:#72501d}
-.portal-kanwil-copy h2{margin:9px 0 12px;font:800 clamp(1.55rem,3.1vw,2.55rem)/1.14 'Manrope',sans-serif;color:var(--brown)}
-.portal-kanwil-copy p{margin:0 0 18px;max-width:50ch;line-height:1.7;color:#605246}
-.portal-kanwil-photo{margin:0;overflow:hidden;border-radius:58px 14px 42px 14px;border:1px solid #e0c993;background:#f4e9d3}
-.portal-kanwil-photo img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;object-position:center}
 @media(max-width:760px){
- .portal-kanwil-profile{grid-template-columns:minmax(0,1fr);gap:20px}
  .portal-transformation{padding-top:24px;padding-left:18px;padding-right:18px}
- .portal-kanwil-profile{padding-top:24px;padding-bottom:32px}
 }
 
 .portal-news-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -432,14 +423,6 @@ td b{font:700 11px 'Manrope'}
 .portal-home-service-arrow svg{width:13px;height:13px}
 .portal-home-services .portal-home-service svg{display:block}
 
-.portal-kanwil-profile{position:relative;isolation:isolate;max-width:1216px;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(22px,4vw,52px);align-items:center;padding:30px 24px 68px}
-.portal-kanwil-profile::after{content:"";position:absolute;z-index:-1;right:22px;bottom:22px;width:47%;height:56%;border-radius:50%;border-bottom:3px solid rgba(204,147,52,.38);transform:rotate(-8deg);pointer-events:none}
-.portal-kanwil-copy .kicker{display:inline-flex;align-items:center;padding:6px 14px;border:1px solid #d9b674;border-radius:999px;background:rgba(255,253,248,.72);font-size:.74rem;font-weight:700;letter-spacing:0;text-transform:none;color:#9b6b22}
-.portal-kanwil-copy h2{margin:12px 0 13px;max-width:17ch;font:800 clamp(1.85rem,3.3vw,2.85rem)/1.12 'Manrope',sans-serif;letter-spacing:-.035em;color:#3b2417}
-.portal-kanwil-copy p{margin:0 0 20px;max-width:48ch;line-height:1.72;color:#605246;font-size:.95rem}
-.portal-kanwil-profile .btn{min-height:46px;font-size:.86rem;border-radius:999px;padding:12px 21px;background:linear-gradient(135deg,#e8b84c,#c58a22);border:1px solid #b67e20;color:#372210;box-shadow:0 9px 20px rgba(170,120,35,.24)}
-.portal-kanwil-photo{position:relative;margin:0;overflow:hidden;border:3px solid #f2e1bf;border-radius:128px 20px 70px 20px;box-shadow:0 20px 42px rgba(100,70,25,.14);background:#f5e5c8}
-.portal-kanwil-photo img{display:block;width:100%;height:auto;object-fit:contain;border-radius:125px 17px 67px 17px}
 
 
 /* Compact desktop/tablet: preserve the 738px mockup composition down to 721px */
@@ -479,15 +462,6 @@ td b{font:700 11px 'Manrope'}
  .portal-home-service-arrow{right:7px;bottom:7px;width:19px;height:19px}
  .portal-home-service-arrow svg{width:10px;height:10px}
 
- .portal-kanwil-profile{padding:10px 34px 2px 40px;gap:10px;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}
- .portal-kanwil-copy{padding-top:8px}
- .portal-kanwil-copy .kicker{padding:5px 12px;font-size:.68rem}
- .portal-kanwil-copy h2{font-size:1.65rem;margin:8px 0 9px}
- .portal-kanwil-copy p{font-size:.8rem;line-height:1.58;margin-bottom:12px}
- .portal-kanwil-profile .btn{min-height:38px;padding:9px 16px;font-size:.77rem}
- .portal-kanwil-photo{border-width:2px;border-radius:94px 14px 50px 14px}
- .portal-kanwil-photo img{border-radius:92px 12px 48px 12px}
- .portal-kanwil-profile::after{right:34px;bottom:14px;width:44%;height:52%}
 
 }
 
@@ -521,12 +495,6 @@ td b{font:700 11px 'Manrope'}
  .portal-home-service p{font-size:.74rem;line-height:1.5}
  .portal-home-service-arrow{right:11px;bottom:11px;width:23px;height:23px}
 
- .portal-kanwil-profile{grid-template-columns:minmax(0,1fr);gap:22px;padding:26px 20px 46px}
- .portal-kanwil-copy h2{max-width:18ch;font-size:clamp(1.8rem,7.4vw,2.35rem)}
- .portal-kanwil-copy p{font-size:.9rem;margin-bottom:18px}
- .portal-kanwil-photo{border-radius:88px 16px 48px 16px}
- .portal-kanwil-photo img{border-radius:85px 13px 45px 13px}
- .portal-kanwil-profile::after{right:24px;bottom:18px;width:48%;height:36%}
 
 }
 
@@ -546,10 +514,10 @@ td b{font:700 11px 'Manrope'}
 }
 
 /* Beranda uses the gold accents as navigation cues and lets the content set the height. */
-.portal-kanwil-profile .btn,.portal-news-feature-text .btn{
+.portal-news-feature-text .btn{
  background:#dfb755;box-shadow:none
 }
-.portal-home-service,.portal-kanwil-photo,.portal-news-carousel{box-shadow:none}
+.portal-home-service,.portal-news-carousel{box-shadow:none}
 .portal-home-service{align-items:flex-start;text-align:left;min-height:0;background:#fffdf9;transition:border-color .18s}
 .portal-home-service:hover{transform:none;box-shadow:none;border-color:#b98a36}
 .portal-home-service-icon img{filter:none}
@@ -581,11 +549,9 @@ td b{font:700 11px 'Manrope'}
  .portal-home-service{padding:12px 11px 29px}
  .portal-home-service h3{font-size:.87rem}
  .portal-home-service p{font-size:.75rem;line-height:1.45}
- .portal-kanwil-photo img{height:auto;aspect-ratio:auto}
 }
 
 @media(max-width:720px){
- .portal-kanwil-photo img{height:auto;aspect-ratio:auto;object-fit:contain}
  .portal-home-services{padding:24px 16px 26px}
  .portal-home-service p{font-size:.8rem;line-height:1.5}
  .portal-home-service-icon{width:38px;height:38px}
@@ -606,8 +572,6 @@ td b{font:700 11px 'Manrope'}
  .portal-news-story .portal-news-copy{padding:14px 15px 16px}
  .portal-news-story .portal-news-copy h3{margin:0 0 10px;font-size:1rem;line-height:1.4}
  .portal-news-story .portal-news-link{min-height:44px}
- .portal-kanwil-profile{padding-top:22px}
- .portal-kanwil-photo,.portal-kanwil-photo img{border-radius:16px}
 }
 
 
@@ -679,19 +643,91 @@ td b{font:700 11px 'Manrope'}
  .portal-hero .btn{min-height:44px;padding-inline:10px}
 }
 
-/* Let the building fill the background on the right of the Kanwil profile. */
-@media(min-width:721px){
- .portal-kanwil-profile{
-  grid-template-columns:minmax(0,43%) minmax(0,1fr);gap:0;align-items:stretch;
-  padding:20px 24px 44px
- }
- .portal-kanwil-profile::after{display:none}
- .portal-kanwil-copy{grid-area:1 / 1;align-self:center;z-index:1;padding:24px 12px 24px 0}
- .portal-kanwil-photo{
-  grid-area:1 / 1 / 2 / 3;justify-self:end;align-self:center;width:66%;max-height:475px;
-  border:0;border-radius:18px;background:transparent;
-  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 33%);
-  mask-image:linear-gradient(90deg,transparent 0%,#000 33%)
- }
- .portal-kanwil-photo img{height:auto;max-height:475px;object-fit:contain;object-position:right center;border-radius:0}
+.portal-kanwil-profile {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  max-width: none;
+  min-height: clamp(340px, 36vw, 480px);
+  padding: clamp(42px, 7vw, 88px) max(24px, calc((100% - 1168px) / 2));
+  background: #30241d;
+}
+
+.portal-kanwil-photo,
+.portal-kanwil-photo::after {
+  position: absolute;
+  inset: 0;
+}
+
+.portal-kanwil-photo {
+  z-index: -1;
+  margin: 0;
+}
+
+.portal-kanwil-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 53%;
+}
+
+.portal-kanwil-photo::after {
+  content: "";
+  background: linear-gradient(90deg, rgba(32, 23, 17, .94), rgba(32, 23, 17, .82) 51%, rgba(32, 23, 17, .14) 80%);
+}
+
+.portal-kanwil-copy {
+  width: min(100%, clamp(22rem, 44vw, 34rem));
+}
+
+.portal-kanwil-copy .kicker {
+  color: #f8ce77;
+  font-size: .78rem;
+}
+
+.portal-kanwil-copy h2 {
+  max-width: 19ch;
+  margin: 10px 0 14px;
+  color: #fff;
+  font: 800 clamp(1.75rem, 4vw, 2.85rem)/1.12 'Manrope', sans-serif;
+  letter-spacing: -.035em;
+}
+
+.portal-kanwil-copy p {
+  max-width: 48ch;
+  margin: 0 0 20px;
+  color: #fff7e7;
+  line-height: 1.65;
+}
+
+.portal-kanwil-profile .btn {
+  min-height: 46px;
+  padding: 12px 21px;
+  border-radius: 999px;
+  background: #edc372;
+  border-color: #edc372;
+  color: #372210;
+  font-size: .875rem;
+}
+
+@media (max-width: 720px) {
+  .portal-kanwil-profile {
+    align-items: end;
+    min-height: 440px;
+    padding: 140px 20px 32px;
+  }
+
+  .portal-kanwil-copy {
+    width: 100%;
+  }
+
+  .portal-kanwil-photo img {
+    object-position: 56% center;
+  }
+
+  .portal-kanwil-photo::after {
+    background: linear-gradient(180deg, rgba(32, 23, 17, .08), rgba(32, 23, 17, .80) 44%, rgba(32, 23, 17, .97));
+  }
 }
