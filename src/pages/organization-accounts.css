@@ -217,3 +217,25 @@
   .accounts-dialog-side { width: 100vw; }
   .accounts-fields-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.travel-page-heading { flex-wrap: wrap; }
+.travel-page-actions, .travel-row-actions { display: flex; gap: 6px; align-items: center; }
+.travel-page-actions { flex-wrap: wrap; }
+.travel-directory-table td:first-child { min-width: 0; }
+.travel-directory-table td strong, .travel-editor-profile strong { overflow-wrap: anywhere; }
+.travel-editor-profile small { display: block; margin-top: 2px; color: var(--accounts-muted); }
+.travel-editor-section-heading { margin: 0 0 9px; font: 800 14px Manrope, sans-serif; }
+.travel-directory-table .travel-public-inline { display: none; }
+.travel-delete-icon:hover:not(:disabled) { color: #923b32; border-color: #ddbab4; background: #fbf2ef; }
+
+@media (min-width: 1101px) and (max-width: 1300px) {
+  .accounts-layout-editing .travel-public-col { display: none; }
+  .accounts-layout-editing .travel-public-inline { display: block; }
+}
+@media (max-width: 620px) {
+  .travel-page-actions .accounts-button { white-space: normal; }
+  .travel-directory-table .travel-license-number,
+  .travel-directory-table .travel-public-col { display: none; }
+  .travel-directory-table .travel-public-inline { display: block; }
+  .travel-row-actions { gap: 3px; }
+}
