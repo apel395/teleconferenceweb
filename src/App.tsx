@@ -150,8 +150,13 @@ function Footer(){
 
 function Layout({children,footer=false}:{children:React.ReactNode;footer?:boolean}){ return <><Header/><main className={footer?undefined:'public-main'}>{children}</main>{footer&&<Footer/>}</> }
 function ScrollToTop(){
-  const {pathname,search}=useLocation();
+  const {pathname,search,state}=useLocation();
+  const previousPath=useRef(pathname);
+  const preserveScroll=state?.preserveScroll===true;
   useLayoutEffect(()=>{
+    const samePage=previousPath.current===pathname;
+    previousPath.current=pathname;
+    if(samePage&&preserveScroll)return;
     const root=document.documentElement,body=document.body;
     const previous=[root.style.scrollBehavior,body.style.scrollBehavior];
     root.style.scrollBehavior='auto';body.style.scrollBehavior='auto';
@@ -159,7 +164,7 @@ function ScrollToTop(){
     window.scrollTo({top:0,left:0,behavior:'instant'});
     const frame=requestAnimationFrame(()=>{window.scrollTo({top:0,left:0,behavior:'instant'});root.style.scrollBehavior=previous[0];body.style.scrollBehavior=previous[1];});
     return ()=>{cancelAnimationFrame(frame);root.style.scrollBehavior=previous[0];body.style.scrollBehavior=previous[1];};
-  },[pathname,search]);
+  },[pathname,search,preserveScroll]);
   return null;
 }
 
