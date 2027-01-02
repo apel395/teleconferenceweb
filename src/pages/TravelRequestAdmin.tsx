@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { Copy, Eye, RefreshCw, Search, X } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { IconButton } from '../components/IconButton';
@@ -239,6 +239,8 @@ export function TravelRequestAdmin() {
   const panel = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
   const searchInput = useRef<HTMLInputElement>(null);
+  const activeRequest = useRef(selected);
+  useLayoutEffect(() => { activeRequest.current=selected; },[selected]);
 
   useEffect(() => { setSearch(searchText); },[searchText]);
   useEffect(() => {
@@ -302,15 +304,16 @@ export function TravelRequestAdmin() {
     setMessage('');
     try {
       const result=await api<ReviewResult>(endpoint,{method,body});
-      if (result.needs_verification_source) return result;
+      if (result.needs_verification_source) return activeRequest.current===selected ? result : undefined;
       if (!result.request) throw Error('Hasil pemeriksaan belum tersedia. Muat ulang pengajuan.');
+      setReload(value => value+1);
+      if (activeRequest.current!==selected) return;
       setDetail(result.request);
       setCredentials(result.credentials || null);
       setMessage(result.credentials ? 'Akun travel berhasil dibuat.' : 'Tindakan pengajuan disimpan.');
-      setReload(value => value+1);
       return result;
     } catch (failure) {
-      setDetailError(failure instanceof Error ? failure.message : 'Tindakan belum dapat disimpan.');
+      if (activeRequest.current===selected) setDetailError(failure instanceof Error ? failure.message : 'Tindakan belum dapat disimpan.');
     } finally {
       saving.current=false;
       setBusy(false);
