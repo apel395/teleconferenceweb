@@ -26,7 +26,7 @@ async function scenario(role,phase='PENDING_REVIEW',mobile=false){
   else if(path==='/settings/admin/roles')result={roles:[{role:'travel',modules:['journeys','licenses'],version:1}],bounds:{travel:['journeys','licenses']},labels:{travel:'Travel PPIU/PIHK (User)'},locked:{}};
   else if(path==='/settings/admin/roles/travel'){assert.equal(body.version,1);assert.ok(body.reason);result={role:{}};}
   else if(path==='/users/companies')result={companies:[org,{...org,id:'60000000-0000-0000-0000-000000000002',name:'Testing Unverified',license_status:'UNVERIFIED'}]};
-  else if(path==='/users')result={users:[user]};
+  else if(path==='/users')result={users:[user,{...user,id:'10000000-0000-0000-0000-000000000002',name:'Inactive User',email:'inactive@example.org',role:'pengguna',company_id:null,account_provisioned:false}]};
   else if(path==='/hajj-staff/assignments')result={assignments:[]};
   else if(path==='/operations/umrah-travel/company')result={company:org};
   else if(path==='/operations/umrah-travel/options')result={airlines:[],routes:[]};
@@ -56,18 +56,43 @@ async function run(){
  // A provincial administrator can inspect a pending ticket but cannot impersonate operator submission.
  const a=await scenario('admin');await a.page.goto(base+'/admin/laporan-umrah/'+a.ticket.id);await a.page.getByRole('heading',{name:'Laporan Perjalanan Jemaah',exact:true}).first().waitFor();assert.equal(await a.page.getByRole('button',{name:'Edit tiket',exact:true}).count(),0);assert.equal(await a.page.getByRole('button',{name:'Periksa & tetapkan siap berangkat'}).count(),0);
  await a.page.goto(base+'/admin/pengaturan');await a.page.getByText('Travel PPIU/PIHK (User) · 2 akses').click();await a.page.getByRole('checkbox',{name:'Perjalanan jemaah',exact:true}).uncheck();await a.page.getByLabel('Alasan perubahan *',{exact:true}).last().fill('Testing module restriction');await a.page.getByRole('button',{name:'Simpan hak akses',exact:true}).click();await a.page.getByText('Hak akses disimpan.',{exact:false}).first().waitFor();
- await a.page.goto(base+'/admin/akun');await a.page.getByRole('heading',{name:'Buat akun admin organisasi'}).waitFor();await a.page.locator('option:disabled').filter({hasText:'Testing Unverified'}).waitFor({state:'attached'});assert.equal(await a.page.locator('option:disabled').filter({hasText:'Testing Unverified'}).count(),1);const accountToggle=a.page.locator('.dash-account-toggle');assert.equal(await accountToggle.getAttribute('aria-expanded'),'false');await accountToggle.click();await a.page.getByRole('menuitem',{name:'Role & Hak Akses',exact:true}).waitFor();assert.equal(await accountToggle.getAttribute('aria-expanded'),'true');await a.page.keyboard.press('Escape');assert.equal(await accountToggle.getAttribute('aria-expanded'),'false');assert.equal(await a.page.locator('#dashboard-account-menu').isVisible(),false);assert.equal(a.errors.length,0);await a.context.close();
+ await a.page.goto(base+'/admin/akun');
+ await a.page.getByRole('button',{name:'Kelola akun Testing User'}).waitFor();
+ assert.equal(await a.page.getByText('Inactive User',{exact:true}).count(),0);
+ await a.page.getByLabel('Filter status akun').selectOption('inactive');
+ await a.page.getByRole('button',{name:'Kelola akun Inactive User'}).waitFor();
+ await a.page.getByRole('button',{name:'Reset filter'}).click();
+ await a.page.getByRole('button',{name:'Tambah akun',exact:true}).click();
+ const createAccount=a.page.getByRole('dialog',{name:'Buat akun admin organisasi'});
+ await createAccount.waitFor();
+ assert.equal(await createAccount.locator('option:disabled').filter({hasText:'Testing Unverified'}).count(),1);
+ await a.page.keyboard.press('Escape');
+ await createAccount.waitFor({state:'hidden'});
+ await a.page.getByRole('tab',{name:'Organisasi',exact:true}).click();
+ await a.page.getByRole('button',{name:'Kelola organisasi Testing Unverified'}).click();
+ const editOrg=a.page.getByRole('dialog',{name:'Testing Unverified'});
+ await editOrg.getByRole('tab',{name:'Verifikasi izin'}).click();
+ await editOrg.getByLabel('Status izin',{exact:true}).waitFor();
+ await editOrg.getByRole('button',{name:'Tutup',exact:true}).click();
+ await a.page.getByRole('tab',{name:'Akun',exact:true}).click();
+ const accountToggle=a.page.locator('.dash-account-toggle');assert.equal(await accountToggle.getAttribute('aria-expanded'),'false');await accountToggle.click();await a.page.getByRole('menuitem',{name:'Role & Hak Akses',exact:true}).waitFor();assert.equal(await accountToggle.getAttribute('aria-expanded'),'true');await a.page.keyboard.press('Escape');assert.equal(await accountToggle.getAttribute('aria-expanded'),'false');assert.equal(await a.page.locator('#dashboard-account-menu').isVisible(),false);assert.equal(a.errors.length,0);await a.context.close();
  const mobileAccounts=await scenario('admin','PENDING_REVIEW',true);
  await mobileAccounts.page.goto(base+'/admin/akun');
- const accountTable=mobileAccounts.page.locator('.account-directory-table');
+ const accountTable=mobileAccounts.page.getByRole('table');
  const manage=accountTable.getByRole('button',{name:'Kelola akun Testing User'});
  await manage.waitFor();
- assert.equal(await accountTable.locator('tbody tr').first().evaluate(e=>getComputedStyle(e).display),'grid');
  assert.equal(await accountTable.evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);
  await manage.click();
- const accountEditor=mobileAccounts.page.getByRole('article',{name:'Kelola akun'});
+ const accountEditor=mobileAccounts.page.getByRole('dialog',{name:'Kelola akun'});
  await accountEditor.waitFor();
- assert.equal(await accountEditor.evaluate(e=>e===document.activeElement),true);
+ assert.equal(await accountEditor.evaluate(e=>e.contains(document.activeElement)),true);
+ await accountEditor.getByRole('tab',{name:'Status akun'}).click();
+ assert.equal(await accountEditor.getByRole('button',{name:'Nonaktifkan akun'}).isDisabled(),true);
+ await accountEditor.getByRole('tab',{name:'Kata sandi'}).click();
+ await accountEditor.getByLabel('Kata sandi pengganti').waitFor();
+ await mobileAccounts.page.keyboard.press('Escape');
+ await accountEditor.waitFor({state:'hidden'});
+ await mobileAccounts.page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Kelola akun Testing User');
  assert.deepEqual(mobileAccounts.errors,[]);
  await mobileAccounts.context.close();
  // Travel detail is readable; company identity remains locked on mobile edit.
