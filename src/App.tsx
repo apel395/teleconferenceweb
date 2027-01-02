@@ -3,7 +3,7 @@ import {normalizeTravelReference,travelTrackingPath,travelTrackingRoute} from '.
 import {HelpPage,PilgrimLookupPage} from './pages/ServiceHelpPages';
 import { useEffect, useLayoutEffect, useMemo, useState, useRef,Suspense } from 'react';
 import {
-  AlertTriangle, ArrowRight, BarChart3, BookOpenText, Building2, CalendarDays,
+  AlertTriangle, ArrowRight, BarChart3, BookOpenText, Building2, CalendarDays, Eye, EyeOff,
   CheckCircle2, ClipboardCheck, ClipboardList, FileCheck2,
   FilePlus2, FileText, GraduationCap, Headphones, Home, Landmark, LayoutGrid, ListChecks,
   LogIn, Mail, MapPinned, Megaphone, Menu, MessageCircleQuestion, MoonStar, Plane,
@@ -24,6 +24,7 @@ import {DashboardEntry as LiveDashboard,preloadDashboard} from './components/Das
 import { googleMeetUrl, legacyJitsiUrl } from './lib/meeting';
 import { KanwilNewsCarousel } from './components/KanwilNewsCarousel';
 import './dashboard.css';
+import {IconButton} from './components/IconButton';
 
 type Category = 'Pelaporan' | 'Perizinan & Travel' | 'Edukasi' | 'Konsultasi' | 'Informasi';
 type Service = {
@@ -239,6 +240,7 @@ function LoginPage(){
   const [params]=useSearchParams();
   const [email,setEmail]=useState('');
   const [password,setPassword]=useState('');
+  const [passwordVisible,setPasswordVisible]=useState(false);
   const [error,setError]=useState('');
   const [loading,setLoading]=useState(false);
   const submitting=useRef(false);
@@ -246,7 +248,7 @@ function LoginPage(){
     e.preventDefault();
     if(submitting.current)return;
     submitting.current=true;
-    setError('');setLoading(true);
+    setError('');setLoading(true);setPasswordVisible(false);
     void preloadDashboard().catch(()=>{});
     try{await login(email,password)}
     catch(err){setError(err instanceof Error?err.message:'Gagal masuk')}
@@ -257,7 +259,17 @@ function LoginPage(){
   const continuation=formContinuation(requested,user?.role)||dest;
   if (isAuth && user) return <Navigate to={continuation} replace />;
   return <Layout><section className="login-section"><div className="login-card"><div className="login-brand"><img className="brand-logo" src="/logo-kemenhaj.png" alt="Logo Kemenhaj Riau"/><div><span>Kantor Wilayah Kemenhaj Provinsi Riau</span></div></div>
-  <><h1>Masuk ke sistem</h1><p>Akses dashboard operasional, register laporan, dan tindak lanjut layanan.</p>{!error&&params.get('sesi')==='berakhir'&&<div className="form-error" role="status">Sesi Anda telah berakhir. Silakan masuk kembali untuk melihat pengajuan dan laporan.</div>}<form onSubmit={onSubmit}>{error&&<div className="form-error" role="alert">{error}</div>}<label>Email<input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="nama@kemenhaj.go.id" required/></label><label>Kata sandi<input type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="••••••••" required/></label><button className="btn primary full" disabled={loading}>{loading?'Memproses...':'Masuk'} <ArrowRight size={16}/></button>{loading&&<p role="status" className="login-waiting" aria-live="polite">Sedang masuk…</p>}</form><section className="signup-callout" aria-label="Pembuatan akun"><h2>Butuh akun lembaga?</h2><p>Travel mengajukan akun PPIU melalui layanan publik. Klaim PIHK tersedia di profil setelah akun PPIU aktif.</p><Link className="btn gold full" to="/pengajuan-akun-travel">Ajukan Akun Admin Travel <ArrowRight size={18}/></Link></section><small>Akses diberikan sesuai akun dan kewenangan petugas yang terdaftar.</small></>
+  <><h1>Masuk ke sistem</h1><p>Akses dashboard operasional, register laporan, dan tindak lanjut layanan.</p>{!error&&params.get('sesi')==='berakhir'&&<div className="form-error" role="status">Sesi Anda telah berakhir. Silakan masuk kembali untuk melihat pengajuan dan laporan.</div>}<form onSubmit={onSubmit}>{error&&<div className="form-error" role="alert">{error}</div>}<label>Email<input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="nama@kemenhaj.go.id" required/></label><div className="login-password-field">
+    <label htmlFor="login-password">Kata sandi</label>
+    <div className="login-password-control">
+      <input id="login-password" type={passwordVisible?'text':'password'} autoComplete="current-password" value={password}
+        onChange={e=>setPassword(e.target.value)} placeholder="••••••••" required/>
+      <IconButton label={passwordVisible?'Sembunyikan kata sandi':'Tampilkan kata sandi'} className="login-password-toggle"
+        aria-controls="login-password" onClick={()=>setPasswordVisible(visible=>!visible)}>
+        {passwordVisible?<EyeOff size={18} aria-hidden="true"/>:<Eye size={18} aria-hidden="true"/>}
+      </IconButton>
+    </div>
+  </div><button className="btn primary full" disabled={loading}>{loading?'Memproses...':'Masuk'} <ArrowRight size={16}/></button>{loading&&<p role="status" className="login-waiting" aria-live="polite">Sedang masuk…</p>}</form><section className="signup-callout" aria-label="Pembuatan akun"><h2>Butuh akun lembaga?</h2><p>Travel mengajukan akun PPIU melalui layanan publik. Klaim PIHK tersedia di profil setelah akun PPIU aktif.</p><Link className="btn gold full" to="/pengajuan-akun-travel">Ajukan Akun Admin Travel <ArrowRight size={18}/></Link></section><small>Akses diberikan sesuai akun dan kewenangan petugas yang terdaftar.</small></>
   </div></section></Layout>}
 
 function AboutPage(){return <Layout><PageHero kicker="Profil Kanwil" title="Mengenal Kemenhaj Riau" text="Kantor Wilayah Kementerian Haji dan Umrah Provinsi Riau dan layanan informasi untuk masyarakat."/><section className="section public-about"><div className="public-about-intro"><img src="/logo-kemenhaj.png" alt="Logo Kemenhaj Riau"/><div><span className="kicker">Profil kelembagaan</span><h2>Kantor Wilayah Kementerian Haji dan Umrah Provinsi Riau</h2><p>Portal ini menjadi pintu informasi dan layanan digital untuk konsultasi, administrasi perjalanan haji dan umrah, serta tindak lanjut pengajuan masyarakat dan penyelenggara.</p><p>Untuk struktur organisasi, nama pejabat, dan informasi kelembagaan terkini, gunakan sumber resmi Kanwil.</p><a href="https://riau.haji.go.id/profil/pejabat" className="btn light" target="_blank" rel="noopener noreferrer">Profil pejabat di situs resmi</a></div></div><div className="public-about-grid"><article className="dash-panel"><Users size={24}/><h3>Jemaah dan masyarakat</h3><p>Periksa informasi jemaah, sampaikan pengaduan, pelajari materi ibadah, atau ajukan konsultasi dengan petugas.</p><Link to="/layanan">Lihat layanan publik <ArrowRight size={15}/></Link></article><article className="dash-panel"><Building2 size={24}/><h3>Penyelenggara dan lembaga</h3><p>Pengajuan akun PPIU, pengelolaan dokumen, dan pelaporan dilakukan sesuai alur pemeriksaan Kanwil.</p><Link to="/pengajuan-akun-travel">Pengajuan akun travel <ArrowRight size={15}/></Link></article><article className="dash-panel"><Phone size={24}/><h3>Kontak dan bantuan</h3><p>Butuh petunjuk pengisian atau informasi tindak lanjut? Gunakan halaman bantuan dan kontak yang tersedia.</p><Link to="/bantuan">Buka bantuan <ArrowRight size={15}/></Link></article></div></section></Layout>}
