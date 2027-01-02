@@ -13,6 +13,10 @@ const report = {
   return_form_data: { route: 'Jeddah → Pekanbaru', travel_date: '2026-12-15', travel_time: '14:00' },
   journey_history: []
 };
+const closedReport = {
+  ...report, id: '00000000-0000-4000-8000-000000000009', reference: 'UMR-HISTORY-FIXTURE', journey_status: 'CLOSED',
+  journey_history: [{ at: '2026-12-16T01:00:00Z', actor_name: 'Petugas Uji', action: 'CLOSED', state: 'CLOSED' }]
+};
 const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', '4179', '--strictPort'], {
   env: { ...process.env, VITE_API_URL: base + '/api' }, stdio: 'ignore'
 });
@@ -37,14 +41,17 @@ async function open(browser, viewport) {
         response = { airlines: ['Saudia'], routes: [report.form_data.route, report.return_form_data.route] };
         break;
       case '/api/operations/umrah-travel': {
-        const match = url.searchParams.get('scope') !== 'history' &&
-          (!url.searchParams.get('q') || url.searchParams.get('q') === report.reference) &&
-          (!url.searchParams.get('route') || url.searchParams.get('route') === report.return_form_data.route);
-        response = { reports: match ? [report] : [], total: match ? 1 : 0 };
+        const candidate = url.searchParams.get('scope') === 'history' ? closedReport : report;
+        const match = (!url.searchParams.get('q') || url.searchParams.get('q') === candidate.reference) &&
+          (!url.searchParams.get('route') || url.searchParams.get('route') === candidate.return_form_data.route);
+        response = { reports: match ? [candidate] : [], total: match ? 1 : 0 };
         break;
       }
       case '/api/operations/umrah-travel/' + report.id:
         response = { report };
+        break;
+      case '/api/operations/umrah-travel/' + closedReport.id:
+        response = { report: closedReport };
         break;
     }
     await route.fulfill({ json: response });
@@ -75,10 +82,20 @@ async function run() {
     await list.getByText('Tidak ada laporan yang sesuai dengan pencarian atau filter.').waitFor();
     await list.getByRole('button', { name: 'Reset pencarian dan filter' }).click();
     await list.getByText(report.reference, { exact: true }).first().waitFor();
+    await search.fill(report.reference);
+    await list.getByRole('button', { name: 'Cari', exact: true }).click();
+    await desktop.waitForURL(url => url.searchParams.get('q') === report.reference);
     await list.getByRole('link', { name: 'Lihat Laporan', exact: true }).click();
     await desktop.getByRole('heading', { name: 'Penyelenggara Uji' }).waitFor();
     await desktop.getByRole('heading', { name: 'Tindakan Laporan' }).waitFor();
     assert.equal(await desktop.locator('[aria-current="step"]').count(), 1);
+    await desktop.getByRole('navigation', { name: 'Bagian laporan perjalanan' }).getByRole('link', { name: 'Kepulangan' }).click();
+    await desktop.locator('#journey-return:focus').waitFor();
+    await desktop.getByRole('link', { name: 'Lihat riwayat aktivitas' }).click();
+    await desktop.getByRole('heading', { name: 'Riwayat Aktivitas' }).waitFor();
+    assert.equal(await desktop.getByRole('heading', { name: 'Tindakan Laporan' }).count(), 0);
+    await desktop.getByRole('link', { name: /Kembali ke tiket aktif/ }).click();
+    await desktop.waitForURL(url => url.pathname === '/travel/tiket-perjalanan' && url.searchParams.get('q') === report.reference);
     await desktop.context().close();
 
     const mobile = await open(browser, { width: 390, height: 844 });
@@ -92,8 +109,14 @@ async function run() {
     await mobile.locator('.journey-ticket-card').waitFor();
     await mobile.getByRole('button', { name: 'Hapus filter Jeddah → Pekanbaru' }).click();
     await mobile.waitForURL(url => !url.searchParams.has('route'));
-    await mobile.goto(base + '/travel/riwayat-perjalanan');
-    await mobile.getByText('Belum ada laporan perjalanan yang selesai.').waitFor();
+    await mobile.getByRole('navigation', { name: 'Daftar perjalanan' }).getByRole('link', { name: 'Riwayat Perjalanan' }).click();
+    await mobile.locator('.journey-ticket-card').getByText(closedReport.reference, { exact: true }).waitFor();
+    await mobile.locator('.journey-ticket-card').getByRole('link').click();
+    await mobile.getByText('Petugas Uji', { exact: false }).waitFor();
+    assert.equal(await mobile.getByRole('heading', { name: 'Tindakan Laporan' }).count(), 0);
+    assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    await mobile.getByRole('link', { name: /Kembali ke riwayat perjalanan/ }).click();
+    await mobile.waitForURL(url => url.pathname === '/travel/riwayat-perjalanan');
     console.log('Journey report desktop and mobile scenarios passed.');
   } finally {
     await browser?.close();
